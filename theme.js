@@ -4,11 +4,11 @@
   var KEY = 'thp-theme-v1';
   var DEFAULT = { accent: '#00e676', bg: '#000000', surface: '#0d0d0d', text: '#ffffff' };
   var PRESETS = [
-    { id: 'default', name: 'Green', accent: '#00e676', bg: '#000000', surface: '#0d0d0d', text: '#ffffff' },
+    { id: 'default', name: 'Default (green)', accent: '#00e676', bg: '#000000', surface: '#0d0d0d', text: '#ffffff' },
     { id: 'blue', name: 'Blue', accent: '#2979ff', bg: '#000000', surface: '#0d0d0d', text: '#ffffff' },
     { id: 'red', name: 'Red', accent: '#ff1744', bg: '#000000', surface: '#0d0d0d', text: '#ffffff' },
     { id: 'gold', name: 'Gold', accent: '#ffc400', bg: '#000000', surface: '#0d0d0d', text: '#ffffff' },
-    { id: 'light', name: 'Light', accent: '#00c853', bg: '#ffffff', surface: '#f2f2f2', text: '#000000' }
+    { id: 'light', name: 'Light (green)', accent: '#00c853', bg: '#ffffff', surface: '#f2f2f2', text: '#000000' }
   ];
   var HEX = /^#[0-9a-f]{6}$/i;
   function norm(h, fb) { h = String(h || '').trim(); if (/^#[0-9a-f]{3}$/i.test(h)) h = '#' + h[1] + h[1] + h[2] + h[2] + h[3] + h[3]; return HEX.test(h) ? h.toLowerCase() : fb; }
