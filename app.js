@@ -125,10 +125,44 @@ const fmtShort = d => d ? new Date(d + 'T00:00:00').toLocaleDateString('en-GB', 
 const isOverdue = t => t.deadline && t.status !== 'Completed' && t.deadline < today();
 const dbCount = db => db.cols.reduce((n, c) => n + getCol(c).length, 0);
 
+/* ===== Icons (24px line icons, currentColor) ===== */
+const ICON = {
+  home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  brand: '<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>',
+  eco: '<circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><circle cx="7" cy="17" r="3"/><circle cx="17" cy="17" r="3"/>',
+  academy: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.2V16c3.5 2.5 8.5 2.5 12 0v-4.8M22 9v6"/>',
+  lifestyle: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  movement: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.3c2.2.7 3.5 2.8 3.5 5.7"/>',
+  apparel: '<path d="M8.5 3 12 5.5 15.5 3l5.5 3.2-2.2 4.6H16V21H8V10.8H5.2L3 6.2z"/>',
+  content: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.2v5.6l4.8-2.8z"/>',
+  projects: '<rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M8.5 7V5.5A2.5 2.5 0 0 1 11 3h2a2.5 2.5 0 0 1 2.5 2.5V7M3 13h18"/>',
+  tasks: '<rect x="3" y="3" width="18" height="18" rx="4.5"/><path d="M8 12.2l2.8 2.8L16 9.5"/>',
+  knowledge: '<path d="M3.5 5A1.5 1.5 0 0 1 5 3.5h4.5A2.5 2.5 0 0 1 12 6v14a2 2 0 0 0-2-2H3.5z"/><path d="M20.5 5A1.5 1.5 0 0 0 19 3.5h-4.5A2.5 2.5 0 0 0 12 6v14a2 2 0 0 1 2-2h6.5z"/>',
+  files: '<path d="M14 3H6.5A2.5 2.5 0 0 0 4 5.5v13A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V9z"/><path d="M14 3v6h6"/>',
+  strategy: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',
+  quality: '<path d="M12 3l8 3v6c0 4.8-3.4 8-8 9-4.6-1-8-4.2-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+  settings: '<path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  left: '<path d="M14.5 6 8.5 12l6 6"/>',
+  right: '<path d="M9.5 6l6 6-6 6"/>',
+  close: '<path d="M6 6l12 12M18 6 6 18"/>',
+  link: '<path d="M14 4h6v6M20 4l-9 9M18 14v4.5A1.5 1.5 0 0 1 16.5 20h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/>',
+  down: '<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>',
+  up: '<path d="M12 16V5M7 9.5l5-5 5 5M5 20h14"/>',
+  refresh: '<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>',
+  trash: '<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/>',
+  reset: '<path d="M4 11a8 8 0 1 1 2.3 5.7M4 4v7h7"/>'
+};
+const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n] || ''}</svg>`;
+const MOD_UI = { '00': ['Home', 'home'], '01': ['Brand', 'brand'], '02': ['Ecosystem', 'eco'], '03': ['Academy', 'academy'], '04': ['Lifestyle', 'lifestyle'],
+  '05': ['Movement', 'movement'], '06': ['Apparel', 'apparel'], '07': ['Content', 'content'], '08': ['Projects', 'projects'], '09': ['Tasks', 'tasks'],
+  '10': ['Knowledge', 'knowledge'], '11': ['Files', 'files'], '12': ['Strategy', 'strategy'], '13': ['Quality', 'quality'], '14': ['Settings', 'settings'] };
+const shortName = m => MOD_UI[m.id][0];
+
 /* ===== Safety net: never leave a blank screen ===== */
 function showFatal(err) {
   const el = document.getElementById('app'); if (!el) return;
-  el.innerHTML = `<div class="boot"><b>⚠</b><p>${esc(err && err.message || err)}</p><button data-act="hard-reload">↻</button></div>`;
+  el.innerHTML = `<div class="boot"><b>⚠</b><p>${esc(err && err.message || err)}</p><button class="btn primary" data-act="hard-reload">${ic('refresh')}</button></div>`;
 }
 async function hardReload() {
   try { if ('serviceWorker' in navigator) for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); } catch (e) {}
@@ -137,93 +171,104 @@ async function hardReload() {
 }
 
 /* ===== Navigation ===== */
+let navDepth = 0;
 function buildDrawer() {
-  $('#drawerNav').innerHTML = MODULES.map(m => `<a href="#/m/${m.id}" data-mod="${m.id}"><span class="n">${m.id}</span>${esc(m.name)}</a>`).join('');
+  $('#drawerNav').innerHTML = MODULES.map(m => `<a class="dn" href="#/m/${m.id}" data-mod="${m.id}">${ic(MOD_UI[m.id][1])}<span>${m.id} ${esc(shortName(m))}</span></a>`).join('');
 }
 const openDrawer = o => { $('#drawer').classList.toggle('open', o); $('#scrim').classList.toggle('show', o); $('#drawer').setAttribute('aria-hidden', String(!o)); };
-$('#menuBtn').onclick = () => openDrawer(true);
 $('#moreTab').onclick = e => { e.preventDefault(); openDrawer(true); };
 $('#closeDrawer').onclick = $('#scrim').onclick = () => openDrawer(false);
+$('#backBtn').onclick = () => { if (navDepth > 0) history.back(); else location.hash = '#/m/00'; };
 
 function currentModule() {
   const m = location.hash.match(/#\/m\/(\d\d)/);
   return MODULES.find(x => x.id === (m && m[1])) || MODULES[0];
 }
+function setFab(col, presets = {}) {
+  const f = $('#fab');
+  if (!col) { f.hidden = true; return; }
+  f.hidden = false; f.dataset.col = col;
+  f.dataset.presetStatus = presets.status || ''; f.dataset.presetPillar = presets.pillar || '';
+}
 function render() {
-  const mod = currentModule();
+  const mod = currentModule(), home = mod.id === '00';
   document.querySelectorAll('#drawerNav a').forEach(a => a.classList.toggle('active', a.dataset.mod === mod.id));
-  document.querySelectorAll('.tabbar a').forEach(a => a.classList.toggle('active', a.dataset.tab === mod.id || (a.id === 'moreTab' && !['00', '09'].includes(mod.id))));
+  document.querySelectorAll('.tabbar a').forEach(a => a.classList.toggle('active', a.dataset.tab === mod.id || (a.id === 'moreTab' && !['00', '08', '09'].includes(mod.id))));
+  document.body.classList.toggle('is-home', home);
+  $('#barTitle').textContent = home ? '' : shortName(mod);
+  setFab(null);
   const views = { '00': viewDashboard, '02': viewEcosystem, '08': viewProjects, '09': viewTasks, '10': viewKnowledge, '11': viewFiles, '14': viewSettings };
-  try { $('#app').innerHTML = (views[mod.id] || viewGeneric)(mod); }
+  try { $('#app').innerHTML = `<div class="page">${(views[mod.id] || viewGeneric)(mod)}</div>`; }
   catch (err) { showFatal(err); return; }
   document.title = `${mod.name} · THP Command Center`;
 }
-const plus = (col, extra = '') => `<button class="add" data-act="add" data-col="${col}" ${extra} aria-label="Add">+</button>`;
-function header(mod, actions = '') {
-  return `<div class="ph"><h1>${esc(mod.name)}</h1>${actions}</div>`;
-}
-const row = (col, id, title, meta = '', extra = '') => `<div class="r" data-act="edit" data-col="${col}" data-id="${id}"><span class="t">${esc(title)}</span>${meta ? `<span class="m">${meta}</span>` : ''}${extra}</div>`;
-const tabs = (act, cur, opts, count) => `<div class="tabs">${opts.map(o => `<button data-act="${act}" data-v="${esc(o)}" class="${cur === o ? 'on' : ''}">${esc(short(o))}${count ? ` <small>${count(o)}</small>` : ''}</button>`).join('')}</div>`;
-const sec = (t, right = '') => `<div class="sec"><span>${esc(t)}</span>${right}</div>`;
+
+/* ===== Building blocks ===== */
 const empty = '<div class="empty">–</div>';
+const segs = (act, cur, opts, count) => `<div class="seg" role="tablist">${opts.map(o => `<button role="tab" aria-selected="${cur === o}" data-act="${act}" data-v="${esc(o)}" class="${cur === o ? 'on' : ''}">${esc(short(o))}${count ? `<small>${count(o)}</small>` : ''}</button>`).join('')}</div>`;
+const card = (col, id, title, meta = '', extra = '') => `<div class="item" data-act="edit" data-col="${col}" data-id="${id}" role="button" tabindex="0"><span class="t">${esc(title)}</span>${meta ? `<span class="m">${meta}</span>` : ''}${extra}</div>`;
+const group = (label, inner) => `${label ? `<div class="glabel">${esc(label)}</div>` : ''}<div class="group">${inner}</div>`;
 
 /* ===== Views ===== */
 function viewDashboard() {
   const overdue = state.tasks.filter(isOverdue).length;
   return `<h1 class="sr-only">THP – The Heart Pulse</h1>
-  <a class="counts" href="#/m/09">${TASK_STATUSES.map(s => `<span><b>${state.tasks.filter(t => t.status === s).length}</b> ${short(s)}</span>`).join('')}${overdue ? `<span class="od">⚠ ${overdue}</span>` : ''}</a>
-  <nav class="list">${MODULES.map(m => `<a class="r" href="#/m/${m.id}"><span class="n">${m.id}</span><span class="t">${esc(m.name)}</span></a>`).join('')}</nav>`;
+  <div class="stat-btns">${TASK_STATUSES.map(s => `<button class="sbtn" data-act="goto-status" data-v="${esc(s)}"><b>${state.tasks.filter(t => t.status === s).length}</b><span>${short(s)}</span></button>`).join('')}</div>
+  <div class="actions"><button class="btn primary" data-act="add" data-col="tasks">${ic('plus')}Task</button><button class="btn outline" data-act="add" data-col="projects">${ic('plus')}Project</button></div>
+  ${overdue ? `<div class="overdue-pill" data-act="goto-status" data-v="Backlog">⚠ ${overdue}</div>` : ''}
+  <div class="tiles">${MODULES.map(m => `<a class="tile" href="#/m/${m.id}" data-mod="${m.id}">${ic(MOD_UI[m.id][1])}<span><small>${m.id}</small> ${esc(shortName(m))}</span></a>`).join('')}</div>`;
 }
 function viewEcosystem(mod) {
-  return header(mod) +
-    sec('Pillars') + `<div class="list">${PILLARS.map(p => `<a class="r" href="#/m/${p.module}"><span class="t">${esc(p.name)}</span></a>`).join('')}</div>` +
-    sec('Databases') + `<div class="list">${DATABASES.map(d => `<div class="r"><span class="t">${esc(d.name)}</span><span class="m">${dbCount(d)}</span></div>`).join('')}</div>` +
-    itemList('m02', mod, 'Items') + `<div class="note"><i>Live the Moment. Embrace the Shock. Feel the Pulse.</i></div>`;
+  setFab('m02');
+  return `<div class="tiles t2">${PILLARS.map(p => `<a class="tile" href="#/m/${p.module}">${ic(MOD_UI[p.module][1])}<span>${esc(p.name.replace('THP ', ''))}</span></a>`).join('')}</div>` +
+    group('Databases', DATABASES.map(d => `<div class="item static"><span class="t">${esc(d.name.replace(' Database', ''))}</span><span class="m">${dbCount(d)}</span></div>`).join('')) +
+    group('Items', getCol('m02').map(it => card('m02', it.id, it.title)).join('') || empty);
 }
 function viewTasks(mod) {
   const cur = TASK_STATUSES.includes(ui.tTab) ? ui.tTab : 'Backlog';
   const i = TASK_STATUSES.indexOf(cur);
+  setFab('tasks', { status: cur });
   const list = state.tasks.filter(t => t.status === cur);
-  return header(mod, plus('tasks', `data-preset-status="${esc(cur)}"`)) +
-    tabs('ttab', cur, TASK_STATUSES, s => state.tasks.filter(t => t.status === s).length) +
-    `<div class="list">${list.map(t => row('tasks', t.id, t.title, t.deadline ? `<span class="${isOverdue(t) ? 'od' : ''}">${fmtShort(t.deadline)}</span>` : '',
-      (i > 0 ? `<button class="mv" data-act="move" data-col="tasks" data-id="${t.id}" data-dir="-1" aria-label="Move to ${short(TASK_STATUSES[i - 1])}">‹</button>` : '') +
-      (i < TASK_STATUSES.length - 1 ? `<button class="mv" data-act="move" data-col="tasks" data-id="${t.id}" data-dir="1" aria-label="Move to ${short(TASK_STATUSES[i + 1])}">›</button>` : ''))).join('') || empty}</div>`;
+  return segs('ttab', cur, TASK_STATUSES, s => state.tasks.filter(t => t.status === s).length) +
+    `<div class="group">${list.map(t => card('tasks', t.id, t.title, t.deadline ? `<span class="${isOverdue(t) ? 'od' : ''}">${fmtShort(t.deadline)}</span>` : '',
+      `<span class="mvs">${i > 0 ? `<button class="mv" data-act="move" data-col="tasks" data-id="${t.id}" data-dir="-1" aria-label="Move to ${short(TASK_STATUSES[i - 1])}">${ic('left')}</button>` : ''}${i < TASK_STATUSES.length - 1 ? `<button class="mv" data-act="move" data-col="tasks" data-id="${t.id}" data-dir="1" aria-label="Move to ${short(TASK_STATUSES[i + 1])}">${ic('right')}</button>` : ''}</span>`)).join('') || empty}</div>`;
 }
 function viewKnowledge(mod) {
+  setFab('knowledge');
   const list = state.knowledge.filter(k => ui.kFilter === 'All' || k.status === ui.kFilter)
     .filter(k => !ui.q || (k.title + ' ' + (k.body || '')).toLowerCase().includes(ui.q.toLowerCase()));
-  return header(mod, plus('knowledge')) + tabs('kfilter', ui.kFilter, ['All', ...INFO_STATUSES]) +
-    `<input class="search" id="kSearch" placeholder="⌕" aria-label="Search" value="${esc(ui.q)}">` +
-    `<div class="list">${list.map(k => row('knowledge', k.id, k.title, ui.kFilter === 'All' ? esc(k.status) : '')).join('') || empty}</div>`;
+  return segs('kfilter', ui.kFilter, ['All', ...INFO_STATUSES]) +
+    `<input class="search" id="kSearch" type="search" placeholder="⌕" aria-label="Search" value="${esc(ui.q)}">` +
+    `<div class="group">${list.map(k => card('knowledge', k.id, k.title, ui.kFilter === 'All' ? `<span class="chip">${esc(k.status)}</span>` : '')).join('') || empty}</div>`;
 }
 function viewFiles(mod) {
+  setFab('files');
   const list = state.files.filter(f => ui.fFilter === 'All' || f.category === ui.fFilter);
-  return header(mod, plus('files')) + tabs('ffilter', ui.fFilter, ['All', ...FILE_CATS]) +
-    `<div class="list">${list.map(f => row('files', f.id, f.title, '',
-      f.link && /^https?:\/\//.test(f.link) ? `<a class="mv" data-act="link" href="${esc(f.link)}" target="_blank" rel="noopener" aria-label="Open link">↗</a>` : '')).join('') || empty}</div>`;
+  return segs('ffilter', ui.fFilter, ['All', ...FILE_CATS]) +
+    `<div class="group">${list.map(f => card('files', f.id, f.title, '',
+      f.link && /^https?:\/\//.test(f.link) ? `<a class="mv" data-act="link" href="${esc(f.link)}" target="_blank" rel="noopener" aria-label="Open link">${ic('link')}</a>` : '')).join('') || empty}</div>`;
 }
 function viewProjects(mod) {
-  return header(mod, plus('projects')) +
-    `<div class="list">${state.projects.map(p => row('projects', p.id, p.title, `${Math.max(0, Math.min(100, +p.progress || 0))}%`)).join('') || empty}</div>`;
-}
-function itemList(col, mod, title) {
-  const items = getCol(col);
-  const list = `<div class="list">${items.map(it => row(col, it.id, it.title)).join('') || empty}</div>`;
-  return title ? sec(title, plus(col, `data-preset-pillar="${mod.pillar || ''}"`)) + list : list;
+  setFab('projects');
+  return `<div class="group">${state.projects.map(p => { const pr = Math.max(0, Math.min(100, +p.progress || 0));
+    return card('projects', p.id, p.title, `<span class="pbar"><i style="width:${pr}%"></i></span>${pr}%`); }).join('') || empty}</div>`;
 }
 function viewGeneric(mod) {
-  return header(mod, plus('m' + mod.id, `data-preset-pillar="${mod.pillar || ''}"`)) + itemList('m' + mod.id, mod);
+  const col = 'm' + mod.id;
+  setFab(col, { pillar: mod.pillar });
+  return `<div class="hero-ic">${ic(MOD_UI[mod.id][1])}</div><div class="group">${getCol(col).map(it => card(col, it.id, it.title)).join('') || empty}</div>`;
 }
 function viewSettings(mod) {
-  return header(mod) + themeSection() +
-    sec('Backup') + `<div class="list">
-    <button class="r" data-act="export"><span class="t">Export</span><span class="m">↓</span></button>
-    <label class="r"><span class="t">Import</span><span class="m">↑</span><input type="file" id="importFile" accept="application/json,.json" hidden></label>
-    <button class="r" data-act="hard-reload"><span class="t">Refresh</span><span class="m">↻</span></button>
-    <button class="r" data-act="reset"><span class="t">Reset</span><span class="m">✕</span></button></div>` +
-    itemList('m14', mod, 'Archive');
+  return themeSection() +
+    `<div class="glabel">Backup</div><div class="btn-grid">
+      <button class="btn primary" data-act="export">${ic('down')}Export</button>
+      <label class="btn outline">${ic('up')}Import<input type="file" id="importFile" accept="application/json,.json" hidden></label>
+      <button class="btn outline" data-act="hard-reload">${ic('refresh')}Refresh</button>
+      <button class="btn outline danger" data-act="reset">${ic('trash')}Reset</button></div>` +
+    `<div class="glabel row-l"><span>Archive</span><button class="btn sm outline" data-act="add" data-col="m14" aria-label="Add">${ic('plus')}</button></div>` +
+    `<div class="group">${getCol('m14').map(it => card('m14', it.id, it.title)).join('') || empty}</div>`;
 }
+
 /* ===== Custom colors ===== */
 const COLOR_FIELDS = [['accent', 'Accent'], ['bg', 'Background'], ['surface', 'Surface'], ['text', 'Text']];
 const sameTheme = (a, b) => COLOR_FIELDS.every(([k]) => a[k] === b[k]);
@@ -232,50 +277,51 @@ function contrastNote(t) {
 }
 function themeSection() {
   const t = THPTheme.load();
-  return sec('Colors', `<button class="lnk" data-act="theme-reset" aria-label="Reset colors">↺</button>`) + `<div class="list" id="themeCard">
-    ${THPTheme.PRESETS.map(p => `<button class="r preset ${sameTheme(p, t) ? 'on' : ''}" data-act="preset" data-v="${p.id}"><span class="sw"><i style="background:${p.bg}"></i><i style="background:${p.text}"></i><i style="background:${p.accent}"></i></span><span class="t">${esc(p.name)}</span></button>`).join('')}
-    ${COLOR_FIELDS.map(([k, l]) => `<label class="r"><span class="t">${l}</span><input type="color" data-color="${k}" value="${t[k]}" aria-label="${l} color"></label>`).join('')}
-  </div><div id="contrastNote">${contrastNote(t) ? `<div class="note">${contrastNote(t)}</div>` : ''}</div>`;
+  return `<div class="glabel row-l"><span>Colors</span><button class="btn sm outline" data-act="theme-reset" aria-label="Reset colors">${ic('reset')}</button></div>
+    <div class="presets" id="themeCard">${THPTheme.PRESETS.map(p => `<button class="preset ${sameTheme(p, t) ? 'on' : ''}" data-act="preset" data-v="${p.id}" aria-label="${esc(p.name)}">
+      <span class="pv" style="background:${p.bg};border-color:${p.surface}"><i style="background:${p.accent}"></i><em style="background:${p.text}"></em></span><span>${esc(p.name)}</span></button>`).join('')}</div>
+    <div class="group">${COLOR_FIELDS.map(([k, l]) => `<label class="item"><span class="t">${l}</span><input type="color" data-color="${k}" value="${t[k]}" aria-label="${l} color"></label>`).join('')}</div>
+    <div id="contrastNote">${contrastNote(t) ? `<div class="note">${contrastNote(t)}</div>` : ''}</div>`;
 }
 function setTheme(t, rerender) {
   t = THPTheme.apply(t); THPTheme.save(t);
   if (rerender) { const y = window.scrollY; render(); window.scrollTo(0, y); return; }
-  COLOR_FIELDS.forEach(([k]) => { const h = document.querySelector(`[data-hex="${k}"]`); if (h) h.textContent = t[k].toUpperCase(); });
   document.querySelectorAll('[data-act=preset]').forEach(b => b.classList.toggle('on', sameTheme(THPTheme.PRESETS.find(p => p.id === b.dataset.v), t)));
   const n = document.getElementById('contrastNote'); if (n) { const msg = contrastNote(t); n.innerHTML = msg ? `<div class="note">${msg}</div>` : ''; }
 }
 
-/* ===== Modal form ===== */
+/* ===== Bottom sheet form ===== */
+const SHEET_TITLE = { tasks: 'Task', knowledge: 'Entry', files: 'File', projects: 'Project' };
+function closeSheet() { const d = $('#modal'); if (d.open) d.close(); }
 function openForm(col, id, presets = {}) {
   const sc = schemaFor(col), list = getCol(col);
   const rec = id ? list.find(r => r.id === id) : null;
   const val = k => rec ? rec[k] : (presets[k] ?? (k === 'progress' ? 0 : ''));
   const field = f => {
     const v = val(f.k) ?? '';
-    if (f.type === 'textarea') return `<label>${f.label}<textarea name="${f.k}">${esc(v)}</textarea></label>`;
+    if (f.type === 'textarea') return `<label>${f.label}<textarea name="${f.k}" rows="2">${esc(v)}</textarea></label>`;
     if (f.type === 'select') return `<label>${f.label}<select name="${f.k}">${f.options.map(o => { const [ov, ol] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(ov)}" ${ov === v ? 'selected' : ''}>${esc(ol)}</option>`; }).join('')}</select></label>`;
-    return `<label>${f.label}<input name="${f.k}" type="${f.type}" value="${esc(v)}" ${f.req ? 'required' : ''} ${f.min != null ? `min="${f.min}" max="${f.max}"` : ''}></label>`;
+    return `<label>${f.label}<input name="${f.k}" type="${f.type}" value="${esc(v)}" ${f.req ? 'required' : ''} ${f.min != null ? `min="${f.min}" max="${f.max}" inputmode="numeric"` : ''}></label>`;
   };
   const form = $('#modalForm');
-  form.innerHTML = `${sc.fields.map(field).join('')}
-    <div class="form-acts">${rec ? '<button type="button" class="lnk" id="delBtn">Delete</button>' : ''}<span class="spacer"></span>
-    <button type="button" class="lnk" id="cancelBtn" aria-label="Cancel">✕</button><button type="submit" class="btn">Save</button></div>`;
+  form.innerHTML = `<div class="grab"></div><div class="sheet-head"><b>${SHEET_TITLE[col] || 'Item'}</b><button type="button" class="icon-btn" id="cancelBtn" aria-label="Close">${ic('close')}</button></div>
+    <div class="fields">${sc.fields.map(field).join('')}</div>
+    <div class="form-acts"><button type="submit" class="btn primary block">Save</button>${rec ? `<button type="button" class="btn outline danger block" id="delBtn">${ic('trash')}Delete</button>` : ''}</div>`;
   form.onsubmit = e => {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(form));
-    if (!String(data.title || '').trim()) return;
+    if (!String(data.title || '').trim()) { form.querySelector('[name=title]').focus(); return; }
     if ('progress' in data) data.progress = Math.max(0, Math.min(100, parseInt(data.progress, 10) || 0));
     if (rec) Object.assign(rec, data, { updated: Date.now() });
     else list.unshift({ id: uid(), created: Date.now(), ...data });
-    save(); $('#modal').close(); render();
+    save(); closeSheet(); render();
   };
-  $('#cancelBtn').onclick = () => $('#modal').close();
-  if (rec) $('#delBtn').onclick = () => {
-    list.splice(list.indexOf(rec), 1); save(); $('#modal').close(); render();
-  };
+  $('#cancelBtn').onclick = closeSheet;
+  if (rec) $('#delBtn').onclick = () => { list.splice(list.indexOf(rec), 1); save(); closeSheet(); render(); };
   $('#modal').showModal();
-  setTimeout(() => { const i = form.querySelector('input[name=title]'); if (i && !rec) i.focus(); }, 50);
+  if (!rec) setTimeout(() => { const i = form.querySelector('input[name=title]'); if (i) i.focus(); }, 60);
 }
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeSheet(); });
 
 /* ===== Events ===== */
 document.addEventListener('click', e => {
@@ -287,8 +333,8 @@ document.addEventListener('click', e => {
     const t = state.tasks.find(x => x.id === id); if (!t) return;
     const i = TASK_STATUSES.indexOf(t.status) + (+b.dataset.dir);
     t.status = TASK_STATUSES[Math.max(0, Math.min(TASK_STATUSES.length - 1, i))]; save(); render();
-    e.stopPropagation();
-  } else if (act === 'kfilter') { ui.kFilter = b.dataset.v; render(); }
+  } else if (act === 'goto-status') { ui.tTab = b.dataset.v; location.hash = '#/m/09'; }
+  else if (act === 'kfilter') { ui.kFilter = b.dataset.v; render(); }
   else if (act === 'ffilter') { ui.fFilter = b.dataset.v; render(); }
   else if (act === 'ttab') { ui.tTab = b.dataset.v; render(); }
   else if (act === 'link') { /* let the link open */ }
@@ -303,6 +349,7 @@ document.addEventListener('click', e => {
     if (confirm('Reset?')) { state = seed(); save(); render(); }
   }
 });
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.item[data-act]')) { e.preventDefault(); e.target.click(); } });
 document.addEventListener('change', e => {
   if (e.target.id !== 'importFile' || !e.target.files[0]) return;
   e.target.files[0].text().then(txt => {
@@ -319,7 +366,7 @@ document.addEventListener('input', e => {
     const el = $('#kSearch'); el.focus(); el.setSelectionRange(pos, pos);
   }
 });
-window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
+window.addEventListener('hashchange', () => { navDepth = currentModule().id === '00' ? 0 : navDepth + 1; closeSheet(); openDrawer(false); render(); window.scrollTo(0, 0); });
 
 buildDrawer();
 if (!location.hash) history.replaceState(null, '', '#/m/00');
