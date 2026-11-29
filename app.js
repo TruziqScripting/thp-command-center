@@ -166,7 +166,7 @@ function viewDashboard() {
   const counts = TASK_STATUSES.map(s => state.tasks.filter(t => t.status === s).length);
   const overdue = state.tasks.filter(isOverdue).length;
   return `<section class="hero"><div class="kicker">Project THP · Command & Control Center · V3</div>
-    <h1 class="sr-only">THP – The Heart Pulse</h1><div class="hero-logo" aria-hidden="true"><span class="logo logo-mark"></span><span class="logo logo-wordmark"></span></div><div class="tag">Live the Moment. Embrace the Shock. Feel the Pulse.</div></section>
+    <h1 class="sr-only">THP – The Heart Pulse</h1><div class="hero-logo" aria-hidden="true"><span class="logo logo-wordmark"></span></div><div class="tag">Live the Moment. Embrace the Shock. Feel the Pulse.</div></section>
   <div class="grid g2" style="margin-top:12px">
     ${[[15, 'Main modules'], [9, 'Central databases'], [4, 'THP pillars'], [1, 'Connected ecosystem']].map(([n, l]) => `<div class="card stat"><div class="n">${n}</div><div class="l">${l}</div></div>`).join('')}
   </div>

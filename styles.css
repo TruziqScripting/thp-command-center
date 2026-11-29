@@ -15,7 +15,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .logo-stacked{--src:url(assets/brand/logo-stacked.svg);aspect-ratio:276.54/80.29}
 .logo-3line{--src:url(assets/brand/the-heart-pulse-3line.svg);aspect-ratio:182.68/62.85}
 .drawer-brand{display:flex;align-items:center;gap:12px}.drawer-brand .logo-mark{height:34px}
-.hero-logo{display:flex;flex-direction:column;align-items:flex-start;gap:12px;margin:14px 0 4px}
+.hero-logo{display:flex;flex-direction:column;align-items:flex-start;margin:12px 0 2px}
 .hero-logo .logo-mark{width:min(34vw,140px)}
 .hero-logo .logo-wordmark{width:min(100%,360px)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
