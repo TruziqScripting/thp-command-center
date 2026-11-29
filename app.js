@@ -39,9 +39,10 @@ const INFO_STATUSES = ['Final', 'Approved', 'Draft', 'Archived', 'Deprecated'];
 const FILE_CATS = ['Designs', 'Documents', 'Information', 'Media', 'Templates', 'Archive'];
 const PROJECT_STATUSES = ['Idea', 'Planned', 'Active', 'On Hold', 'Completed'];
 const ITEM_STATUSES = ['Draft', 'Active', 'Done'];
-const STATUS_COLOR = { Final: '#3ddc97', Approved: '#4da3ff', Draft: '#ffb020', Archived: '#9a9ab0', Deprecated: '#ff6b81',
-  Backlog: '#9a9ab0', Planned: '#4da3ff', 'In Progress': '#ffb020', Review: '#c06bff', Completed: '#3ddc97',
-  Idea: '#9a9ab0', Active: '#ffb020', 'On Hold': '#ff6b81', Done: '#3ddc97' };
+const G = '#00e676', W = '#ffffff', M = '#a3a3a3';
+const STATUS_COLOR = { Final: G, Approved: '#69f0ae', Draft: W, Archived: M, Deprecated: M,
+  Backlog: M, Planned: W, 'In Progress': '#69f0ae', Review: W, Completed: G,
+  Idea: M, Active: '#69f0ae', 'On Hold': M, Done: G };
 const pillarOpts = [['', '— None —'], ...PILLARS.map(p => [p.id, p.name])];
 
 /* ===== Schemas ===== */
@@ -119,7 +120,7 @@ const pillarChip = id => { const p = pillarById(id); return p ? chip(p.name.repl
 const fmtDate = d => d ? new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
 const isOverdue = t => t.deadline && t.status !== 'Completed' && t.deadline < today();
 const dbCount = db => db.cols.reduce((n, c) => n + getCol(c).length, 0);
-const PULSE_SVG = `<svg viewBox="0 0 300 80" fill="none"><polyline points="0,45 90,45 105,30 120,65 140,8 158,52 170,45 300,45" stroke="#ff2d55" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+const PULSE_SVG = `<svg viewBox="0 0 300 80" fill="none"><polyline points="0,45 90,45 105,30 120,65 140,8 158,52 170,45 300,45" stroke="#00e676" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
 
 /* ===== Navigation ===== */
 function buildDrawer() {
