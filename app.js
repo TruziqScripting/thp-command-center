@@ -43,33 +43,36 @@ const G = 'var(--accent-text)', G2 = 'var(--accent2)', W = 'var(--text)', M = 'v
 const STATUS_COLOR = { Final: G, Approved: G2, Draft: W, Archived: M, Deprecated: M,
   Backlog: M, Planned: W, 'In Progress': G2, Review: W, Completed: G,
   Idea: M, Active: G2, 'On Hold': M, Done: G };
-const pillarOpts = [['', '— None —'], ...PILLARS.map(p => [p.id, p.name])];
+const pillarOpts = [['', '–'], ...PILLARS.map(p => [p.id, p.name.replace('THP ', '')])];
+const SHORT = { Planned: 'Plan', 'In Progress': 'Doing', Completed: 'Done' };
+const short = s => SHORT[s] || s;
+const taskOpts = TASK_STATUSES.map(s => [s, short(s)]);
 
 /* ===== Schemas ===== */
 const SCHEMAS = {
   tasks: { label: 'Task', fields: [
     { k: 'title', label: 'Title', type: 'text', req: true },
-    { k: 'desc', label: 'Description', type: 'textarea' },
-    { k: 'status', label: 'Status', type: 'select', options: TASK_STATUSES },
-    { k: 'deadline', label: 'Deadline', type: 'date' },
+    { k: 'desc', label: 'Notes', type: 'textarea' },
+    { k: 'status', label: 'Status', type: 'select', options: taskOpts },
+    { k: 'deadline', label: 'Due', type: 'date' },
     { k: 'pillar', label: 'Pillar', type: 'select', options: pillarOpts }] },
   knowledge: { label: 'Knowledge entry', fields: [
     { k: 'title', label: 'Title', type: 'text', req: true },
-    { k: 'body', label: 'Content', type: 'textarea' },
+    { k: 'body', label: 'Text', type: 'textarea' },
     { k: 'status', label: 'Status', type: 'select', options: INFO_STATUSES },
     { k: 'pillar', label: 'Pillar', type: 'select', options: pillarOpts }] },
   files: { label: 'File', fields: [
-    { k: 'title', label: 'File name', type: 'text', req: true },
+    { k: 'title', label: 'Name', type: 'text', req: true },
     { k: 'category', label: 'Category', type: 'select', options: FILE_CATS },
-    { k: 'link', label: 'Link / location', type: 'text' },
+    { k: 'link', label: 'Link', type: 'text' },
     { k: 'pillar', label: 'Pillar', type: 'select', options: pillarOpts },
     { k: 'notes', label: 'Notes', type: 'textarea' }] },
   projects: { label: 'Project', fields: [
-    { k: 'title', label: 'Project name', type: 'text', req: true },
+    { k: 'title', label: 'Name', type: 'text', req: true },
     { k: 'pillar', label: 'Pillar', type: 'select', options: pillarOpts },
     { k: 'status', label: 'Status', type: 'select', options: PROJECT_STATUSES },
-    { k: 'progress', label: 'Progress (%)', type: 'number', min: 0, max: 100 },
-    { k: 'deadline', label: 'Deadline', type: 'date' },
+    { k: 'progress', label: '%', type: 'number', min: 0, max: 100 },
+    { k: 'deadline', label: 'Due', type: 'date' },
     { k: 'notes', label: 'Notes', type: 'textarea' }] },
   item: { label: 'Item', fields: [
     { k: 'title', label: 'Title', type: 'text', req: true },
@@ -125,7 +128,7 @@ const dbCount = db => db.cols.reduce((n, c) => n + getCol(c).length, 0);
 /* ===== Safety net: never leave a blank screen ===== */
 function showFatal(err) {
   const el = document.getElementById('app'); if (!el) return;
-  el.innerHTML = `<div class="boot"><b>Something went wrong.</b><p>${esc(err && err.message || err)}</p><button data-act="hard-reload">Refresh app</button></div>`;
+  el.innerHTML = `<div class="boot"><b>⚠</b><p>${esc(err && err.message || err)}</p><button data-act="hard-reload">↻</button></div>`;
 }
 async function hardReload() {
   try { if ('serviceWorker' in navigator) for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); } catch (e) {}
@@ -135,7 +138,7 @@ async function hardReload() {
 
 /* ===== Navigation ===== */
 function buildDrawer() {
-  $('#drawerNav').innerHTML = MODULES.map(m => `<a href="#/m/${m.id}" data-mod="${m.id}">${esc(m.name)}</a>`).join('');
+  $('#drawerNav').innerHTML = MODULES.map(m => `<a href="#/m/${m.id}" data-mod="${m.id}"><span class="n">${m.id}</span>${esc(m.name)}</a>`).join('');
 }
 const openDrawer = o => { $('#drawer').classList.toggle('open', o); $('#scrim').classList.toggle('show', o); $('#drawer').setAttribute('aria-hidden', String(!o)); };
 $('#menuBtn').onclick = () => openDrawer(true);
@@ -160,26 +163,22 @@ function header(mod, actions = '') {
   return `<div class="ph"><h1>${esc(mod.name)}</h1>${actions}</div>`;
 }
 const row = (col, id, title, meta = '', extra = '') => `<div class="r" data-act="edit" data-col="${col}" data-id="${id}"><span class="t">${esc(title)}</span>${meta ? `<span class="m">${meta}</span>` : ''}${extra}</div>`;
-const tabs = (act, cur, opts, count) => `<div class="tabs">${opts.map(o => `<button data-act="${act}" data-v="${esc(o)}" class="${cur === o ? 'on' : ''}">${esc(o)}${count ? ` <small>${count(o)}</small>` : ''}</button>`).join('')}</div>`;
+const tabs = (act, cur, opts, count) => `<div class="tabs">${opts.map(o => `<button data-act="${act}" data-v="${esc(o)}" class="${cur === o ? 'on' : ''}">${esc(short(o))}${count ? ` <small>${count(o)}</small>` : ''}</button>`).join('')}</div>`;
 const sec = (t, right = '') => `<div class="sec"><span>${esc(t)}</span>${right}</div>`;
-const empty = '<div class="empty">Nothing here yet</div>';
+const empty = '<div class="empty">–</div>';
 
 /* ===== Views ===== */
 function viewDashboard() {
-  const open = state.tasks.filter(t => t.status !== 'Completed').length;
   const overdue = state.tasks.filter(isOverdue).length;
   return `<h1 class="sr-only">THP – The Heart Pulse</h1>
-  <a class="counts" href="#/m/09">${TASK_STATUSES.map(s => `<span><b>${state.tasks.filter(t => t.status === s).length}</b> ${s === 'Completed' ? 'Done' : s}</span>`).join('')}</a>
-  <div class="note">${open} open task${open === 1 ? '' : 's'}${overdue ? ` · ${overdue} overdue` : ''}</div>
-  <nav class="list">${MODULES.map(m => `<a class="r" href="#/m/${m.id}"><span class="t">${esc(m.name)}</span></a>`).join('')}</nav>`;
+  <a class="counts" href="#/m/09">${TASK_STATUSES.map(s => `<span><b>${state.tasks.filter(t => t.status === s).length}</b> ${short(s)}</span>`).join('')}${overdue ? `<span class="od">⚠ ${overdue}</span>` : ''}</a>
+  <nav class="list">${MODULES.map(m => `<a class="r" href="#/m/${m.id}"><span class="n">${m.id}</span><span class="t">${esc(m.name)}</span></a>`).join('')}</nav>`;
 }
 function viewEcosystem(mod) {
   return header(mod) +
-    `<div class="note">15 modules · 9 databases · 4 pillars · 1 connected ecosystem</div>` +
-    sec('Pillars') + `<div class="list">${PILLARS.map(p => `<a class="r" href="#/m/${p.module}"><span class="t">${esc(p.name)}</span><span class="m">${esc(p.sub)}</span></a>`).join('')}</div>` +
+    sec('Pillars') + `<div class="list">${PILLARS.map(p => `<a class="r" href="#/m/${p.module}"><span class="t">${esc(p.name)}</span></a>`).join('')}</div>` +
     sec('Databases') + `<div class="list">${DATABASES.map(d => `<div class="r"><span class="t">${esc(d.name)}</span><span class="m">${dbCount(d)}</span></div>`).join('')}</div>` +
-    `<div class="note">One command center · One knowledge base · One connected ecosystem<br><i>Live the Moment. Embrace the Shock. Feel the Pulse.</i></div>` +
-    itemList('m02', mod, 'Items');
+    itemList('m02', mod, 'Items') + `<div class="note"><i>Live the Moment. Embrace the Shock. Feel the Pulse.</i></div>`;
 }
 function viewTasks(mod) {
   const cur = TASK_STATUSES.includes(ui.tTab) ? ui.tTab : 'Backlog';
@@ -188,61 +187,54 @@ function viewTasks(mod) {
   return header(mod, plus('tasks', `data-preset-status="${esc(cur)}"`)) +
     tabs('ttab', cur, TASK_STATUSES, s => state.tasks.filter(t => t.status === s).length) +
     `<div class="list">${list.map(t => row('tasks', t.id, t.title, t.deadline ? `<span class="${isOverdue(t) ? 'od' : ''}">${fmtShort(t.deadline)}</span>` : '',
-      (i > 0 ? `<button class="mv" data-act="move" data-col="tasks" data-id="${t.id}" data-dir="-1" aria-label="Move to ${TASK_STATUSES[i - 1]}">‹</button>` : '') +
-      (i < TASK_STATUSES.length - 1 ? `<button class="mv" data-act="move" data-col="tasks" data-id="${t.id}" data-dir="1" aria-label="Move to ${TASK_STATUSES[i + 1]}">›</button>` : ''))).join('') || empty}</div>`;
+      (i > 0 ? `<button class="mv" data-act="move" data-col="tasks" data-id="${t.id}" data-dir="-1" aria-label="Move to ${short(TASK_STATUSES[i - 1])}">‹</button>` : '') +
+      (i < TASK_STATUSES.length - 1 ? `<button class="mv" data-act="move" data-col="tasks" data-id="${t.id}" data-dir="1" aria-label="Move to ${short(TASK_STATUSES[i + 1])}">›</button>` : ''))).join('') || empty}</div>`;
 }
 function viewKnowledge(mod) {
   const list = state.knowledge.filter(k => ui.kFilter === 'All' || k.status === ui.kFilter)
     .filter(k => !ui.q || (k.title + ' ' + (k.body || '')).toLowerCase().includes(ui.q.toLowerCase()));
   return header(mod, plus('knowledge')) + tabs('kfilter', ui.kFilter, ['All', ...INFO_STATUSES]) +
-    `<input class="search" id="kSearch" placeholder="Search" value="${esc(ui.q)}">` +
-    `<div class="list">${list.map(k => row('knowledge', k.id, k.title, esc(k.status))).join('') || empty}</div>`;
+    `<input class="search" id="kSearch" placeholder="⌕" aria-label="Search" value="${esc(ui.q)}">` +
+    `<div class="list">${list.map(k => row('knowledge', k.id, k.title, ui.kFilter === 'All' ? esc(k.status) : '')).join('') || empty}</div>`;
 }
 function viewFiles(mod) {
   const list = state.files.filter(f => ui.fFilter === 'All' || f.category === ui.fFilter);
   return header(mod, plus('files')) + tabs('ffilter', ui.fFilter, ['All', ...FILE_CATS]) +
-    `<div class="list">${list.map(f => row('files', f.id, f.title, esc(f.category),
+    `<div class="list">${list.map(f => row('files', f.id, f.title, '',
       f.link && /^https?:\/\//.test(f.link) ? `<a class="mv" data-act="link" href="${esc(f.link)}" target="_blank" rel="noopener" aria-label="Open link">↗</a>` : '')).join('') || empty}</div>`;
 }
 function viewProjects(mod) {
   return header(mod, plus('projects')) +
-    `<div class="list">${state.projects.map(p => row('projects', p.id, p.title, `${esc(p.status || '')} · ${Math.max(0, Math.min(100, +p.progress || 0))}%`)).join('') || empty}</div>`;
+    `<div class="list">${state.projects.map(p => row('projects', p.id, p.title, `${Math.max(0, Math.min(100, +p.progress || 0))}%`)).join('') || empty}</div>`;
 }
 function itemList(col, mod, title) {
   const items = getCol(col);
-  const list = `<div class="list">${items.map(it => row(col, it.id, it.title, esc(it.status || ''))).join('') || empty}</div>`;
+  const list = `<div class="list">${items.map(it => row(col, it.id, it.title)).join('') || empty}</div>`;
   return title ? sec(title, plus(col, `data-preset-pillar="${mod.pillar || ''}"`)) + list : list;
 }
 function viewGeneric(mod) {
   return header(mod, plus('m' + mod.id, `data-preset-pillar="${mod.pillar || ''}"`)) + itemList('m' + mod.id, mod);
 }
 function viewSettings(mod) {
-  const total = DATABASES.reduce((n, d) => n + dbCount(d), 0);
   return header(mod) + themeSection() +
     sec('Backup') + `<div class="list">
-    <button class="r" data-act="export"><span class="t">Export backup</span><span class="m">JSON</span></button>
-    <label class="r"><span class="t">Import backup</span><span class="m">JSON</span><input type="file" id="importFile" accept="application/json,.json" hidden></label>
-    <button class="r" data-act="hard-reload"><span class="t">Refresh app</span></button>
-    <button class="r" data-act="reset"><span class="t">Reset all data</span><span class="m">${total} records</span></button></div>` +
-    sec('Workflows') + `<div class="list">
-    <div class="r"><span class="t">Tasks</span><span class="m">${TASK_STATUSES.join(' › ')}</span></div>
-    <div class="r"><span class="t">Information</span><span class="m">${INFO_STATUSES.join(' › ')}</span></div>
-    <div class="r"><span class="t">Files</span><span class="m">${FILE_CATS.join(', ')}</span></div></div>` +
+    <button class="r" data-act="export"><span class="t">Export</span><span class="m">↓</span></button>
+    <label class="r"><span class="t">Import</span><span class="m">↑</span><input type="file" id="importFile" accept="application/json,.json" hidden></label>
+    <button class="r" data-act="hard-reload"><span class="t">Refresh</span><span class="m">↻</span></button>
+    <button class="r" data-act="reset"><span class="t">Reset</span><span class="m">✕</span></button></div>` +
     itemList('m14', mod, 'Archive');
 }
-
 /* ===== Custom colors ===== */
-const COLOR_FIELDS = [['accent', 'Accent'], ['bg', 'Background'], ['surface', 'Surface / cards'], ['text', 'Text']];
+const COLOR_FIELDS = [['accent', 'Accent'], ['bg', 'Background'], ['surface', 'Surface'], ['text', 'Text']];
 const sameTheme = (a, b) => COLOR_FIELDS.every(([k]) => a[k] === b[k]);
 function contrastNote(t) {
-  const c = THPTheme.contrast(t.text, t.bg), s = THPTheme.contrast(t.text, t.surface);
-  return Math.min(c, s) < 4.5 ? `⚠ Low contrast between text and background (${Math.min(c, s).toFixed(1)}:1). Aim for at least 4.5:1 for easy reading.` : '';
+  return Math.min(THPTheme.contrast(t.text, t.bg), THPTheme.contrast(t.text, t.surface)) < 4.5 ? '⚠ Low contrast' : '';
 }
 function themeSection() {
   const t = THPTheme.load();
-  return sec('Colors', `<button class="lnk" data-act="theme-reset">Reset</button>`) + `<div class="list" id="themeCard">
+  return sec('Colors', `<button class="lnk" data-act="theme-reset" aria-label="Reset colors">↺</button>`) + `<div class="list" id="themeCard">
     ${THPTheme.PRESETS.map(p => `<button class="r preset ${sameTheme(p, t) ? 'on' : ''}" data-act="preset" data-v="${p.id}"><span class="sw"><i style="background:${p.bg}"></i><i style="background:${p.text}"></i><i style="background:${p.accent}"></i></span><span class="t">${esc(p.name)}</span></button>`).join('')}
-    ${COLOR_FIELDS.map(([k, l]) => `<label class="r"><span class="t">${l}</span><span class="m" data-hex="${k}">${t[k].toUpperCase()}</span><input type="color" data-color="${k}" value="${t[k]}" aria-label="${l} color"></label>`).join('')}
+    ${COLOR_FIELDS.map(([k, l]) => `<label class="r"><span class="t">${l}</span><input type="color" data-color="${k}" value="${t[k]}" aria-label="${l} color"></label>`).join('')}
   </div><div id="contrastNote">${contrastNote(t) ? `<div class="note">${contrastNote(t)}</div>` : ''}</div>`;
 }
 function setTheme(t, rerender) {
@@ -265,9 +257,9 @@ function openForm(col, id, presets = {}) {
     return `<label>${f.label}<input name="${f.k}" type="${f.type}" value="${esc(v)}" ${f.req ? 'required' : ''} ${f.min != null ? `min="${f.min}" max="${f.max}"` : ''}></label>`;
   };
   const form = $('#modalForm');
-  form.innerHTML = `<h3>${rec ? 'Edit' : 'New'} ${sc.label.toLowerCase()}</h3>${sc.fields.map(field).join('')}
+  form.innerHTML = `${sc.fields.map(field).join('')}
     <div class="form-acts">${rec ? '<button type="button" class="lnk" id="delBtn">Delete</button>' : ''}<span class="spacer"></span>
-    <button type="button" class="lnk" id="cancelBtn">Cancel</button><button type="submit" class="btn">Save</button></div>`;
+    <button type="button" class="lnk" id="cancelBtn" aria-label="Cancel">✕</button><button type="submit" class="btn">Save</button></div>`;
   form.onsubmit = e => {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(form));
@@ -279,7 +271,6 @@ function openForm(col, id, presets = {}) {
   };
   $('#cancelBtn').onclick = () => $('#modal').close();
   if (rec) $('#delBtn').onclick = () => {
-    if (!confirm(`Delete “${rec.title}”?`)) return;
     list.splice(list.indexOf(rec), 1); save(); $('#modal').close(); render();
   };
   $('#modal').showModal();
@@ -309,7 +300,7 @@ document.addEventListener('click', e => {
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `thp-backup-${today()}.json`; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   } else if (act === 'reset') {
-    if (confirm('Reset all data to the starter content? This cannot be undone.')) { state = seed(); save(); render(); }
+    if (confirm('Reset?')) { state = seed(); save(); render(); }
   }
 });
 document.addEventListener('change', e => {
@@ -317,9 +308,9 @@ document.addEventListener('change', e => {
   e.target.files[0].text().then(txt => {
     const d = JSON.parse(txt);
     if (!d || !Array.isArray(d.tasks)) throw new Error('Not a THP backup file');
-    if (!confirm('Replace all current data with this backup?')) return;
-    const { theme, ...rest } = d; state = { ...seed(), ...rest, items: d.items || {} }; save(); if (theme) { THPTheme.save(THPTheme.apply(theme)); } render(); alert('Backup imported.');
-  }).catch(err => alert('Import failed: ' + err.message));
+    if (!confirm('Replace?')) return;
+    const { theme, ...rest } = d; state = { ...seed(), ...rest, items: d.items || {} }; save(); if (theme) { THPTheme.save(THPTheme.apply(theme)); } render();
+  }).catch(err => alert('⚠ ' + err.message));
 });
 document.addEventListener('input', e => {
   if (e.target.dataset && e.target.dataset.color) { setTheme({ ...THPTheme.load(), [e.target.dataset.color]: e.target.value }, false); return; }

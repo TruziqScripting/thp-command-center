@@ -40,10 +40,10 @@ h1{font-size:14px;font-weight:700;margin:0}
 .empty{font-size:12px;color:var(--mute);padding:10px 0}
 .add{background:var(--accent);color:var(--on-accent);width:28px;height:28px;border-radius:50%;font-size:18px;line-height:1;display:inline-flex;align-items:center;justify-content:center;font-weight:600;flex:none}
 .sec .add{width:24px;height:24px;font-size:16px}
-.lnk{font-size:12px;color:var(--mute)}
+.lnk{font-size:14px;color:var(--mute);padding:0 4px}
 
 /* Dashboard */
-.counts{display:flex;justify-content:space-between;gap:6px;padding:10px 0 2px;font-size:12px;color:var(--mute);white-space:nowrap}
+.counts{display:flex;justify-content:space-between;gap:6px;padding:11px 0;border-bottom:1px solid var(--line);font-size:12px;color:var(--mute);white-space:nowrap}
 .counts b{color:var(--text);font-size:14px}
 .counts+.note{padding-top:2px;border-bottom:1px solid var(--line)}
 
@@ -53,6 +53,8 @@ h1{font-size:14px;font-weight:700;margin:0}
 .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .m{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%}
 .od{color:var(--text);font-weight:700}
+.n{font-size:12px;color:var(--mute);width:22px;flex:none;font-variant-numeric:tabular-nums}
+#drawerNav a .n{display:inline-block}
 .mv{width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;color:var(--mute);font-size:16px;flex:none}
 
 /* Tabs (status / filters) */
