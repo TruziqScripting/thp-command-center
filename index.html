@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>THP Command Center</title>
+<meta name="description" content="Project THP V3 – The Heart Pulse Command & Control Center">
+<meta name="theme-color" content="#0b0b10">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="THP">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="icon-btn" id="menuBtn" aria-label="Open menu">☰</button>
+  <div class="brand"><span class="pulse-dot"></span><span>THP <b>COMMAND</b></span></div>
+  <span class="ver">V3</span>
+</header>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-head"><div><div class="kicker">PROJECT THP</div><div class="drawer-title">The Heart Pulse</div></div><button class="icon-btn" id="closeDrawer" aria-label="Close menu">✕</button></div>
+  <nav id="drawerNav"></nav>
+</aside>
+<div class="scrim" id="scrim"></div>
+<main id="app" tabindex="-1"></main>
+<nav class="tabbar" id="tabbar">
+  <a href="#/m/00" data-tab="00"><span>◉</span>Home</a>
+  <a href="#/m/09" data-tab="09"><span>▦</span>Tasks</a>
+  <a href="#/m/08" data-tab="08"><span>◆</span>Projects</a>
+  <a href="#/m/10" data-tab="10"><span>✦</span>Knowledge</a>
+  <a href="#" id="moreTab"><span>☰</span>More</a>
+</nav>
+<dialog id="modal"><form method="dialog" id="modalForm"></form></dialog>
+<script src="app.js"></script>
+</body>
+</html>
