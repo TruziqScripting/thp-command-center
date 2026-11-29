@@ -13,14 +13,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="THP">
-<link rel="stylesheet" href="styles.css">
-<script src="theme.js"></script>
+<link rel="stylesheet" href="styles.css?v=5">
+<script src="theme.js?v=5"></script>
 </head>
 <body>
-<div id="splash" role="status" aria-label="Loading THP – The Heart Pulse"><span class="logo logo-mark splash-mark"></span><span class="logo logo-wordmark splash-word"></span><p class="splash-tag">Live the Moment. Embrace the Shock. Feel the Pulse.</p></div>
 <header class="topbar">
   <button class="icon-btn" id="menuBtn" aria-label="Open menu">☰</button>
-  <a class="brand" href="#/m/00" aria-label="THP – The Heart Pulse, home"><span class="logo logo-mark brand-mark" aria-hidden="true"></span><span class="brand-txt">THE HEART PULSE<small>Command Center</small></span></a>
+  <a class="brand" href="#/m/00" aria-label="THP – The Heart Pulse, home"><span class="logo logo-mark brand-mark" aria-hidden="true"></span><span class="brand-txt">THE HEART PULSE <small>Command Center</small></span></a>
   <span class="ver">V3</span>
 </header>
 <aside class="drawer" id="drawer" aria-hidden="true">
@@ -28,7 +27,8 @@
   <nav id="drawerNav"></nav>
 </aside>
 <div class="scrim" id="scrim"></div>
-<main id="app" tabindex="-1"></main>
+<main id="app" tabindex="-1"><div class="boot"><b>THP Command Center</b><p class="desc">Loading… If this message stays, tap <button type="button" onclick="thpHardReload()">Refresh app</button></p></div></main>
+<noscript><p style="padding:16px">THP Command Center needs JavaScript. Please enable it in your browser settings.</p></noscript>
 <nav class="tabbar" id="tabbar">
   <a href="#/m/00" data-tab="00"><span>◉</span>Home</a>
   <a href="#/m/09" data-tab="09"><span>▦</span>Tasks</a>
@@ -37,6 +37,10 @@
   <a href="#" id="moreTab"><span>☰</span>More</a>
 </nav>
 <dialog id="modal"><form method="dialog" id="modalForm"></form></dialog>
-<script src="app.js"></script>
+<script>
+function thpHardReload(){var done=function(){location.reload()};try{Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}):0,window.caches?caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}):0]).then(done,done)}catch(e){done()}}
+window.addEventListener('error',function(e){var a=document.getElementById('app');if(a&&a.querySelector('.boot')){a.innerHTML='<div class="boot"><b>Could not start the app.</b><p class="desc">'+String(e.message||'Unknown error').replace(/</g,'&lt;')+'</p><button type="button" onclick="thpHardReload()">Refresh app</button></div>'}});
+</script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
