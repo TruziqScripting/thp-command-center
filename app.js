@@ -120,7 +120,6 @@ const pillarChip = id => { const p = pillarById(id); return p ? chip(p.name.repl
 const fmtDate = d => d ? new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
 const isOverdue = t => t.deadline && t.status !== 'Completed' && t.deadline < today();
 const dbCount = db => db.cols.reduce((n, c) => n + getCol(c).length, 0);
-const PULSE_SVG = `<svg viewBox="0 0 300 80" fill="none"><polyline points="0,45 90,45 105,30 120,65 140,8 158,52 170,45 300,45" stroke="var(--accent-text)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
 
 /* ===== Navigation ===== */
 function buildDrawer() {
@@ -154,8 +153,8 @@ function header(mod, extra = '') {
 function viewDashboard() {
   const counts = TASK_STATUSES.map(s => state.tasks.filter(t => t.status === s).length);
   const overdue = state.tasks.filter(isOverdue).length;
-  return `<section class="hero">${PULSE_SVG}<div class="kicker">Project THP · Command & Control Center · V3</div>
-    <h1>THE HEART<br>PULSE</h1><div class="tag">Live the Moment. Embrace the Shock. Feel the Pulse.</div></section>
+  return `<section class="hero"><div class="kicker">Project THP · Command & Control Center · V3</div>
+    <h1 class="sr-only">THP – The Heart Pulse</h1><div class="hero-logo" aria-hidden="true"><span class="logo logo-mark"></span><span class="logo logo-wordmark"></span></div><div class="tag">Live the Moment. Embrace the Shock. Feel the Pulse.</div></section>
   <div class="grid g2" style="margin-top:12px">
     ${[[15, 'Main modules'], [9, 'Central databases'], [4, 'THP pillars'], [1, 'Connected ecosystem']].map(([n, l]) => `<div class="card stat"><div class="n">${n}</div><div class="l">${l}</div></div>`).join('')}
   </div>
@@ -366,4 +365,5 @@ window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); }
 buildDrawer();
 if (!location.hash) history.replaceState(null, '', '#/m/00');
 render();
+setTimeout(() => { const s = document.getElementById('splash'); if (s) { s.classList.add('hide'); setTimeout(() => s.remove(), 600); } }, 650);
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

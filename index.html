@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>THP Command Center</title>
-<meta name="description" content="Project THP V3 – The Heart Pulse Command & Control Center">
+<meta name="description" content="THP – The Heart Pulse · Project THP V3 Command & Control Center">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -17,13 +17,14 @@
 <script src="theme.js"></script>
 </head>
 <body>
+<div id="splash" role="status" aria-label="Loading THP – The Heart Pulse"><span class="logo logo-mark splash-mark"></span><span class="logo logo-wordmark splash-word"></span><p class="splash-tag">Live the Moment. Embrace the Shock. Feel the Pulse.</p></div>
 <header class="topbar">
   <button class="icon-btn" id="menuBtn" aria-label="Open menu">☰</button>
-  <div class="brand"><span class="pulse-dot"></span><span>THP <b>COMMAND</b></span></div>
+  <a class="brand" href="#/m/00" aria-label="THP – The Heart Pulse, home"><span class="logo logo-mark brand-mark" aria-hidden="true"></span><span class="brand-txt">THE HEART PULSE<small>Command Center</small></span></a>
   <span class="ver">V3</span>
 </header>
 <aside class="drawer" id="drawer" aria-hidden="true">
-  <div class="drawer-head"><div><div class="kicker">PROJECT THP</div><div class="drawer-title">The Heart Pulse</div></div><button class="icon-btn" id="closeDrawer" aria-label="Close menu">✕</button></div>
+  <div class="drawer-head"><div class="drawer-brand"><span class="logo logo-mark" aria-hidden="true"></span><div><div class="kicker">PROJECT THP</div><div class="drawer-title">The Heart Pulse</div></div></div><button class="icon-btn" id="closeDrawer" aria-label="Close menu">✕</button></div>
   <nav id="drawerNav"></nav>
 </aside>
 <div class="scrim" id="scrim"></div>
