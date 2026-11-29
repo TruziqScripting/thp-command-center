@@ -39,10 +39,10 @@ const INFO_STATUSES = ['Final', 'Approved', 'Draft', 'Archived', 'Deprecated'];
 const FILE_CATS = ['Designs', 'Documents', 'Information', 'Media', 'Templates', 'Archive'];
 const PROJECT_STATUSES = ['Idea', 'Planned', 'Active', 'On Hold', 'Completed'];
 const ITEM_STATUSES = ['Draft', 'Active', 'Done'];
-const G = '#00e676', W = '#ffffff', M = '#a3a3a3';
-const STATUS_COLOR = { Final: G, Approved: '#69f0ae', Draft: W, Archived: M, Deprecated: M,
-  Backlog: M, Planned: W, 'In Progress': '#69f0ae', Review: W, Completed: G,
-  Idea: M, Active: '#69f0ae', 'On Hold': M, Done: G };
+const G = 'var(--accent-text)', G2 = 'var(--accent2)', W = 'var(--text)', M = 'var(--mute)';
+const STATUS_COLOR = { Final: G, Approved: G2, Draft: W, Archived: M, Deprecated: M,
+  Backlog: M, Planned: W, 'In Progress': G2, Review: W, Completed: G,
+  Idea: M, Active: G2, 'On Hold': M, Done: G };
 const pillarOpts = [['', '— None —'], ...PILLARS.map(p => [p.id, p.name])];
 
 /* ===== Schemas ===== */
@@ -115,12 +115,12 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const pillarById = id => PILLARS.find(p => p.id === id);
 const dbById = id => DATABASES.find(d => d.id === id);
 const chip = (txt, color) => `<span class="chip c" style="--c:${color}">${esc(txt)}</span>`;
-const statusChip = s => s ? chip(s, STATUS_COLOR[s] || '#9a9ab0') : '';
+const statusChip = s => s ? chip(s, STATUS_COLOR[s] || M) : '';
 const pillarChip = id => { const p = pillarById(id); return p ? chip(p.name.replace('THP ', ''), p.color) : ''; };
 const fmtDate = d => d ? new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
 const isOverdue = t => t.deadline && t.status !== 'Completed' && t.deadline < today();
 const dbCount = db => db.cols.reduce((n, c) => n + getCol(c).length, 0);
-const PULSE_SVG = `<svg viewBox="0 0 300 80" fill="none"><polyline points="0,45 90,45 105,30 120,65 140,8 158,52 170,45 300,45" stroke="#00e676" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+const PULSE_SVG = `<svg viewBox="0 0 300 80" fill="none"><polyline points="0,45 90,45 105,30 120,65 140,8 158,52 170,45 300,45" stroke="var(--accent-text)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
 
 /* ===== Navigation ===== */
 function buildDrawer() {
@@ -147,7 +147,7 @@ function render() {
 function header(mod, extra = '') {
   const db = mod.db ? dbById(mod.db) : null;
   return `<div class="kicker">Module ${mod.id} · ${esc(mod.fn)}</div><h1>${esc(mod.name)}</h1>
-  <p class="sub">${esc(mod.desc)}</p>${db ? `<div class="meta" style="margin-bottom:6px">${chip('🗄 ' + db.name, 'var(--accent)')} <span class="chip">${esc(db.stores)}</span></div>` : ''}${extra}`;
+  <p class="sub">${esc(mod.desc)}</p>${db ? `<div class="meta" style="margin-bottom:6px">${chip('🗄 ' + db.name, 'var(--accent-text)')} <span class="chip">${esc(db.stores)}</span></div>` : ''}${extra}`;
 }
 
 /* ===== Views ===== */
@@ -210,7 +210,7 @@ function viewFiles(mod) {
   return header(mod, `<div class="row" style="margin:12px 0"><span class="sub" style="margin:0">${state.files.length} file records</span><button class="btn" data-act="add" data-col="files">+ New file</button></div>`) +
     `<div class="filters">${['All', ...FILE_CATS].map(s => `<button data-act="ffilter" data-v="${s}" class="${ui.fFilter === s ? 'on' : ''}">${s} (${s === 'All' ? state.files.length : state.files.filter(f => f.category === s).length})</button>`).join('')}</div>` +
     `<div class="card list" style="padding:0">${list.map(f => `<div class="item"><div class="main"><div class="title">📄 ${esc(f.title)}</div>
-      <div class="meta"><span class="chip">${esc(f.category)}</span>${pillarChip(f.pillar)}${f.link ? (/^https?:\/\//.test(f.link) ? `<a href="${esc(f.link)}" target="_blank" rel="noopener" style="color:var(--accent)">Open ↗</a>` : `<span>${esc(f.link)}</span>`) : ''}</div>
+      <div class="meta"><span class="chip">${esc(f.category)}</span>${pillarChip(f.pillar)}${f.link ? (/^https?:\/\//.test(f.link) ? `<a href="${esc(f.link)}" target="_blank" rel="noopener" style="color:var(--accent-text)">Open ↗</a>` : `<span>${esc(f.link)}</span>`) : ''}</div>
       ${f.notes ? `<div class="meta">${esc(f.notes)}</div>` : ''}</div>
       <button class="btn sm ghost" data-act="edit" data-col="files" data-id="${f.id}">Edit</button></div>`).join('') || '<div class="empty">No files in this category</div>'}</div>`;
 }
@@ -236,7 +236,7 @@ function viewGeneric(mod) {
 }
 function viewSettings(mod) {
   const total = DATABASES.reduce((n, d) => n + dbCount(d), 0);
-  return header(mod) + `<h2>Data & backup</h2><div class="card">
+  return header(mod) + themeSection() + `<h2>Data & backup</h2><div class="card">
     <p class="sub">All data is stored on this device only (${total} records). Export a backup regularly, and import it on another device.</p>
     <div class="row" style="flex-wrap:wrap;justify-content:flex-start"><button class="btn" data-act="export">⬇ Export JSON</button>
     <label class="btn ghost" style="cursor:pointer">⬆ Import JSON<input type="file" id="importFile" accept="application/json,.json" hidden></label>
@@ -245,6 +245,40 @@ function viewSettings(mod) {
     <div class="meta"><b style="color:var(--text)">Tasks:</b> ${TASK_STATUSES.join(' → ')}</div>
     <div class="meta"><b style="color:var(--text)">Information:</b> ${INFO_STATUSES.join(' → ')}</div>
     <div class="meta"><b style="color:var(--text)">Files:</b> ${FILE_CATS.join(' · ')}</div></div>` + itemList('m14', { ...mod, name: 'Archive' });
+}
+
+/* ===== Custom colors ===== */
+const COLOR_FIELDS = [['accent', 'Accent'], ['bg', 'Background'], ['surface', 'Surface / cards'], ['text', 'Text']];
+const sameTheme = (a, b) => COLOR_FIELDS.every(([k]) => a[k] === b[k]);
+function contrastNote(t) {
+  const c = THPTheme.contrast(t.text, t.bg), s = THPTheme.contrast(t.text, t.surface);
+  return Math.min(c, s) < 4.5 ? `⚠ Low contrast between text and background (${Math.min(c, s).toFixed(1)}:1). Aim for at least 4.5:1 for easy reading.` : '';
+}
+function themeSection() {
+  const t = THPTheme.load();
+  return `<h2>Custom colors</h2><div class="card" id="themeCard">
+    <p class="sub">Pick your own brand colors. Changes apply instantly and are saved on this device.</p>
+    <div class="kicker" style="margin-bottom:6px">Preset themes</div>
+    <div class="theme-presets">${THPTheme.PRESETS.map(p => `<button type="button" class="preset ${sameTheme(p, t) ? 'on' : ''}" data-act="preset" data-v="${p.id}">
+      <span class="sw"><i style="background:${p.bg}"></i><i style="background:${p.surface}"></i><i style="background:${p.text}"></i><i style="background:${p.accent}"></i></span>${esc(p.name)}</button>`).join('')}</div>
+    <div class="kicker" style="margin-bottom:6px">Your colors</div>
+    <div class="color-grid">${COLOR_FIELDS.map(([k, l]) => `<label class="color-field"><input type="color" data-color="${k}" value="${t[k]}" aria-label="${l} color"><span>${l}<small data-hex="${k}">${t[k].toUpperCase()}</small></span></label>`).join('')}</div>
+    <div class="preview" aria-label="Live preview"><div class="kicker">Live preview</div>
+      <div style="font-weight:900;font-size:20px;margin:4px 0">Feel the Pulse</div>
+      <div class="sub" style="margin-bottom:8px">Secondary text looks like this.</div>
+      <div class="meta" style="margin-bottom:10px">${chip('Final', 'var(--accent-text)')}${chip('Draft', 'var(--text)')}<span class="chip">Neutral</span></div>
+      <div class="bar"><i style="width:65%"></i></div>
+      <div class="row" style="justify-content:flex-start;margin-top:12px"><button type="button" class="btn">Primary</button><button type="button" class="btn ghost">Secondary</button></div></div>
+    <div id="contrastNote">${contrastNote(t) ? `<div class="contrast-warn">${contrastNote(t)}</div>` : ''}</div>
+    <div class="row" style="margin-top:12px;justify-content:flex-start"><button type="button" class="btn ghost" data-act="theme-reset">↺ Reset to default</button></div>
+  </div>`;
+}
+function setTheme(t, rerender) {
+  t = THPTheme.apply(t); THPTheme.save(t);
+  if (rerender) { const y = window.scrollY; render(); window.scrollTo(0, y); return; }
+  COLOR_FIELDS.forEach(([k]) => { const h = document.querySelector(`[data-hex="${k}"]`); if (h) h.textContent = t[k].toUpperCase(); });
+  document.querySelectorAll('[data-act=preset]').forEach(b => b.classList.toggle('on', sameTheme(THPTheme.PRESETS.find(p => p.id === b.dataset.v), t)));
+  const n = document.getElementById('contrastNote'); if (n) { const msg = contrastNote(t); n.innerHTML = msg ? `<div class="contrast-warn">${msg}</div>` : ''; }
 }
 
 /* ===== Modal form ===== */
@@ -292,8 +326,10 @@ document.addEventListener('click', e => {
     t.status = TASK_STATUSES[Math.max(0, Math.min(TASK_STATUSES.length - 1, i))]; save(); render();
   } else if (act === 'kfilter') { ui.kFilter = b.dataset.v; render(); }
   else if (act === 'ffilter') { ui.fFilter = b.dataset.v; render(); }
+  else if (act === 'preset') { const p = THPTheme.PRESETS.find(x => x.id === b.dataset.v); if (p) setTheme(p, true); }
+  else if (act === 'theme-reset') { setTheme(THPTheme.DEFAULT, true); }
   else if (act === 'export') {
-    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify({ ...state, theme: THPTheme.load() }, null, 2)], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `thp-backup-${today()}.json`; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   } else if (act === 'reset') {
@@ -306,10 +342,11 @@ document.addEventListener('change', e => {
     const d = JSON.parse(txt);
     if (!d || !Array.isArray(d.tasks)) throw new Error('Not a THP backup file');
     if (!confirm('Replace all current data with this backup?')) return;
-    state = { ...seed(), ...d, items: d.items || {} }; save(); render(); alert('Backup imported.');
+    const { theme, ...rest } = d; state = { ...seed(), ...rest, items: d.items || {} }; save(); if (theme) { THPTheme.save(THPTheme.apply(theme)); } render(); alert('Backup imported.');
   }).catch(err => alert('Import failed: ' + err.message));
 });
 document.addEventListener('input', e => {
+  if (e.target.dataset && e.target.dataset.color) { setTheme({ ...THPTheme.load(), [e.target.dataset.color]: e.target.value }, false); return; }
   if (e.target.id === 'kSearch') {
     ui.q = e.target.value; const pos = e.target.selectionStart; render();
     const el = $('#kSearch'); el.focus(); el.setSelectionRange(pos, pos);

@@ -27,7 +27,7 @@ The app then opens full screen with its own THP icon and also works offline.
 - **File Center** – file records by category: Designs, Documents, Information, Media, Templates, Archive (metadata and links only).
 - **Project Management** – projects with pillar, status and progress.
 - **All other modules** – description, linked database and an item list (add, edit, delete).
-- **Settings & Archive** – export/import a JSON backup, reset data, archive list.
+- **Settings & Archive** – custom colors (accent, background, surface, text) with preset themes and live preview, export/import a JSON backup (includes your colors), reset data, archive list.
 
 ## Data
 All data is stored locally on the device (`localStorage`). It does not sync between devices — use **Settings & Archive → Export JSON / Import JSON** to move or back up your data.
