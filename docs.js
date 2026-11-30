@@ -98,7 +98,7 @@ function viewDocEditor(id) {
   if (!d) return `<div class="card card-pad"><b>Document not found.</b><p><a class="btn-outline btn-sm" href="#/docs">${ic('back')} All docs</a></p></div>`;
   curDoc = d;
   const files = docFiles(d.id).filter(f => !f.inline);
-  const tb = (f, label, inner) => `<button type="button" data-dfmt="${f}" aria-label="${label}" title="${label}">${inner}</button>`;
+  const tb = (f, label, inner) => `<button type="button" data-dfmt="${f}" aria-label="${label}">${inner}</button>`;
   const linkedTasks = (d.taskIds || []).map(i => state.tasks.find(t => t.id === i)).filter(Boolean), linkedNotes = (d.noteIds || []).map(noteById).filter(Boolean);
   return `<div class="doc-ed" data-doc="${d.id}">
     <div class="de-bar"><a class="btn-ghost de-back" href="${typeof pvBackFor === 'function' ? pvBackFor('doc', d.id, '#/docs') : '#/docs'}">${ic('back')} ${typeof pvBackFor === 'function' && pvBackFor('doc', d.id, '') ? 'Preview' : 'Docs'}</a><span class="ns-saved" id="dSaved">Saved</span>
@@ -113,7 +113,7 @@ function viewDocEditor(id) {
         <select id="dBlock" aria-label="Text style"><option value="p">Text</option><option value="h1">Heading 1</option><option value="h2">Heading 2</option><option value="h3">Heading 3</option><option value="blockquote">Quote</option></select>
         ${tb('bold', 'Bold', '<b>B</b>')}${tb('italic', 'Italic', '<i>I</i>')}${tb('underline', 'Underline', '<u>U</u>')}
         ${tb('ul', 'Bullet list', ic('list'))}${tb('ol', 'Numbered list', ic('ol'))}${tb('link', 'Link', ic('chain'))}${tb('table', 'Insert table', ic('table'))}
-        <label class="de-img" title="Insert image" aria-label="Insert image">${ic('image')}<input type="file" id="dImg" accept="image/*" hidden></label>${tb('hr', 'Divider', ic('hr'))}
+        <label class="de-img" aria-label="Insert image">${ic('image')}<input type="file" id="dImg" accept="image/*" hidden></label>${tb('hr', 'Divider', ic('hr'))}
       </div>
       <div id="dBody" class="ns-body doc-body" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Document text" data-ph="Start your document…">${docHtmlForView(d.html)}</div>
     </div>

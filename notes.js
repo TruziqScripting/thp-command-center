@@ -175,7 +175,7 @@ function openNoteSheet(id) {
       <button type="button" class="btn-ghost ns-back" data-nact="close">${ic('back')} Notes</button>
       <span class="ns-saved" id="nsSaved">Saved</span>
       <button type="button" class="icon-btn ns-pin${n.pinned ? ' on' : ''}" data-nact="pin" aria-pressed="${!!n.pinned}" aria-label="Pin note">${ic('pin')}</button>
-      <button type="button" class="icon-btn" data-nact="todoc" aria-label="Convert to document" title="Convert to document">${ic('doc')}</button>
+      <button type="button" class="icon-btn" data-nact="todoc" aria-label="Convert to document">${ic('doc')}</button>
       <button type="button" class="icon-btn" data-nact="delnote" aria-label="Delete note">${ic('trash')}</button>
     </div>
     <div class="ns-scroll">

@@ -51,3 +51,22 @@
   window.THP = window.THP || {};
   THP.ui = { confirm: a => open(norm(a, 'confirm')), alert: a => open(norm(a, 'alert')), prompt: a => open(norm(a, 'prompt')), toast, keepSel };
 })();
+
+/* iOS: lang drukken op een tegel/rij toont geen linkvoorbeeld (titel + URL). Op iPhone/iPad worden links knoppen:
+   href → data-href (role=link, tabindex 0), navigatie via JS. Tekstvelden blijven selecteerbaar. Testhook: localStorage thp-nolink = '1'. */
+(function () {
+  let on = false;
+  try { on = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) || localStorage.getItem('thp-nolink') === '1'; } catch (e) {}
+  if (!on) return;
+  window.THP_NOLINK = true;
+  const conv = root => { if (!root || !root.querySelectorAll) return; const list = root.matches && root.matches('a[href]') ? [root] : []; root.querySelectorAll('a[href]').forEach(a => list.push(a));
+    list.forEach(a => { if (a.hasAttribute('download') || /^#\/view\//.test(a.getAttribute('href')) || a.closest('[contenteditable], #nsBody, .doc-ed, .ne-body')) return; a.dataset.href = a.getAttribute('href'); a.removeAttribute('href'); a.setAttribute('role', 'link'); if (!a.hasAttribute('tabindex')) a.tabIndex = 0; }); };
+  const go = a => { const h = a.dataset.href; if (!h) return;
+    if (h.charAt(0) === '#') { if (location.hash === h) window.dispatchEvent(new HashChangeEvent('hashchange')); else location.hash = h; }
+    else if (/^(mailto|tel):/i.test(h)) location.href = h;
+    else window.open(h, a.target || '_self', 'noopener'); };
+  document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[data-href]:not([href])'); if (!a || e.defaultPrevented) return; e.preventDefault(); go(a); });
+  document.addEventListener('keydown', e => { if (e.key !== 'Enter') return; const a = e.target.closest && e.target.closest('a[data-href]:not([href])'); if (a) { e.preventDefault(); go(a); } });
+  const start = () => { conv(document.body); new MutationObserver(ms => ms.forEach(m => { if (m.type === 'attributes') { if (m.target.hasAttribute('href')) conv(m.target); } else m.addedNodes.forEach(n => n.nodeType === 1 && conv(n)); })).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['href'] }); };
+  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+})();
