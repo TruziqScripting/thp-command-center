@@ -31,9 +31,21 @@ The app then opens full screen with its own THP icon and also works offline.
 
 ## iPhone widget (Scriptable)
 Home-screen (small / medium / large) and lock-screen widgets via the free iOS app **Scriptable**: open tasks per status, next tasks and latest notes.
-1. In the app: **Settings & Archive → iPhone widget → Copy widget script** (this turns on sync and puts your private key in the script).
+1. In the app: **iPhone widget** → choose your options (live preview) → **Kopieer mijn script**. This turns on sync and puts your private key and options in the script. The clipboard write happens inside the tap, so it also works in iOS Safari / the home-screen app.
 2. In Scriptable: **+** → name it `THP-Widget` → paste → run once.
 3. Add a Scriptable widget to your home screen → **Edit widget → Script: THP-Widget**.
+
+**Options** (baked in at the top of the script as `DEFAULT_*`):
+
+| Option | Values | Default |
+|---|---|---|
+| Language | `en`, `nl` | `en` |
+| Colour | `auto` (follows iPhone light/dark), `dark`, `light`, `offwhite` | `auto` |
+| List | `all` open tasks, `due` (only tasks with a deadline), `active` (In Progress + Review) | `all` |
+| Tasks in the list | `2`–`6`. Large shows up to 4 with notes and up to 6 without; medium shows up to 3; small shows 1 | `4` |
+| Notes | on / off (large widget) | on |
+
+The counts always cover all open tasks. The widget **Parameter** in Scriptable still overrides the options, using words in any order, e.g. `dark,nl`, `offwhite due 5`, `active nonotes`.
 
 Script: [`widget/THP-Widget.js`](widget/THP-Widget.js) (hosted at `/widget/THP-Widget.js`, without a key).
 **Sync (opt-in):** while the app is open, a compact snapshot (task titles, status, deadline; latest 5 note titles — no descriptions, note text or files) is upserted to the `widget_snapshots` table in the free Supabase project, keyed by a random 192-bit device key. Row Level Security only lets a request with that same key (header `x-widget-key`) read or write the row. Turning sync off deletes the row. See `supabase/migrations/20261130_widget_snapshots.sql`.
@@ -41,7 +53,7 @@ Script: [`widget/THP-Widget.js`](widget/THP-Widget.js) (hosted at `/widget/THP-W
 ## Daily Pulse — quote widget
 One original THP quote a day in The Heart Pulse style: 60 quotes in English and Dutch, themes Moment · Shock · Pulse · Awareness · Growth · Discipline · Authenticity · Connection · Legacy. Every quote shows once per 60-day cycle; on a given date everyone sees the same quote number in both languages. It runs fully offline and needs no sync or key.
 
-**Web widget:** https://truziqscripting.github.io/thp-command-center/widget/quote.html (also linked from **Settings & Archive → iPhone widget**). URL options, all optional and combinable:
+**Configurator / web widget:** https://truziqscripting.github.io/thp-command-center/widget/quote.html (also linked from **iPhone widget** in the app). Choose Language, Colour and a preview size, then tap **Copy my script**: you get `THP-Quote.js` with `DEFAULT_LANG` / `DEFAULT_THEME` filled in, so no widget parameter is needed. Your choice is kept in the URL (shareable) and on the device. URL options, all optional and combinable:
 
 | Option | Values | Default |
 |---|---|---|

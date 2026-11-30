@@ -52,6 +52,9 @@ body.cfg{margin:0;background:#f2f2f2;color:#000;font-family:var(--body);-webkit-
 .cf-top svg{width:34px;height:17px}
 .cf-top .wm{font-family:var(--display);font-weight:600;font-size:13px;letter-spacing:.12em;text-transform:uppercase}
 .cf-top a{margin-left:auto;font-weight:600;font-size:13px;color:rgba(0,0,0,.55);text-decoration:none}
+.cf-tabs{display:flex;gap:4px;padding:4px;background:#e4e4e9;border-radius:14px;margin:0 0 16px}
+.cf-tabs a{flex:1;display:grid;place-items:center;min-height:38px;border-radius:10px;color:#000;text-decoration:none;font:600 14px var(--body)}
+.cf-tabs a[aria-current]{background:#000;color:#fff}
 .cf h1{font-family:var(--display);font-weight:700;font-size:32px;line-height:1.02;letter-spacing:-.02em;margin:0 2px 6px}
 .cf .lead{margin:0 2px 16px;color:rgba(0,0,0,.6);font-size:15px;line-height:1.4}
 .cf-stage{display:flex;align-items:center;justify-content:center;min-height:250px;padding:22px 10px;border-radius:24px;background:#e4e4e9;transition:background .2s}
@@ -84,6 +87,7 @@ html.bare body,html.bare .cf,html.bare .cf-stage{background:transparent!importan
 <body class="cfg">
 <main class="cf">
   <div class="cf-top"><svg viewBox="127.92 278.66 84.16 42.68" fill="currentColor" aria-hidden="true"><use href="#tqMarkPaths"/></svg><span class="wm">The Heart Pulse</span><a href="../" data-t="back"></a></div>
+  <nav class="cf-tabs" aria-label="Widgets"><a href="./quote.html" aria-current="page">Daily Pulse</a><a href="../#/widget" data-t="tasksTab"></a></nav>
   <h1>Daily Pulse</h1>
   <p class="lead" data-t="lead"></p>
   <div class="cf-stage" id="cfStage">
@@ -205,7 +209,7 @@ html.bare body,html.bare .cf,html.bare .cf-stage{background:transparent!importan
   };
   /* Page texts, in the chosen language */
   var UI = {
-    en: { back: 'THP app →', lead: 'One THP quote a day on your iPhone. Choose your options, then copy your personal script.',
+    en: { back: 'THP app →', tasksTab: 'Tasks widget →', lead: 'One THP quote a day on your iPhone. Choose your options, then copy your personal script.',
           lang: 'Language', theme: 'Colour', size: 'Size (preview)', autoNote: 'Auto follows your iPhone’s light / dark mode.',
           sizeNote: 'Only for this preview — on your iPhone you pick small, medium or large when you place the widget.',
           copy: 'Copy my script', ok: 'Copied ✓ — paste it in Scriptable', err: 'Copy failed — try again', loading: 'Loading script…',
@@ -214,7 +218,7 @@ html.bare body,html.bare .cf,html.bare .cf-stage{background:transparent!importan
           steps: ['Open the free <b>Scriptable</b> app, tap <b>+</b>, name the script <b>THP-Quote</b> and paste.',
                   'Run it once to see a preview.',
                   'Long-press your home screen → <b>+</b> → <b>Scriptable</b> → choose a size → <b>Edit widget</b> → Script: <b>THP-Quote</b>.'] },
-    nl: { back: 'THP-app →', lead: 'Elke dag een THP-quote op je iPhone. Kies je opties en kopieer daarna je eigen script.',
+    nl: { back: 'THP-app →', tasksTab: 'Takenwidget →', lead: 'Elke dag een THP-quote op je iPhone. Kies je opties en kopieer daarna je eigen script.',
           lang: 'Taal', theme: 'Kleur', size: 'Formaat (preview)', autoNote: 'Auto volgt de lichte / donkere modus van je iPhone.',
           sizeNote: 'Alleen voor deze preview — op je iPhone kies je klein, middel of groot bij het plaatsen van de widget.',
           copy: 'Kopieer mijn script', ok: 'Gekopieerd ✓ — plak het in Scriptable', err: 'Kopiëren mislukt — probeer opnieuw', loading: 'Script laden…',
