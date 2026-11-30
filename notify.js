@@ -13,9 +13,10 @@ const NT_TOPICS = [
   { k: 'habits', l: 'Habits', ic: 'repeat', time: 'habit_time' },
   { k: 'daily_reflection', l: 'Dagelijkse reflectie', ic: 'sun', time: 'reflection_time' },
   { k: 'daily_pulse', l: 'Daily Pulse', ic: 'cc', time: 'daily_pulse_time', lang: true },
-  { k: 'members', l: 'Leden', ic: 'users', admin: true }
+  { k: 'members', l: 'Leden', ic: 'users', admin: true },
+  { k: 'service_requests', l: 'Website-aanvragen', ic: 'globe', admin: true }
 ];
-const NT_DEF = { enabled: false, topics: { tasks: true, todo_due: true, announcements: true, chat: false, habits: false, daily_reflection: false, daily_pulse: false, members: true },
+const NT_DEF = { enabled: false, topics: { tasks: true, todo_due: true, announcements: true, chat: false, habits: false, daily_reflection: false, daily_pulse: false, members: true, service_requests: true },
   habit_time: '20:00', reflection_time: '21:00', daily_pulse_time: '08:00', todo_due_time: '09:00', pulse_lang: 'nl', quiet_on: false, quiet_start: '22:00', quiet_end: '07:00', _u: 0 };
 const NT = { devices: null, busy: false, err: '' };
 const ntRead = () => { try { const j = JSON.parse(localStorage.getItem(NT_KEY)) || {}; return { ...NT_DEF, ...j, topics: { ...NT_DEF.topics, ...(j.topics || {}) } }; } catch (e) { return { ...NT_DEF }; } };

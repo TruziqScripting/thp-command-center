@@ -99,6 +99,11 @@ const WW_SECTIONS = () => [
     '<b>Ledenapp</b>: <b>Open ledenapp</b> opent de app in een nieuw tabblad. Daaronder de cijfers (leden, betaald, actief en nieuw in 7 dagen) en Beheer: Leden, Feed, Moderatie, Verzoeken, Pushbericht en Courses. <b>Content</b> telt THP Daily, Quotes en Insights per status (concept, goedgekeurd, gepubliceerd).',
     '<b>Telefoonweergave</b> toont de ledenapp op iPhone-formaat (390 × 844) binnen de Command Center. Ben je in deze browser ingelogd, dan zie je de app zoals jij hem ziet.',
     '<b>Widgets</b>: de iPhone-widgets (Takenwidget, Daily Pulse en de ledenwidget) met voorbeeld, installatie en sleutels. Het oude adres #/widget gaat vanzelf hierheen. Leden en Widgets staan ook onder Settings → Ecosystem.']) },
+  { id: 'website', icon: 'globe', title: 'Website manager', body: WW_UL([
+    '<b>Website</b> op Home (en in Ecosysteem) is de beheerplek van de publieke site. Bovenaan: <b>Live site</b>, <b>Diensten</b> (het aanvraagformulier) en <b>Repo</b>.',
+    '<b>Aanvragen</b> komen van het formulier op diensten.html. Nieuwste bovenaan; filter op Nieuw, In behandeling of Afgerond. Tik een kaart voor alle gegevens, wijzig de status met de knoppen bovenaan en antwoord met <b>Mail</b>.',
+    'Het getal op de tegel, in het menu en op het app-icoon is het aantal nieuwe aanvragen. Het ververst live (Realtime), bij terugkeren naar de app en elke twee minuten als reserve. Pushmeldingen: onderwerp <b>Website-aanvragen</b> in Instellingen → Meldingen.',
+    '<b>Content</b> (diensten, prijzen, events) komt later en wordt dan hier beheerd. Kort adres: #/aanvragen.']) },
   { id: 'brand', icon: 'brand', title: 'Brand Kit', body: WW_UL([
     'De officiële merkinformatie (Master Overview V3) uit de kennisbank, per categorie: brand, pijlers, academy, levels, stem & taal, visueel, product en operations.',
     'Badges: <b>members</b> of <b>admin</b> (zichtbaarheid), versienummer, en <b>Gepland</b> voor onderdelen die nog niet af zijn.',

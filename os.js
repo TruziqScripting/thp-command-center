@@ -58,6 +58,7 @@ function osModule(h) {
   if (/^#\/(convert|dl)(\/|$)/.test(h)) { location.replace('#/home'); return { ...HOME_MOD, view: viewHome }; }
   if (/^#\/view\/(doc|note)\//.test(h) && typeof viewPreview === 'function') return { id: 'preview', name: 'Preview', fn: 'Preview', db: null, desc: '', view: viewPreview, solo: true, reader: true };
   if (isHomeHash(h)) return { ...HOME_MOD, view: viewHome };
+  if (/^#\/aanvragen(\/|$)/.test(h)) { location.replace('#/website'); return null; }   // short link
   if (/^#\/widget(\/|$)/.test(h)) { location.replace('#/ecosystem/widgets'); return null; }   // old widget route
   if (/^#\/werkwijze(\/|$)/.test(h)) return typeof viewWerkwijze === 'function' ? { id: 'werkwijze', name: 'Werkwijze', fn: 'Werkwijze', db: null, desc: '', view: viewWerkwijze, solo: true } : lazyMod('werkwijze', 'Werkwijze');
   if (/^#\/(kb|ai)(\/|$)/.test(h) && typeof KB_MOD === 'undefined') return lazyMod('kb', 'Pulse AI');
@@ -73,6 +74,7 @@ function osParent(mod, h) {
   if (/^#\/leden\/m\//.test(h)) return { href: '#/leden', label: 'Leden' };
   if (/^#\/cloud\/./.test(h)) return { href: '#/cloud', label: 'Cloud' };
   { const m = h.match(/^#\/academy\/courses\/([^/]+)(\/([^/]+))?(\/edit)?$/); if (m) return m[1] === 'new' ? { href: '#/academy/courses', label: 'Courses' } : m[3] && m[3] !== 'edit' && m[4] ? { href: `#/academy/courses/${m[1]}/${m[3]}`, label: 'Les' } : m[3] && m[3] !== 'edit' && m[3] !== 'new' ? { href: '#/academy/courses/' + m[1], label: 'Course' } : m[3] ? { href: '#/academy/courses/' + m[1], label: 'Course' } : { href: '#/academy/courses', label: 'Courses' }; }
+  if (/^#\/website\/./.test(h)) return { href: '#/website', label: 'Website' };
   if (/^#\/brand\/./.test(h)) return { href: '#/brand', label: 'Brand Kit' };
   if (/^#\/m\/14\/./.test(h)) return { href: '#/m/14', label: 'Settings' };
   if (/^#\/ecosystem\/members\/preview/.test(h)) return { href: '#/ecosystem/members', label: 'Ledenapp' };

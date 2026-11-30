@@ -1134,3 +1134,29 @@ html.kb-open .composer .form-acts{bottom:-12px;margin-bottom:-12px;padding-botto
 .nt-empty{margin:8px;padding:22px 12px;text-align:center;color:var(--mute)}
 .nt-lead{margin:-8px 4px 12px}
 @media (max-width:420px){.top-right .icon-btn.round,.avatar,.nt-bell{width:40px;height:40px}}
+/* Website manager (#/website): request cards, status pills, status segment, new-count badge */
+.ws-badge{position:absolute;top:8px;right:8px;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--text);color:var(--bg);font-size:11px;font-weight:800;line-height:20px;text-align:center;font-variant-numeric:tabular-nums;pointer-events:none}
+#drawerNav a{position:relative}#drawerNav a .ws-badge{top:50%;transform:translateY(-50%);right:10px}
+.ws-chips .chip[aria-selected="true"]{background:var(--text);color:var(--bg);border-color:var(--text)}
+.ws-chips .chip small{font-weight:800;opacity:.7;font-variant-numeric:tabular-nums}
+.ws-list{display:grid;grid-template-columns:1fr;gap:8px;margin:0 0 10px}
+@media (min-width:700px){.ws-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+@media (min-width:1100px){.ws-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ws-card{display:flex;flex-direction:column;gap:3px;height:92px;min-width:0;padding:10px 12px;border-radius:14px;background:var(--panel);border:1px solid var(--line);color:var(--text);text-decoration:none;overflow:hidden;transition:transform 160ms cubic-bezier(.34,1.56,.64,1),border-color .15s,box-shadow .15s;-webkit-tap-highlight-color:transparent}
+.ws-card.is-new{border-color:var(--text)}
+.ws-card:active{transform:scale(.97)}
+@media (hover:hover){.ws-card:hover{transform:translateY(-2px);border-color:var(--text);box-shadow:0 8px 20px -10px rgba(0,0,0,.35)}}
+.ws-c1{display:flex;align-items:baseline;gap:8px;min-width:0}.ws-c1 b{flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ws-c1 time{flex:none;font-size:11px;color:var(--mute);font-variant-numeric:tabular-nums}
+.ws-card.is-new .ws-c1 b::before{content:'';display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:var(--text);vertical-align:1px}
+.ws-c2{font-size:12px;color:var(--sec);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ws-c3{display:flex;align-items:center;gap:8px;margin-top:auto;min-width:0}.ws-msg{flex:1;min-width:0;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ws-st{flex:none;height:20px;padding:0 7px;border-radius:99px;border:1px solid var(--line);font-size:10.5px;font-weight:700;line-height:18px;color:var(--sec);white-space:nowrap}
+.ws-st--new{background:var(--text);border-color:var(--text);color:var(--bg)}
+.ws-st--in_progress{border-color:var(--text);color:var(--text)}
+.ws-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;margin:0 0 12px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+.ws-seg button{height:36px;border:0;border-radius:9px;background:transparent;color:var(--sec);font:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:background .15s,color .15s,transform .12s;-webkit-tap-highlight-color:transparent}
+.ws-seg button[aria-checked="true"]{background:var(--text);color:var(--bg)}
+.ws-seg button:active{transform:scale(.96)}.ws-seg button:disabled{opacity:.5}
+.ws-body p{margin:0;font-size:14px;line-height:1.5;white-space:normal;overflow-wrap:anywhere}
+.ws-soon .thp-tile{opacity:.45;pointer-events:none}
+@media (max-width:520px){.ws-kvs{grid-template-columns:1fr}}

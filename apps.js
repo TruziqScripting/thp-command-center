@@ -17,6 +17,8 @@ const THP_APPS = [
   { id: 'files', category: 'core', name: 'Files', icon: 'files', route: '#/m/11', desc: 'All files, edit & organise',
     line: () => _n((typeof NFILES !== 'undefined' ? NFILES.length : 0) + state.files.length, 'file', 'files') },
   { id: 'ecosystem', category: 'core', name: 'Ecosysteem', icon: 'layers', route: '#/ecosystem', entry: 'viewEco', match: /^#\/ecosystem\/?$/, desc: 'Ledenapp & widgets', line: () => 'Ledenapp · Widgets' },
+  { id: 'website', category: 'core', name: 'Website', icon: 'globe', route: '#/website', entry: 'viewWebsite', match: /^#\/website(\/|$)/, desc: 'Website manager',
+    line: () => typeof WS !== 'undefined' && THP_SB && THP_SB.session ? (WS.newN ? `${WS.newN} nieuw` : 'Aanvragen') : 'Aanvragen' },
   { id: 'eco-members', category: 'core', parent: 'ecosystem', name: 'Ledenapp', icon: 'users', route: '#/ecosystem/members', entry: 'viewEco', match: /^#\/ecosystem\/members(\/|$)/, desc: 'THP Members' },
   { id: 'ecowidgets', category: 'core', parent: 'ecosystem', name: 'Widgets', icon: 'phone', route: '#/ecosystem/widgets', entry: 'viewEcoWidgets', match: /^#\/ecosystem\/widgets(\/|$)/, desc: 'CC-, Quote- en Ledenwidget' },
   { id: 'leden', category: 'core', parent: 'ecosystem', name: 'Leden', icon: 'users', route: '#/leden', entry: 'viewLeden', match: /^#\/leden(\/|$)/, desc: 'Leden, feed & moderatie' },
