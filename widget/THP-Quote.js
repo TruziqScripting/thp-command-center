@@ -1,15 +1,21 @@
 // THP-Quote — Daily Pulse quote widget for iPhone (home & lock screen), THP · The Heart Pulse.
 // For the free iOS app Scriptable. Live the Moment. Embrace the Shock. Feel the Pulse.
+// Easiest: choose your options at https://truziqscripting.github.io/thp-command-center/widget/quote.html
+//   and tap "Copy my script" — your language and colour are then filled in below as defaults.
 // Setup: Scriptable → + → name it "THP-Quote" → paste this script → run once.
 // Then: long-press home screen → + → Scriptable → pick a size → Edit widget → Script: THP-Quote.
-// Optional widget Parameter (Edit widget → Parameter): colour and/or language, in any order,
-//   separated by a space, comma, semicolon or slash. Case doesn't matter. Unknown words are ignored.
-//   Colour:   light | dark | offwhite   (default: follows iPhone light/dark mode)
-//   Language: en | nl                   (default: en; "english"/"nederlands"/"dutch" also work)
+// Optional widget Parameter (Edit widget → Parameter) overrides the defaults below: colour and/or language,
+//   in any order, separated by a space, comma, semicolon or slash. Case doesn't matter. Unknown words are ignored.
+//   Colour:   auto | light | dark | offwhite   (auto = follows iPhone light/dark mode)
+//   Language: en | nl                          ("english"/"nederlands"/"dutch" also work)
 //   Examples: "nl"   "dark,nl"   "offwhite nl"   "light"   "en dark"
 // "DAILY PULSE", the tagline and the brand terms Moment/Shock/Pulse stay English in both languages.
 // Latest version: https://truziqscripting.github.io/thp-command-center/widget/THP-Quote.js
 // Works offline: the 60 quotes live inside this script; a new one appears every day at midnight.
+
+// Your defaults (filled in by the configurator; a widget Parameter still overrides them)
+const DEFAULT_LANG = "en";    // "en" | "nl"
+const DEFAULT_THEME = "auto"; // "auto" | "dark" | "light" | "offwhite"
 
 const APP_URL = "https://truziqscripting.github.io/thp-command-center/"; // tap opens THP Command Center
 const MARK = "iVBORw0KGgoAAAANSUhEUgAAAKgAAABWCAYAAABb093dAAAF20lEQVR42u2da4hWRRjHf38TEszKW6Sp3czIkiJEMksQMekiWYgVhUWfQj9EGRFUdtEitZKIEiuJCqQblmReQkEtUwnRMsxWMzUvlbGpaVayPn14p2XXXc3V9+zMOef5gV/Ou87LPPN7n5k5M2cOOI7jOI7jOI7jOPXoyAtmdjnwUgnqvg/4HagFNgLvSqp1JdIX9FLg25LG41PgDUkfuxrpCtoF2F3yuHwPPAPMklTnmiQkaJDUPDQAbAJulbTOQxGHNke5/o2HBoDewHIzu95DkZagn3ho6ukAzDOzezwU6XTxA4BVHp5G1AGDJHlcYgsaJN0G9PQQNWI3cKWk7R6KuF08wOMeniZ0BWZ5GNLIoAK+Ay72MDVhpKQ5HoaIggZJhwMLPExNqJHkP9zIXTySFgKPeJia0MfMbvMwRBY0SDrZx13NcrOHIHIX36CrbwO8DdzpIatnL9BJ0mEPRcQMGrLoYUl3ARM8ZPWcAVztYUhA0AaiTgRGhNm9A5d5CBISNEg6V1JfYDSwuuTxO88VSkzQBqJ+IKl/aKT7gYVA2VZYerlCCUySWkrY9Hw+lZv8A4HrqGy6iM1aKvd1NwA/ASc7wamV5Du/8iZoM8K2A+4FJgEdI9TzI+AxSetb6wvN7ApgTQkc+gX4HPgCWCLp69wJ2qDRegNLge6t+LVPSnqqtVutRIIeyU5gJjBD0o5oY9ATHLduAgZTeVitNZgUQ86S053KRqPtZva8mZ2ZG0GDpD8AY1rhqxZI8h1ZcRkPbDKz+3IjaJB0bujqs+SBBDKJA52B6Wa2wMw65ULQwFsZlr1V0obIDdPW3WzEcGBtuMOTC0E/y7DsGvchSXoCK8MEMm1Bwwwvq40W+9yFZDkNmGNmp6eeQQH+zlm5TnXoBcwOu+SSFtQpL0OB58oqqLz9c8GDZtavjIL60T354BRgmmdQJ+muPhz56RnUSZZxnkGdlLndzNr6LN5JlQ5hVt+E2MtxWR0OW/QufhqtuxjRDbiDbDedD6HyVEYpBC06L7b2AWZm9jSwmOyOQhqYYhd/yDNoPsbYYWl6KPBrRl/RJ8Uu/s+Myh1mZksi161zlgktyq9C2mFmTwDTMyj+bDNrL+lAGQQ9K/zzDFp9styF1o3KewGS6eL9vUR5+2VImzMsvmtqY1DfdZQzzKxHhsX/k5qgTv4YmWHZ+11Q52SyZ28qZxtkxTYX1DlROe8GvqJyql8WbJF08MiL/mBXPnnfzFpz/N63uQlMlVne3EUXNJ9cVcA6LW7uonfxTgoconJ+lgvqJMl8SXtcUCdVXj7aBy6oE5s1kha5oE6qjD3Why6oE5MZklamLKg/3FZeVkj632MZYwt60NuplNQANx3PH8YWdL+3Ven4ERgi6bi2WsZeSdqVUbnrgNmR69aFYzzvXVI2A9dK2nm8/yG2oBszKvcdSVOjDq7NznVBG7EIGC2pRe8niN3Fry3w5GuPOwlUXpgxTtKwlsqZgqCrgAMZlBv9ZBFJe30SyFTgAkmvnmgBbSI3Yh0wv6AZ9L+xcNnYDkwEzpH08NHW2PMyBiVMZkYVLYMGFgMDCi7kLipvmVsGLCvcqyHNrIOZHbDq8lAidRto2fKhmQ0qsv3Rlzol/QFMKWIGlbQi3FrJgkcljZK03AXNnheo7pEqKS2hvpJBmYskPVuGAW0SgkraD0woaIxfo/rvJp1CSUhmN5OkGWGgXSjCj298lYutcUHjcAuwpYCSvkl1b6fVuaBxGrIWuJFsbt7HZgzV23sgFzSepOuB0QXMor8BI3DyLWhozHnADQWUdHWo11+uXo4FDY05H+gPbC2YpPOpnFR8Mt29d/EJZZx+VDYdFEnSL4FLgNdPsIjDOGlhZr3MbGaeljqPs16DzWxDC5c4e7gR6TbohWY22cx+LoKgDeo11syWuqAFGsuEN+VeE7rLnkDH8NF0Se/ltE7twxh1MJWdUD2BdsCpDYZkF0na7enKcRzHcRzHcRynZPwLKODJ2Ht4RA0AAAAASUVORK5CYII=";
@@ -112,9 +118,11 @@ function fit(text, base, max) { return text.length > max ? Math.max(base * 0.72,
 
 // "dark,nl" / "offwhite nl" / "NL" → { mode, lang }
 function parseParam(raw) {
-  const out = { mode: "", lang: "en" };
+  const t = String(DEFAULT_THEME).toLowerCase(), l = String(DEFAULT_LANG).toLowerCase();
+  const out = { mode: ["light", "dark", "offwhite"].includes(t) ? t : "", lang: l === "nl" ? "nl" : "en" };
   String(raw || "").toLowerCase().split(/[\s,;\/|]+/).forEach(w => {
     if (["light", "dark", "offwhite"].includes(w)) out.mode = w;
+    else if (["auto", "system"].includes(w)) out.mode = "";
     else if (["off-white", "off"].includes(w)) out.mode = "offwhite";
     else if (["nl", "nederlands", "dutch"].includes(w)) out.lang = "nl";
     else if (["en", "english", "engels"].includes(w)) out.lang = "en";

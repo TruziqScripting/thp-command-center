@@ -19,6 +19,8 @@ const OS = { edit: false };
 const osLoad = () => { try { return JSON.parse(localStorage.getItem(OS_KEY)) || {}; } catch (e) { return {}; } };
 const osSave = s => { try { localStorage.setItem(OS_KEY, JSON.stringify(s)); } catch (e) {} };
 const appById = id => THP_APPS.find(a => a.id === id);
+const OS_CATS = [{ id: 'core', name: 'Apps' }, { id: 'addon', name: 'Add-ons' }];
+const appCat = a => (a && a.category === 'addon' ? 'addon' : 'core');
 /* saved order + any app not in it yet at its registry position (new apps appear automatically) */
 function osOrder() {
   const ids = THP_APPS.map(a => a.id), order = (osLoad().order || []).filter(id => ids.includes(id));
@@ -61,11 +63,11 @@ function viewHome() {
   const hi = hr < 6 ? 'Goedenacht' : hr < 12 ? 'Goedemorgen' : hr < 18 ? 'Goedemiddag' : 'Goedenavond';
   const head = `<div class="hub-head"><div><div class="eyebrow">${ic('apps')} THP OS</div><h1 class="h1">${hi}, Omar</h1></div>
     <button type="button" class="btn-outline btn-sm" data-os="${OS.edit ? 'done' : 'edit'}">${OS.edit ? `${ic('check')} Done` : `${ic('edit')} Edit`}</button></div>`;
-  if (OS.edit) return head + `<section class="card hub-edit" id="hubEdit">${order.map(id => appById(id)).map(a => `<div class="hub-er" data-app="${a.id}">
+  if (OS.edit) return head + OS_CATS.map(cat => `<div class="hub-sec"><span>${cat.name}</span></div><section class="card hub-edit" data-cat="${cat.id}">${order.map(id => appById(id)).filter(a => appCat(a) === cat.id).map(a => `<div class="hub-er" data-app="${a.id}">
       <button type="button" class="hub-h" data-drag="${a.id}" aria-label="Drag to reorder ${esc(a.name)}">${ic('grip')}</button>
       <span class="hub-eic">${ic(a.icon)}</span><span class="hub-en"><b>${esc(a.name)}</b></span>
       <span class="hub-mv"><button type="button" class="icon-btn sm" data-os="up" data-id="${a.id}" aria-label="Move ${esc(a.name)} up">${ic('up')}</button><button type="button" class="icon-btn sm" data-os="down" data-id="${a.id}" aria-label="Move ${esc(a.name)} down">${ic('down2')}</button></span>
-      <label class="switch" aria-label="Show ${esc(a.name)} on Home"><input type="checkbox" data-os-show="${a.id}" ${hidden.includes(a.id) ? '' : 'checked'}><i></i></label></div>`).join('')}</section>
+      <label class="switch" aria-label="Show ${esc(a.name)} on Home"><input type="checkbox" data-os-show="${a.id}" ${hidden.includes(a.id) ? '' : 'checked'}><i></i></label></div>`).join('')}</section>`).join('') + `
     <div class="btn-row"><button type="button" class="btn-ghost btn-sm" data-os="reset">Reset to default</button></div>`;
   const list = order.filter(id => !hidden.includes(id)).map(appById);
   return head + `<section class="card hub-sum">
@@ -76,8 +78,8 @@ function viewHome() {
         <a href="#/notes"><b>${typeof NOTES !== 'undefined' ? NOTES.length : 0}</b><span>Notes</span></a>
         <a href="#/docs"><b>${typeof DOCS !== 'undefined' ? DOCS.length : 0}</b><span>Docs</span></a>
       </div></section>
-    <div class="hub-grid">${list.map(a => `<a class="hub-tile${a.wide ? ' wide' : ''}" href="${a.route}" data-app="${a.id}">
-      <span class="ht-ic">${ic(a.icon)}</span><span class="ht-tx"><b>${esc(a.name)}</b>${appLine(a) ? `<small>${esc(appLine(a))}</small>` : ''}</span><span class="ht-go">${ic('chev')}</span></a>`).join('')}</div>
+    ${OS_CATS.map(cat => { const l = list.filter(a => appCat(a) === cat.id); return l.length ? `<div class="hub-sec"><span>${cat.name}</span></div><div class="hub-grid" data-cat="${cat.id}">${l.map(a => `<a class="hub-tile${a.wide ? ' wide' : ''}" href="${a.route}" data-app="${a.id}">
+      <span class="ht-ic">${ic(a.icon)}</span><span class="ht-tx"><b>${esc(a.name)}</b>${appLine(a) ? `<small>${esc(appLine(a))}</small>` : ''}</span><span class="ht-go">${ic('chev')}</span></a>`).join('')}</div>` : ''; }).join('')}
     ${hidden.length ? `<p class="hint hub-hidden">${hidden.length} hidden</p>` : ''}`;
 }
 
@@ -94,7 +96,7 @@ function osAfterRender(mod) {
 
 /* Hub edit mode: Edit button, toggles, ↑↓ and drag handles (no long-press) */
 (() => {
-  const move = (id, step) => { const o = osOrder(), i = o.indexOf(id), j = i + step; if (i < 0 || j < 0 || j >= o.length) return; o.splice(i, 1); o.splice(j, 0, id); osSetOrder(o); render(); };
+  const move = (id, step) => { const o = osOrder(), cat = appCat(appById(id)), i = o.indexOf(id); if (i < 0) return; let j = i + step; while (j >= 0 && j < o.length && appCat(appById(o[j])) !== cat) j += step; if (j < 0 || j >= o.length) return; o[i] = o[j]; o[j] = id; osSetOrder(o); render(); };
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-os]'); if (!b) return;
     e.preventDefault();
@@ -124,7 +126,7 @@ function osAfterRender(mod) {
     const before = sibs.find(s => { const r = s.getBoundingClientRect(); return mid < r.top + r.height / 2; }) || null;
     if (row.nextElementSibling !== before) { box.insertBefore(row, before); place(); }
   });
-  const end = () => { if (!drag) return; const { box } = drag; drag.row.classList.remove('dragging'); drag.row.style.transform = ''; drag = null; osSetOrder([...box.children].map(x => x.dataset.app)); render(); };
+  const end = () => { if (!drag) return; const { box } = drag; drag.row.classList.remove('dragging'); drag.row.style.transform = ''; drag = null; osSetOrder([...document.querySelectorAll('.hub-er')].map(x => x.dataset.app)); render(); };
   document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
   document.addEventListener('touchmove', e => { if (drag) e.preventDefault(); }, { passive: false });
 })();

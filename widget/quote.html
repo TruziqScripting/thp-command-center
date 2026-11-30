@@ -44,23 +44,50 @@
 .tq-tag{display:none;border-top:1px solid var(--line);margin-top:10px;padding-top:9px;font-family:var(--display);font-weight:500;font-size:11px;letter-spacing:.02em;color:var(--sec)}
 .thp-quote[data-size=large] .tq-tag{display:block}
 .thp-quote[data-size=small] .tq-eyebrow,.thp-quote[data-size=small] .tq-no{display:none}
-/* demo page */
-body.demo{margin:0;min-height:100vh;background:#e9e9ee;display:flex;flex-direction:column;gap:18px;align-items:center;justify-content:center;padding:24px;box-sizing:border-box}
-body.demo.dark{background:#1c1c1e}
-.tq-ctl{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;font:600 12px/1 var(--body);color:#6b6b70}
-.tq-ctl span{display:inline-flex;gap:2px;align-items:center}
-.tq-ctl a{color:inherit;text-decoration:none;padding:6px 8px;border-radius:999px}
-.tq-ctl a[aria-current]{background:#000;color:#fff}
-.tq-ctl button{font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:999px;padding:5px 10px;cursor:pointer}
-.tq-ctl button.ok{background:#000;color:#fff;border-color:#000}body.dark .tq-ctl button.ok{background:#fff;color:#000;border-color:#fff}
-.tq-ctl button.err{color:#c62828;border-color:#c62828}
-body.dark .tq-ctl{color:#9a9aa0}body.dark .tq-ctl a[aria-current]{background:#fff;color:#000}
-html.bare .tq-ctl{display:none}
-html.bare body{padding:4px!important;}html.bare,html.bare body{background:transparent!important;padding:0;display:block;min-height:0}
+/* ---------- configurator page (hidden with ?bare) ---------- */
+*{box-sizing:border-box}
+body.cfg{margin:0;background:#f2f2f2;color:#000;font-family:var(--body);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+.cf{max-width:460px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 16px max(28px,env(safe-area-inset-bottom))}
+.cf-top{display:flex;align-items:center;gap:10px;margin:4px 2px 16px}
+.cf-top svg{width:34px;height:17px}
+.cf-top .wm{font-family:var(--display);font-weight:600;font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+.cf-top a{margin-left:auto;font-weight:600;font-size:13px;color:rgba(0,0,0,.55);text-decoration:none}
+.cf h1{font-family:var(--display);font-weight:700;font-size:32px;line-height:1.02;letter-spacing:-.02em;margin:0 2px 6px}
+.cf .lead{margin:0 2px 16px;color:rgba(0,0,0,.6);font-size:15px;line-height:1.4}
+.cf-stage{display:flex;align-items:center;justify-content:center;min-height:250px;padding:22px 10px;border-radius:24px;background:#e4e4e9;transition:background .2s}
+.cf-stage.dark{background:#1c1c1e}
+.cf-card{background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:20px;padding:16px;margin-top:14px}
+.cf-row+.cf-row{margin-top:14px}
+.cf-label{display:block;font-family:var(--display);font-weight:600;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:rgba(0,0,0,.5);margin:0 0 7px 2px}
+.seg{display:flex;gap:4px;padding:4px;background:#f2f2f2;border-radius:14px}
+.seg button{flex:1;min-height:40px;border:0;border-radius:10px;background:transparent;color:#000;font:600 14px var(--body);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s,color .15s}
+.seg button[aria-checked=true]{background:#000;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.seg button:focus-visible{outline:2px solid #000;outline-offset:2px}
+.cf-note{margin:7px 2px 0;font-size:12.5px;color:rgba(0,0,0,.5);line-height:1.35}
+.cf-copy{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;margin-top:14px;border:0;border-radius:16px;background:#000;color:#fff;font:600 17px var(--display);letter-spacing:.01em;cursor:pointer;box-shadow:0 10px 15px -3px rgba(0,0,0,.2);-webkit-tap-highlight-color:transparent}
+.cf-copy svg{width:20px;height:20px}
+.cf-copy:active{transform:scale(.985)}
+.cf-copy.ok{background:#00a152}
+.cf-copy.err{background:#c62828}
+.cf-sum{text-align:center;margin:10px 0 0;font-weight:600;font-size:14px}
+.cf-sum span{color:rgba(0,0,0,.5);font-weight:500}
+.cf-steps{list-style:none;counter-reset:s;margin:0;padding:0}
+.cf-steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;font-size:14.5px;line-height:1.4}
+.cf-steps li+li{margin-top:11px}
+.cf-steps li::before{content:counter(s);flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#000;color:#fff;font:700 13px var(--display)}
+.cf-foot{text-align:center;margin:18px 0 0;font-family:var(--display);font-weight:500;font-size:12px;color:rgba(0,0,0,.45)}
+html.bare .cf>*:not(.cf-stage){display:none}
+html.bare body,html.bare .cf,html.bare .cf-stage{background:transparent!important;padding:4px!important;margin:0;min-height:0;display:block;max-width:none;border-radius:0}
+@media (max-width:380px){.thp-quote[data-size=large],.thp-quote[data-size=medium]{width:calc(100vw - 52px)}}
 </style>
 </head>
-<body class="demo">
-<!-- The widget. Options via URL: ?size=small|medium|large  &theme=dark|light|offwhite|auto  &lang=en|nl  &date=YYYY-MM-DD -->
+<body class="cfg">
+<main class="cf">
+  <div class="cf-top"><svg viewBox="127.92 278.66 84.16 42.68" fill="currentColor" aria-hidden="true"><use href="#tqMarkPaths"/></svg><span class="wm">The Heart Pulse</span><a href="../" data-t="back"></a></div>
+  <h1>Daily Pulse</h1>
+  <p class="lead" data-t="lead"></p>
+  <div class="cf-stage" id="cfStage">
+<!-- The widget. Options via URL: ?size=small|medium|large  &theme=auto|dark|light|offwhite  &lang=en|nl  &date=YYYY-MM-DD  &bare -->
 <article class="thp-quote" id="thpQuote" data-size="large" data-theme="dark" aria-live="polite">
   <header class="tq-head">
     <svg class="tq-mark" viewBox="127.92 278.66 84.16 42.68" fill="currentColor" role="img" aria-label="THP – The Heart Pulse">
@@ -83,7 +110,27 @@ html.bare body{padding:4px!important;}html.bare,html.bare body{background:transp
   </footer>
   <div class="tq-tag">Live the Moment. Embrace the Shock. Feel the Pulse.</div>
 </article>
-<nav class="tq-ctl" id="tqCtl" aria-label="Widget options"></nav>
+  </div>
+  <section class="cf-card" aria-label="Options">
+    <div class="cf-row"><span class="cf-label" id="lbLang" data-t="lang"></span>
+      <div class="seg" role="radiogroup" aria-labelledby="lbLang" data-opt="lang"><button type="button" role="radio" data-v="en">English</button><button type="button" role="radio" data-v="nl">Nederlands</button></div></div>
+    <div class="cf-row"><span class="cf-label" id="lbTheme" data-t="theme"></span>
+      <div class="seg" role="radiogroup" aria-labelledby="lbTheme" data-opt="theme"><button type="button" role="radio" data-v="auto">Auto</button><button type="button" role="radio" data-v="dark">Dark</button><button type="button" role="radio" data-v="light">Light</button><button type="button" role="radio" data-v="offwhite">Off-white</button></div>
+      <p class="cf-note" data-t="autoNote"></p></div>
+    <div class="cf-row"><span class="cf-label" id="lbSize" data-t="size"></span>
+      <div class="seg" role="radiogroup" aria-labelledby="lbSize" data-opt="size"><button type="button" role="radio" data-v="small">S</button><button type="button" role="radio" data-v="medium">M</button><button type="button" role="radio" data-v="large">L</button></div>
+      <p class="cf-note" data-t="sizeNote"></p></div>
+  </section>
+  <button type="button" class="cf-copy" id="cfCopy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span id="cfCopyText"></span></button>
+  <p class="cf-sum" id="cfSum" aria-live="polite"></p>
+  <section class="cf-card"><span class="cf-label" data-t="install"></span><ol class="cf-steps" id="cfSteps"></ol></section>
+  <p class="cf-foot">Live the Moment. Embrace the Shock. Feel the Pulse.</p>
+</main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="tqMarkPaths">
+  <path d="M143.52,298.44v-3.84c0-2.5-2.02-4.52-4.52-4.52h0c-4.81,0-8.7-3.9-8.7-8.7v-.34h28.53c4.99,0,9.04,4.05,9.04,9.04h0s-8.7,0-8.7,0c-2.5,0-4.52,2.02-4.52,4.52v14.97h0c-6.14,0-11.12-4.98-11.12-11.12Z"/>
+  <path d="M154.7,309.22v9.74s0,0,0,0c-6.14,0-11.12-4.98-11.12-11.12v-17.41h11.12s0,9.74,0,9.74h16.71v-9.74s11.15,0,11.15,0v28.53s-1.4,0-1.4,0c-5.38,0-9.74-4.36-9.74-9.74h0s-16.71,0-16.71,0Z"/>
+  <path d="M198.92,290.43c5.88-.06,10.87,4.880,10.78,10.78.08,5.88-4.9,10.87-10.78,10.78h-13.94c-1.34,0-2.43,1.09-2.43,2.43v4.53h0c-6.14,0-11.12-4.98-11.120-11.12v-14.98c0-1.34,1.09-2.43,2.43-2.43h25.06ZM196.06,303.64c.64,0,1.28-.23,1.74-.67.51-.49.76-1.08.76-1.75s-.23-1.25-.72-1.72c-.47-.49-1.04-.72-1.7-.72h-13.59s0,4.86,0,4.86,13.51,0,13.51,0Z"/>
+</g></defs></svg>
 <script>
 (function () {
   'use strict';
@@ -150,18 +197,50 @@ html.bare body{padding:4px!important;}html.bare,html.bare body{background:transp
     ["Legacy","Live in a way that leaves a pulse behind.","Leef zo dat je een pulse achterlaat."],
     ["Legacy","Don't just exist. Leave a mark.","Besta niet alleen. Laat een spoor achter."]
   ];
-  /* Language: ?lang=en (default) or ?lang=nl. "Daily Pulse", the tagline and the brand terms Moment/Shock/Pulse stay English on purpose. */
+  /* "Daily Pulse", the tagline and the brand terms Moment/Shock/Pulse stay English on purpose. */
   var L10N = {
     en: { months: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], days: ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], no: 'No.', themes: {} },
     nl: { months: ['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'], days: ['zo','ma','di','wo','do','vr','za'], no: 'Nr.',
           themes: { Awareness: 'Bewustzijn', Growth: 'Groei', Authenticity: 'Echtheid', Connection: 'Verbinding', Legacy: 'Nalatenschap' } }
   };
+  /* Page texts, in the chosen language */
+  var UI = {
+    en: { back: 'THP app →', lead: 'One THP quote a day on your iPhone. Choose your options, then copy your personal script.',
+          lang: 'Language', theme: 'Colour', size: 'Size (preview)', autoNote: 'Auto follows your iPhone’s light / dark mode.',
+          sizeNote: 'Only for this preview — on your iPhone you pick small, medium or large when you place the widget.',
+          copy: 'Copy my script', ok: 'Copied ✓ — paste it in Scriptable', err: 'Copy failed — try again', loading: 'Loading script…',
+          sum: 'Script', install: 'Install in Scriptable',
+          names: { en: 'English', nl: 'Dutch', auto: 'Auto', dark: 'Dark', light: 'Light', offwhite: 'Off-white' },
+          steps: ['Open the free <b>Scriptable</b> app, tap <b>+</b>, name the script <b>THP-Quote</b> and paste.',
+                  'Run it once to see a preview.',
+                  'Long-press your home screen → <b>+</b> → <b>Scriptable</b> → choose a size → <b>Edit widget</b> → Script: <b>THP-Quote</b>.'] },
+    nl: { back: 'THP-app →', lead: 'Elke dag een THP-quote op je iPhone. Kies je opties en kopieer daarna je eigen script.',
+          lang: 'Taal', theme: 'Kleur', size: 'Formaat (preview)', autoNote: 'Auto volgt de lichte / donkere modus van je iPhone.',
+          sizeNote: 'Alleen voor deze preview — op je iPhone kies je klein, middel of groot bij het plaatsen van de widget.',
+          copy: 'Kopieer mijn script', ok: 'Gekopieerd ✓ — plak het in Scriptable', err: 'Kopiëren mislukt — probeer opnieuw', loading: 'Script laden…',
+          sum: 'Script', install: 'Installeren in Scriptable',
+          names: { en: 'Engels', nl: 'Nederlands', auto: 'Auto', dark: 'Dark', light: 'Light', offwhite: 'Off-white' },
+          steps: ['Open de gratis app <b>Scriptable</b>, tik op <b>+</b>, noem het script <b>THP-Quote</b> en plak.',
+                  'Draai het één keer om de preview te zien.',
+                  'Houd je beginscherm ingedrukt → <b>+</b> → <b>Scriptable</b> → kies een formaat → <b>Wijzig widget</b> → Script: <b>THP-Quote</b>.'] }
+  };
   var STEP = 37; /* coprime with 60 → every quote shows exactly once per 60-day cycle, neighbours differ */
-  var p = new URLSearchParams(location.search);
-  if (p.has('bare')) document.documentElement.classList.add('bare');
+  var OPTS = { lang: ['en', 'nl'], theme: ['auto', 'dark', 'light', 'offwhite'], size: ['small', 'medium', 'large'] };
+  var DEFAULTS = { lang: 'en', theme: 'dark', size: 'large' };
+  var STORE = 'thp-dailypulse-v1';
+  var p = new URLSearchParams(location.search), bare = p.has('bare');
+  if (bare) document.documentElement.classList.add('bare');
+
+  /* Options: URL first (shareable), then the last choice on this device, then defaults */
+  var saved = {}; try { saved = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) {}
+  var state = {};
+  Object.keys(OPTS).forEach(function (k) {
+    var v = (p.get(k) || '').toLowerCase();
+    state[k] = OPTS[k].indexOf(v) >= 0 ? v : (!bare && OPTS[k].indexOf(saved[k]) >= 0 ? saved[k] : DEFAULTS[k]);
+  });
 
   function today() {
-    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(p.get('date') || '');
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(new URLSearchParams(location.search).get('date') || '');
     var d = m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date();
     return new Date(d.getFullYear(), d.getMonth(), d.getDate());
   }
@@ -170,53 +249,71 @@ html.bare body{padding:4px!important;}html.bare,html.bare body{background:transp
     var day = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
     return ((day * STEP) % QUOTES.length + QUOTES.length) % QUOTES.length;
   }
+  function shownTheme() { return state.theme === 'auto' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : state.theme; }
+
   function render() {
     var el = document.getElementById('thpQuote');
-    var size = p.get('size'); if (/^(small|medium|large)$/.test(size)) el.dataset.size = size;
-    var theme = p.get('theme') || 'dark';
-    if (theme === 'auto') theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-    if (/^(dark|light|offwhite)$/.test(theme)) el.dataset.theme = theme;
-    document.body.classList.toggle('dark', theme === 'dark' && !p.has('bare'));
-    var lang = (p.get('lang') || 'en').toLowerCase() === 'nl' ? 'nl' : 'en', L = L10N[lang];
+    el.dataset.size = state.size;
+    el.dataset.theme = shownTheme();
+    document.getElementById('cfStage').classList.toggle('dark', el.dataset.theme === 'dark');
+    var lang = state.lang, L = L10N[lang];
     document.documentElement.lang = lang;
     var d = today(), i = indexFor(d), q = QUOTES[i], text = lang === 'nl' ? q[2] : q[1];
     var t = document.getElementById('tqText');
     t.textContent = text;
     /* shrink long quotes so they always fit the widget */
-    var max = { small: 58, medium: 92, large: 120 }[el.dataset.size];
+    var max = { small: 58, medium: 92, large: 120 }[state.size];
     t.style.fontSize = '';
     if (text.length > max) t.style.fontSize = (parseFloat(getComputedStyle(t).fontSize) * Math.max(0.72, max / text.length)).toFixed(1) + 'px';
     document.getElementById('tqTheme').textContent = L.themes[q[0]] || q[0];
     document.getElementById('tqNo').textContent = L.no + ' ' + String(i + 1).padStart(2, '0') + ' / ' + QUOTES.length;
     var de = document.getElementById('tqDate');
-    de.textContent = (el.dataset.size === 'small' ? '' : L.days[d.getDay()] + ' ') + d.getDate() + ' ' + L.months[d.getMonth()];
+    de.textContent = (state.size === 'small' ? '' : L.days[d.getDay()] + ' ') + d.getDate() + ' ' + L.months[d.getMonth()];
     de.dateTime = d.toISOString().slice(0, 10);
+    if (!bare) renderUI();
   }
-  /* option links under the widget (hidden with ?bare) */
-  function controls() {
-    var nav = document.getElementById('tqCtl'); if (!nav) return;
-    var groups = [['lang', [['en', 'EN'], ['nl', 'NL']], 'en'], ['size', [['small', 'S'], ['medium', 'M'], ['large', 'L']], 'large'],
-                  ['theme', [['dark', 'Dark'], ['light', 'Light'], ['offwhite', 'Off-white']], 'dark']];
-    nav.innerHTML = groups.map(function (g) {
-      var cur = p.get(g[0]) || g[2];
-      return '<span>' + g[1].map(function (o) {
-        var q = new URLSearchParams(location.search); q.set(g[0], o[0]);
-        return '<a href="?' + q.toString() + '"' + (o[0] === cur ? ' aria-current="true"' : '') + '>' + o[1] + '</a>';
-      }).join('') + '</span>';
-    }).join('') + '<span><button type="button" id="tqCopy">' + T().copy + '</button></span><span><a href="../">THP Command Center →</a></span>';
+  function renderUI() {
+    var u = UI[state.lang];
+    document.querySelectorAll('[data-t]').forEach(function (n) { n.textContent = u[n.dataset.t]; });
+    document.querySelectorAll('.seg').forEach(function (g) {
+      g.querySelectorAll('button').forEach(function (b) {
+        var on = state[g.dataset.opt] === b.dataset.v;
+        b.setAttribute('aria-checked', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1;
+        if (g.dataset.opt === 'lang') b.textContent = u.names[b.dataset.v];
+      });
+    });
+    var btn = document.getElementById('cfCopy');
+    if (!btn.classList.contains('ok') && !btn.classList.contains('err')) document.getElementById('cfCopyText').textContent = u.copy;
+    document.getElementById('cfSum').innerHTML = '<span>' + u.sum + ':</span> ' + u.names[state.lang] + ' · ' + u.names[state.theme];
+    document.getElementById('cfSteps').innerHTML = u.steps.map(function (s) { return '<li><span>' + s + '</span></li>'; }).join('');
+    document.title = 'THP · Daily Pulse';
+  }
+  function setOpt(k, v) {
+    if (OPTS[k].indexOf(v) < 0 || state[k] === v) return;
+    state[k] = v;
+    try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {}
+    syncUrl();
+    render();
+  }
+  /* keep the current choice in the address bar, so the link can be shared */
+  function syncUrl() {
+    var q = new URLSearchParams(location.search); q.set('lang', state.lang); q.set('theme', state.theme); q.set('size', state.size);
+    try { history.replaceState(null, '', location.pathname + '?' + q.toString()); } catch (e) {}
   }
 
-  /* "Copy script": copies widget/THP-Quote.js for Scriptable. The script is prefetched on load so the clipboard
-     write can happen synchronously inside the tap (iOS Safari requirement); ClipboardItem + Promise and a
-     textarea/execCommand fallback cover the other cases. */
-  var SCRIPT_URL = 'THP-Quote.js', script = null, scriptP = null;
-  function T() { return (p.get('lang') || '').toLowerCase() === 'nl'
-    ? { copy: 'Kopieer script', ok: 'Gekopieerd ✓', err: 'Kopiëren mislukt — open THP-Quote.js' }
-    : { copy: 'Copy script', ok: 'Copied ✓', err: 'Copy failed — open THP-Quote.js' }; }
+  /* ---------- "Copy my script": THP-Quote.js with the chosen options baked in as defaults ----------
+     The script is prefetched on load, so building the string and writing it to the clipboard happen
+     synchronously inside the tap (iOS Safari). ClipboardItem + Promise and textarea/execCommand are fallbacks. */
+  var SCRIPT_URL = 'THP-Quote.js', raw = null, rawP = null;
   function loadScript() {
-    if (!scriptP) scriptP = fetch(SCRIPT_URL, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
-      .then(function (s) { script = s; return s; }, function (e) { scriptP = null; throw e; });
-    return scriptP;
+    if (!rawP) rawP = fetch(SCRIPT_URL, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+      .then(function (s) { raw = s; return s; }, function (e) { rawP = null; throw e; });
+    return rawP;
+  }
+  function buildScript(src, lang, theme) {
+    var a = /^const DEFAULT_LANG = "[^"]*";/m, b = /^const DEFAULT_THEME = "[^"]*";/m;
+    if (!a.test(src) || !b.test(src)) throw new Error('THP-Quote.js has no DEFAULT_LANG / DEFAULT_THEME line');
+    return src.replace(a, 'const DEFAULT_LANG = "' + lang + '";').replace(b, 'const DEFAULT_THEME = "' + theme + '";');
   }
   function legacyCopy(text) {
     var ta = document.createElement('textarea');
@@ -225,28 +322,44 @@ html.bare body{padding:4px!important;}html.bare,html.bare body{background:transp
     var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
     document.body.removeChild(ta); return ok;
   }
-  function copyScript() {
+  function copyScript(lang, theme) {
+    lang = lang || state.lang; theme = theme || state.theme;
     var cb = navigator.clipboard;
-    if (script !== null) {
-      if (cb && cb.writeText) return cb.writeText(script).then(function () { return true; }, function () { return legacyCopy(script); });
-      return Promise.resolve(legacyCopy(script));
+    if (raw !== null) {
+      var s = buildScript(raw, lang, theme); /* synchronous, still inside the tap */
+      if (cb && cb.writeText) return cb.writeText(s).then(function () { return true; }, function () { return legacyCopy(s); });
+      return Promise.resolve(legacyCopy(s));
     }
+    var built = function () { return loadScript().then(function (src) { return buildScript(src, lang, theme); }); };
     if (cb && cb.write && window.ClipboardItem) {
-      try { return cb.write([new ClipboardItem({ 'text/plain': loadScript().then(function (s) { return new Blob([s], { type: 'text/plain' }); }) })]).then(function () { return true; }, function () { return loadScript().then(legacyCopy); }); } catch (e) {}
+      try { return cb.write([new ClipboardItem({ 'text/plain': built().then(function (s) { return new Blob([s], { type: 'text/plain' }); }) })]).then(function () { return true; }, function () { return built().then(legacyCopy); }); } catch (e) {}
     }
-    return loadScript().then(function (s) { return cb && cb.writeText ? cb.writeText(s).then(function () { return true; }, function () { return legacyCopy(s); }) : legacyCopy(s); });
+    return built().then(function (s) { return cb && cb.writeText ? cb.writeText(s).then(function () { return true; }, function () { return legacyCopy(s); }) : legacyCopy(s); });
   }
+
   document.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('#tqCopy'); if (!b) return;
-    var t = T();
-    copyScript().then(function (ok) { return ok; }, function () { return false; }).then(function (ok) {
-      b.textContent = ok ? t.ok : t.err; b.className = ok ? 'ok' : 'err';
-      clearTimeout(b._t); b._t = setTimeout(function () { b.textContent = t.copy; b.className = ''; }, 2500);
+    var sb = e.target.closest && e.target.closest('.seg button');
+    if (sb) { setOpt(sb.parentNode.dataset.opt, sb.dataset.v); return; }
+    var b = e.target.closest && e.target.closest('#cfCopy'); if (!b) return;
+    var u = UI[state.lang], label = document.getElementById('cfCopyText');
+    var pr; try { pr = copyScript(); } catch (err) { pr = Promise.resolve(false); }
+    pr.then(function (ok) { return ok; }, function () { return false; }).then(function (ok) {
+      b.classList.remove('ok', 'err'); b.classList.add(ok ? 'ok' : 'err'); label.textContent = ok ? u.ok : u.err;
+      clearTimeout(b._t); b._t = setTimeout(function () { b.classList.remove('ok', 'err'); label.textContent = UI[state.lang].copy; }, 2800);
     });
   });
-  window.THPDailyQuote = { QUOTES: QUOTES, L10N: L10N, copyScript: copyScript, indexFor: indexFor, render: render };
-  render(); controls();
-  if (!p.has('bare')) loadScript().catch(function () {});
+  /* arrow keys inside a segmented control */
+  document.addEventListener('keydown', function (e) {
+    var sb = e.target.closest && e.target.closest('.seg button'); if (!sb || !/^Arrow(Left|Right)$/.test(e.key)) return;
+    var g = sb.parentNode, bs = [].slice.call(g.querySelectorAll('button')), i = bs.indexOf(sb) + (e.key === 'ArrowRight' ? 1 : -1);
+    var n = bs[(i + bs.length) % bs.length]; setOpt(g.dataset.opt, n.dataset.v); n.focus(); e.preventDefault();
+  });
+  if (window.matchMedia) { var mq = matchMedia('(prefers-color-scheme: light)'); if (mq.addEventListener) mq.addEventListener('change', render); }
+
+  window.THPDailyQuote = { QUOTES: QUOTES, L10N: L10N, state: state, setOpt: setOpt, buildScript: buildScript, copyScript: copyScript, indexFor: indexFor, render: render };
+  if (!bare) syncUrl();
+  render();
+  if (!bare) loadScript().catch(function () {});
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
   /* roll over at local midnight */
   if (!p.get('date')) { var n = new Date(), next = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1, 0, 0, 5); setTimeout(function () { render(); setInterval(render, 864e5); }, next - n); }

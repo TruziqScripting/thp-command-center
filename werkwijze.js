@@ -6,8 +6,9 @@ const WW_UL = items => `<ul class="ww-ul">${items.map(x => `<li>${x}</li>`).join
 const WW_SECTIONS = () => [
   { id: 'home', icon: 'apps', title: 'Home', body: WW_UL([
     'Home is het startscherm met al je apps. Tik op een tegel om de app te openen.',
+    'Home heeft twee secties: <b>Apps</b> (Command Center, Docs, Tasks, Files, Widget, Settings) en <b>Add-ons</b> (Notes, Pulse AI, Converter, Downloader). Nieuwe apps komen automatisch in de juiste sectie.',
     'Bovenaan staan je live cijfers: open taken, te laat of vandaag, notes en docs. Tik op de datum voor het Dashboard.',
-    '<b>Edit</b>: sleep ≡ om de volgorde te wijzigen, of gebruik ↑ ↓. Zet een app uit om hem van Home te verbergen — hij blijft in het ☰ menu. <b>Reset to default</b> zet alles terug.',
+    '<b>Edit</b>: sleep ≡ of gebruik ↑ ↓ om de volgorde binnen een sectie te wijzigen. Zet een app uit om hem van Home te verbergen — hij blijft in het ☰ menu. <b>Reset to default</b> zet alles terug.',
     'Kleine regels onder een tegel zijn live waarden (bijv. aantal notes, “Sync on”).']) },
   { id: 'app', icon: 'phone', title: 'App-gedrag', body: WW_UL([
     'Onderbalk: Home · Dashboard · New (nieuwe taak, note, doc …) · Tasks · Notes.',
@@ -55,7 +56,9 @@ const WW_SECTIONS = () => [
       '<b>Documenten</b>: Word-bestanden bevatten tekst, koppen, vet/cursief, lijsten en tabellen (geen afbeeldingen).']) },
   { id: 'dl', icon: 'dl', title: 'Downloader', body: `<p class="ww-p"><b>Alleen voor je eigen content of content waarvoor je toestemming hebt.</b> Respecteer auteursrecht en de regels van elk platform.</p>` +
     WW_UL([
-      'Plak een link van social media of een direct bestand. Je krijgt de info en thumbnail, kunt directe bestanden downloaden of de link opslaan in je Content Library (Docs) of Files.',
+      'Plak een link en tik op <b>Check link</b>. Elk beschikbaar bestand krijgt een eigen <b>Download</b>-knop; het bestand komt direct in <b>Files</b> (categorie Media). Daarna kun je het ook op je toestel bewaren (<b>Save to device</b>) of van een video een MP3 maken (<b>Make MP3</b>).',
+      'Directe links (.mp4, .mp3, .jpg …) geven het volledige bestand (tot 100 MB). Platforms die bestanden zelf openbaar aanbieden (X-foto’s, Pinterest, Imgur, Reddit-media) geven het echte bestand. Bij YouTube, TikTok, Instagram, Facebook, Vimeo en SoundCloud staat <b>Video niet beschikbaar</b>: je krijgt de thumbnail/cover als JPG. Er wordt geen beveiliging omzeild.',
+      'Reddit-video’s worden door Reddit los aangeboden: video zonder geluid en een apart audiospoor.',
       'De info komt uit de officiële openbare embed-data (oEmbed) en preview-tags van elk platform, via een kleine gratis helper in je eigen Supabase-project. Daar wordt niets gelogd of bewaard.']) +
     `<div class="dl-table">${(typeof DL_PLATFORMS !== 'undefined' ? DL_PLATFORMS : []).map(([p, i, m]) => `<div class="dl-tr"><b>${p}</b><span><small>Info</small>${i}</span><span><small>Media file</small>${m}</span></div>`).join('')}</div>` },
   { id: 'kb', icon: 'search', title: 'Pulse AI', body: WW_UL([

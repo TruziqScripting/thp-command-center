@@ -56,7 +56,7 @@ async function wgDisable() {
 }
 function wgFetchScript() {
   if (WG.script) return Promise.resolve(WG.script);
-  return fetch(WG.SCRIPT_URL + '?v=30', { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(t => (WG.script = t));
+  return fetch(WG.SCRIPT_URL + '?v=31', { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(t => (WG.script = t));
 }
 const wgFill = (src, key) => src.replace(/const DEVICE_KEY = "[^"]*";/, `const DEVICE_KEY = "${key}";`);
 async function wgCopy(btn) {
@@ -150,7 +150,7 @@ function viewWidget(mod) {
       <a class="btn-outline" href="${WG.SCRIPT_URL}" target="_blank" rel="noopener">${ic('down')} View script</a></div>
       <details class="wg-manual"><summary>Copy by hand</summary><textarea id="wgScriptText" readonly rows="6" aria-label="Widget script"></textarea></details></section>
     <section class="card card-pad">${cardHead('Daily Pulse — quote widget', 'phone')}
-      <div class="btn-row wrap"><a class="btn-primary" href="widget/quote.html" target="_blank" rel="noopener">Open Daily Pulse ${ic('chev')}</a>
+      <div class="btn-row wrap"><a class="btn-primary" href="widget/quote.html" target="_blank" rel="noopener">Kies opties &amp; kopieer ${ic('chev')}</a>
       <button type="button" class="btn-outline" data-dpcopy>${ic('copy')} Copy script</button>
       <a class="btn-outline" href="widget/THP-Quote.js" target="_blank" rel="noopener">${ic('down')} View script</a></div></section>
     <section class="card card-pad">${cardHead('Widget sync', 'sync', s.on ? `<button type="button" class="btn-ghost btn-sm" data-wgact="sync">${ic('refresh')} Sync now</button>` : '')}

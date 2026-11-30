@@ -919,3 +919,18 @@ main{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env
 .ww-body .dl-table{margin-top:6px}
 .set-link{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
 .set-link b{flex:1}
+
+/* v31 Downloader: one Download button per file */
+.dl-m{flex-direction:row;align-items:center;justify-content:space-between;gap:10px}
+.dl-m .dl-ml{flex:1;min-width:0;display:flex;align-items:center;gap:8px;word-break:normal}
+.dl-ml b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dl-ml small{color:var(--sec);font-weight:600;white-space:nowrap}
+.dl-m .btn-sm{flex:none}
+.dl-blocked{display:flex;align-items:center;gap:8px;margin:12px 0 0;padding:8px 12px;border-radius:10px;background:var(--bg);border:1px dashed var(--line);font-size:13px;font-weight:700;color:var(--sec)}
+.dl-msg{margin:10px 0}
+.dl-msg:empty{display:none}
+.dl-done{margin-bottom:10px}
+/* v31 Home sections */
+.hub-sec{display:flex;align-items:center;justify-content:space-between;margin:18px 2px 8px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--sec)}
+.hub-sec small{font-weight:700;letter-spacing:0}
+.hub-edit + .hub-sec{margin-top:16px}

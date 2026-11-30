@@ -96,3 +96,11 @@ The app is now a small **OS / launcher** (`#/home`): status bar, glance card, ap
 - Downloader keeps one short legal line: "Alleen eigen content of met toestemming."
 - New **Werkwijze** page (`werkwijze.js`, route `#/werkwijze`, `#/werkwijze/<section>`), reachable from ☰ and Settings: collapsible sections per app/module (Home, app behaviour, Dashboard, 15 modules, workflows, Notes, Docs & preview, Files, Converter, Downloader, Pulse AI, widget install steps & sync, Settings & backup).
 - Fix: Video tools form no longer overflows horizontally on small screens.
+
+## v31 — Add-ons + Downloader makes real files
+- `apps.js`: every app has `category: 'core' | 'addon'`. Home shows **Apps** (Command Center, Docs, Tasks, Files, Widget, Settings) and **Add-ons** (Notes, Pulse AI, Converter, Downloader). Edit mode works per section (drag / ↑↓ within a section, show/hide); saved order and hidden apps are kept.
+- Downloader: one **Download** button per available file; the file is saved straight into Files (Media), then *Save to device* and *Make MP3* (for video/audio) are offered.
+  - Direct media links → full file via the `thp-media` helper (limit raised to 100 MB, streamed).
+  - X photos (original size, via X's public embed data), Pinterest pin images (originals), Imgur media, Reddit media (i.redd.it, galleries, v.redd.it video-without-sound + audio track; post JSON read in the browser because Reddit blocks servers) → the real file.
+  - YouTube, TikTok, Instagram, Facebook, Vimeo, SoundCloud → "Video niet beschikbaar" + thumbnail/cover saved as JPG. No protection circumvention.
+- `supabase/functions/thp-media` v3: returns `media` (real files), `images` (thumbnails/covers) and `videoBlocked`.
