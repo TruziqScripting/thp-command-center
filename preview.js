@@ -83,18 +83,12 @@ function pvAttHtml(f) {
   if ((PV_TEXT.test(f.type) || PV_TEXT_EXT.test(ext)) && (f.size || 0) < 2e6) return `<figure class="pa pa-txt">${head}<pre data-txt="${f.id}">…</pre></figure>`;
   return `<figure class="pa pa-other"><span class="fc-ext">${esc(ext.slice(0, 4).toUpperCase() || 'FILE')}</span><div class="pa-om"><b data-fname="${f.id}">${esc(f.name)}</b><small>${fmtSize(f.size || 0)} · no preview for this type</small></div><div class="btn-row"><button type="button" class="btn-outline btn-sm" data-nact="fopen" data-id="${f.id}">${ic('ext')} Open</button><button type="button" class="btn-primary btn-sm" data-nact="fdown" data-id="${f.id}">${ic('down')} Download</button></div></figure>`;
 }
-/* PDF first page (pdf.js from the CDN, same build the preview used via the old Converter). */
+/* PDF first page: pdf.js 4.10.38 self-hosted (vendor/pdfjs, ES module + module worker), no CDN, no eval. */
 async function pvPdfjs() {
   if (window.pdfjsLib) return window.pdfjsLib;
-  await new Promise((res, rej) => {
-    const s = document.createElement('script');
-    s.src = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js';
-    s.onload = res; s.onerror = () => rej(new Error('pdf.js'));
-    document.head.appendChild(s);
-  });
-  const w = await (await fetch('https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js')).text();
-  window.pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([w], { type: 'text/javascript' }));
-  return window.pdfjsLib;
+  const lib = await import(new URL('vendor/pdfjs/pdf.min.mjs?v=47', location.href).href);
+  lib.GlobalWorkerOptions.workerSrc = new URL('vendor/pdfjs/pdf.worker.min.mjs?v=47', location.href).href;
+  return (window.pdfjsLib = lib);
 }
 /* after render: text + PDF previews */
 async function pvAfterRender() {
@@ -105,7 +99,7 @@ async function pvAfterRender() {
   for (const box of pv.querySelectorAll('[data-pdf]')) {
     const f = NFILES.find(x => x.id === box.dataset.pdf); if (!f) continue;
     try {
-      const lib = await pvPdfjs(), pdf = await lib.getDocument({ data: new Uint8Array(await f.blob.arrayBuffer()) }).promise, page = await pdf.getPage(1);
+      const lib = await pvPdfjs(), pdf = await lib.getDocument({ data: new Uint8Array(await f.blob.arrayBuffer()), isEvalSupported: false }).promise, page = await pdf.getPage(1);
       if (!document.body.contains(box) || document.querySelector('.pv')?.dataset.id !== id) return;
       const w = Math.min(box.clientWidth || 340, 800), vp1 = page.getViewport({ scale: 1 }), scale = (w / vp1.width) * Math.min(devicePixelRatio || 1, 2), vp = page.getViewport({ scale });
       const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);

@@ -75,6 +75,15 @@ async function ntSyncTopics(p) {
   const j = sub.toJSON(), topics = ntTopicList(p), ep = encodeURIComponent(sub.endpoint);
   const upd = await THP_SB.rest('push_subscriptions?endpoint=eq.' + ep, { method: 'PATCH', prefer: 'return=representation', body: { topics, p256dh: j.keys.p256dh, auth: j.keys.auth, device: ntDevName(), app: 'cc' } });
   if (!upd || !upd.length) await THP_SB.rest('push_subscriptions', { method: 'POST', prefer: 'return=minimal', body: [{ member_id: THP_SB.uid(), endpoint: sub.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, app: 'cc', topics, device: ntDevName() }] });
+  try { localStorage.setItem(NT_TOPICS_SYNCED, [...topics].sort().join(',')); } catch (e) {}
+}
+/* On launch: existing subscriptions get new topics (e.g. service_requests) once, without opening Settings. */
+const NT_TOPICS_SYNCED = 'thp-notify-topics';
+async function ntEnsureTopics() {
+  const p = ntRead();
+  if (!ntSignedIn() || !navigator.onLine || !p.enabled || !ntPushOk() || !('Notification' in window) || Notification.permission !== 'granted') return;
+  if (localStorage.getItem(NT_TOPICS_SYNCED) === ntTopicList(p).sort().join(',')) return;
+  try { await ntSyncTopics(p); } catch (e) {}
 }
 async function ntUnsubscribe() {
   try {
@@ -166,8 +175,9 @@ async function ntSchedule() {
 }
 setInterval(ntTick, 60000); setTimeout(() => { ntTick(); ntSchedule(); }, 4000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) ntTick(); });
+setTimeout(() => { ntEnsureTopics(); }, 1500);
 if (window.THP_SB) THP_SB.onChange(() => { NT.devices = null; if (ntSignedIn()) ntPull().then(() => ntPush(ntRead()).catch(() => {})); });
-window.THP_NOTIFY = { read: ntRead, save: ntSave, setEnabled: ntSetEnabled, test: ntTest, send: thpPushSend, devices: ntDevices, support: ntSupport, topics: NT_TOPICS, inbox: () => inRead(), unread: () => inUnread() };
+window.THP_NOTIFY = { ensureTopics: ntEnsureTopics, topicList: () => ntTopicList(ntRead()), read: ntRead, save: ntSave, setEnabled: ntSetEnabled, test: ntTest, send: thpPushSend, devices: ntDevices, support: ntSupport, topics: NT_TOPICS, inbox: () => inRead(), unread: () => inUnread() };
 /* ---------- in-app inbox (local, survives reload) ---------- */
 const IN_KEY = 'thp-inbox-v1', IN_MAX = 40;
 const NT_REMIND = new Set(['todo_due', 'habits', 'daily_reflection', 'daily_pulse']);

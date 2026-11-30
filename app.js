@@ -189,7 +189,7 @@ function buildDrawer() {
     ${label === 'Knowledge' ? `<a href="#/notes" data-mod="notes">${ic('note')}<span>Notes</span><small>${ic('clip')}</small></a><a href="#/kb" data-mod="kb">${ic('search')}<span>Pulse AI</span><small>${ic('book')}</small></a>` : ''}
     ${ids.map(id => { const m = MODULES.find(x => x.id === id); return `<a href="#/m/${m.id}" data-mod="${m.id}">${ic(MOD_ICON[m.id])}<span>${esc(m.name)}</span><small>${m.id}</small></a>`; }).join('')}</div>`).join('') + `<div class="nav-group"><a href="#/werkwijze" data-mod="werkwijze">${ic('info')}<span>Werkwijze</span></a></div>`;
 }
-const openDrawer = o => { $('#drawer').classList.toggle('open', o); $('#scrim').classList.toggle('show', o); $('#drawer').setAttribute('aria-hidden', String(!o)); };
+const openDrawer = o => { $('#drawer').classList.toggle('open', o); $('#scrim').classList.toggle('show', o); $('#drawer').setAttribute('aria-hidden', String(!o)); $('#drawer').inert = !o; };
 $('#menuBtn').onclick = () => openDrawer(true);
 const moreTab = $('#moreTab'); if (moreTab) moreTab.onclick = e => { e.preventDefault(); openDrawer(true); };
 $('#closeDrawer').onclick = $('#scrim').onclick = () => openDrawer(false);

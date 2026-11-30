@@ -1,8 +1,8 @@
 const CACHE = 'thp-cc-v47';
 const SHELL = ['./', 'index.html', 'styles.css?v=47', 'tiles.css?v=47', 'dash.css?v=47', 'dash.js?v=47', 'app.js?v=47', 'ui.js?v=47', 'theme.js?v=47', 'boot.js?v=47', 'notes.js?v=47', 'kb.js?v=47', 'widget.js?v=47', 'ecosystem-widgets.js?v=47', 'apps.js?v=47', 'os.js?v=47', 'docs.js?v=47', 'preview.js?v=47', 'fileedit.js?v=47', 'werkwijze.js?v=47', 'native.js?v=47', 'website.js?v=47', 'academy/academy-stub.min.js?v=47', 'academy/academy.min.js?v=47', 'academy/academy.min.css?v=47', 'sb.js?v=47', 'auth.js?v=47', 'leden.js?v=47', 'lock.js?v=47', 'settings.js?v=47', 'notify.js?v=47', 'ios.js?v=47', 'roadmap.js?v=47', 'ecosystem.js?v=47', 'cloud.js?v=47', 'brandkit.js?v=47', 'courses.js?v=47', 'widget/src/quotes.json', 'sync.js?v=47', 'widget/THP-Widget.js?v=47', 'widget/quote.html', 'widget/THP-Quote.js', 'manifest.webmanifest?v=47',
-  'icons/icon-192-v5.png', 'icons/icon-512-v5.png', 'icons/icon-maskable-192-v5.png', 'icons/icon-maskable-512-v5.png', 'icons/apple-touch-icon-v5.png', 'icons/apple-touch-icon-167-v5.png', 'icons/apple-touch-icon-152-v5.png', 'icons/apple-touch-icon-120-v5.png', 'icons/favicon-32-v5.png', 'icons/favicon-16-v5.png', 'assets/fonts/urbanist-400.woff2', 'assets/fonts/urbanist-500.woff2', 'assets/fonts/urbanist-600.woff2', 'assets/fonts/urbanist-700.woff2',
+  'icons/icon-192-v5.png', 'icons/icon-512-v5.png', 'icons/icon-maskable-192-v5.png', 'icons/icon-maskable-512-v5.png', 'icons/apple-touch-icon-v5.png', 'icons/apple-touch-icon-167-v5.png', 'icons/apple-touch-icon-152-v5.png', 'icons/apple-touch-icon-120-v5.png', 'icons/favicon-32-v5.png', 'icons/favicon-16-v5.png', 'fonts.css?v=47', 'assets/fonts/Urbanist-latin.woff2', 'assets/fonts/Urbanist-latin-ext.woff2', 'assets/fonts/ClashDisplay-500.woff2', 'assets/fonts/ClashDisplay-600.woff2', 'assets/fonts/ClashDisplay-700.woff2',
   'assets/brand/logos/thp-mark-current.svg', 'assets/brand/logos/thp-wordmark-horizontal-current.svg', 'assets/brand/thp-mark.svg', 'assets/brand/the-heart-pulse-wordmark.svg', 'assets/brand/the-heart-pulse-3line.svg', 'assets/brand/logo-stacked.svg'];
-const DROP = ['convert.js', 'dl.js', 'vendor/lame.min.js', 'vendor/ffmpeg/index.js', 'vendor/ffmpeg/classes.js', 'vendor/ffmpeg/const.js', 'vendor/ffmpeg/errors.js', 'vendor/ffmpeg/types.js', 'vendor/ffmpeg/utils.js', 'vendor/ffmpeg/worker.js'];
+const DROP = ['assets/fonts/urbanist-400.woff2', 'assets/fonts/urbanist-500.woff2', 'assets/fonts/urbanist-600.woff2', 'assets/fonts/urbanist-700.woff2', 'convert.js', 'dl.js', 'vendor/lame.min.js', 'vendor/ffmpeg/index.js', 'vendor/ffmpeg/classes.js', 'vendor/ffmpeg/const.js', 'vendor/ffmpeg/errors.js', 'vendor/ffmpeg/types.js', 'vendor/ffmpeg/utils.js', 'vendor/ffmpeg/worker.js'];
 self.addEventListener('install', e => {
   self.skipWaiting();
   // Precache best-effort: a single failed file must never block the new version.
@@ -19,17 +19,21 @@ self.addEventListener('activate', e => {
     if (old.length) for (const c of await self.clients.matchAll({ type: 'window' })) { try { c.navigate(c.url); } catch (err) {} }
   }));
 });
-// Network-first for everything (bypassing the HTTP cache), cache only as offline fallback.
+// Versioned files (v query), assets/ and icons/: cache-first (the CACHE name changes every release, so old copies go with the old cache).
+// Pages and everything else: network-first (bypassing the HTTP cache), cache only as offline fallback.
 self.addEventListener('fetch', e => {
-  const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  const req = e.request, url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== location.origin) return;
   // Only the app itself (/ or index.html) is stored as the 'index.html' shell; other pages (e.g. widget/quote.html) are cached as themselves.
-  const isPage = req.mode === 'navigate' && /\/(index\.html)?$/.test(new URL(req.url).pathname);
+  const isPage = req.mode === 'navigate' && /\/(index\.html)?$/.test(url.pathname);
+  const put = res => { if (res.ok && res.type === 'basic') { const copy = res.clone(); caches.open(CACHE).then(c => c.put(isPage ? 'index.html' : req, copy)); } return res; };
+  if (req.mode !== 'navigate' && (url.searchParams.has('v') || /\/(assets|icons)\//.test(url.pathname))) {
+    e.respondWith(caches.open(CACHE).then(c => c.match(req)).then(hit => hit || fetch(req).then(put)));
+    return;
+  }
   e.respondWith(
-    fetch(req, { cache: 'no-store' }).then(res => {
-      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(isPage ? 'index.html' : req, copy)); }
-      return res;
-    }).catch(() => caches.match(isPage ? 'index.html' : req).then(r => r || caches.match(req, { ignoreSearch: true })).then(r => r || (isPage ? caches.match('./') : Response.error())))
+    fetch(req, { cache: 'no-store' }).then(put)
+      .catch(() => caches.match(isPage ? 'index.html' : req).then(r => r || caches.match(req, { ignoreSearch: true })).then(r => r || (isPage ? caches.match('./') : Response.error())))
   );
 });
 // Web Push (thp-push edge function): payload {title, body, url, tag, topic}.

@@ -1,10 +1,11 @@
 /* THP OS account gate: once an admin has signed in on this device, the app only opens with a (cached) admin session.
    Works offline with the cached session. Lock (needs sign-in again) and logout live in Settings › Account.
-   Not armed on a device that never signed in, so local data stays reachable while Supabase auth is being set up. */
+   Armed by default (v47): the public URL never shows the greeting, tasks or docs without an admin session.
+   Only an explicit device opt-out (localStorage thp-gate = '0', used by the mocked test suites) skips it. */
 'use strict';
 Object.assign(ICON, { x: '<path d="M6 6l12 12M18 6 6 18"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', more: '<circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/>' }, ICON);
 const GATE_KEY = 'thp-gate', LOCK_KEY = 'thp-locked';
-const gateArmed = () => localStorage.getItem(GATE_KEY) === '1';
+const gateArmed = () => localStorage.getItem(GATE_KEY) !== '0';
 const isLocked = () => localStorage.getItem(LOCK_KEY) === '1';
 const gateOpen = () => !gateArmed() || (window.THP_SB && THP_SB.session && THP_SB.isAdmin() && !isLocked());
 function gatePaint() {

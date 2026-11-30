@@ -57,7 +57,7 @@ function bkDetail(slug) {
   if (!r) return `<div class="page-head"><h1 class="h1">Brand Kit</h1></div><div class="card card-pad"><div class="empty">${BK.rows ? 'Niet gevonden' : 'Laden…'}</div></div>`;
   const d = r.data || {}, isPtr = d.source === 'daily_pulse_quotes' || r.slug === 'official-quotes' || (d.quotes_ref && r.category === 'voice' && !r.body);
   if (BK.edit === slug) return bkEditForm(r);
-  const skip = new Set(['source', 'status', 'status_note', 'quotes_ref', 'colors', 'fonts', 'logos']);
+  const skip = new Set(['source', 'status', 'status_note', 'quotes_ref', 'colors', 'fonts', 'logos', 'doc_version', 'active_version', 'supersedes', 'version']);
   const rest = Object.entries(d).filter(([k]) => !skip.has(k));
   return `<div class="page-head ld-top"><h1 class="h1">${esc(r.title)}</h1>${bkSignedIn() ? `<span class="ld-tb"><button type="button" class="icon-btn" data-bk="edit" data-slug="${esc(r.slug)}" aria-label="Bewerken">${ic('edit')}</button></span>` : ''}</div>
     <div class="bk-meta">${bkBadges(r)}${d.status_note ? `<span class="hint">${esc(d.status_note)}</span>` : ''}</div>

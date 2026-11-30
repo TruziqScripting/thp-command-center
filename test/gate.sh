@@ -7,6 +7,8 @@ URL=${1:-http://localhost:8765/}
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 SUITES=${THP_SUITES:-/workspace/thp-gate}
 export NODE_PATH=${NODE_PATH:-/tmp/pwt/node_modules}
+# v47: the login gate is armed by default; mocked suites opt their fresh test profile out (test/ungate.js). gate47 keeps the gate.
+export NODE_OPTIONS="${NODE_OPTIONS:-} --require $ROOT/test/ungate.js"
 T=$(mktemp -d /tmp/thp-gate.XXXXXX)   # per-run output dir (other agents run gates in parallel)
 FAIL=0; ok(){ echo "PASS  $1"; }; ko(){ echo "FAIL  $1"; FAIL=1; }
 for f in "$ROOT"/*.js "$ROOT"/academy/*.js; do node --check "$f" 2>/dev/null || ko "syntax $f"; done; ok syntax
@@ -18,6 +20,8 @@ node "$ROOT"/test/smoke.js "$URL" >$T/smoke.txt 2>&1 && ok smoke || { ko smoke; 
 if [ -d "$SUITES" ]; then
   (cd "$SUITES" && bash runall.sh "$URL" gate) >$T/runall.txt 2>&1
   if grep -qE "errs \[\] bad \[\]" $T/runall.txt && ! grep -qE "errs \[['\"]|bad \[['\"{]|Error|Traceback" $T/runall.txt; then ok runall; else ko runall; fi
+  THP_KEEP_GATE=1 timeout 150 node "$SUITES/gate47.js" "$URL" >$T/gate47.txt 2>&1; grep -q '"errs": \[\]' $T/gate47.txt && ok "gate47 (login gate, fonts, pdf.js, CSP, a11y, push topic, deep link)" || { ko gate47; grep ASSERT $T/gate47.txt | head -5; }
+  node "$SUITES/sw47.js" "$ROOT" >$T/sw47.txt 2>&1; grep -q '"errs":\[\]' $T/sw47.txt && ok "sw47 (cache strategy)" || { ko sw47; cat $T/sw47.txt; }
   for s in v38 bk38 co39 ios40 shs40 rm40 rm44 eco40 novis45 ws45; do timeout 150 node "$SUITES/$s.js" "$URL" >$T/$s.txt 2>&1; grep -q '"errs": \[\]' $T/$s.txt && ok "$s" || ko "$s"; done
 else echo "WARN  suites dir $SUITES missing: mocked regression suites not run"; FAIL=1; fi
 if [ -f /workspace/thp-academy-addons/test/academy-test.js ]; then
