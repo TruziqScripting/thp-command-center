@@ -100,7 +100,7 @@ const WW_SECTIONS = () => [
     '<b>Telefoonweergave</b> toont de ledenapp op iPhone-formaat (390 × 844) binnen de Command Center. Ben je in deze browser ingelogd, dan zie je de app zoals jij hem ziet.',
     '<b>Widgets</b>: de iPhone-widgets (Takenwidget, Daily Pulse en de ledenwidget) met voorbeeld, installatie en sleutels. Het oude adres #/widget gaat vanzelf hierheen. Leden en Widgets staan ook onder Settings → Ecosystem.']) },
   { id: 'brand', icon: 'brand', title: 'Brand Kit', body: WW_UL([
-    'De officiële merkinformatie (Master Overview V3) uit de kennisbank, per categorie: brand, pijlers, academy, levels, stem & taal, visueel, product en operations.',
+    'De officiële merkinformatie uit de kennisbank, per categorie: brand, pijlers, academy, levels, stem & taal, visueel, product en operations.',
     'Badges: <b>members</b> of <b>admin</b> (zichtbaarheid), versienummer, en <b>Gepland</b> voor onderdelen die nog niet af zijn.',
     'Official quotes leest de Daily Pulse-quotes; zonder verbinding de 50 quotes van de widget. Visueel toont de vastgelegde kleuren, fonts en logo’s, anders de brand tokens.',
     'Admin: tik op het potlood om tekst, zichtbaarheid of data te wijzigen. Opslaan verhoogt de versie; is het document intussen door iemand anders gewijzigd, dan wordt niets overschreven.']) },

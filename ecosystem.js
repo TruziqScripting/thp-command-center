@@ -19,7 +19,7 @@ async function ecoLoad() {
   try { const r = await THP_SB.rest('feed_posts?select=id,hidden,announcement&limit=2000'); ECO.feed = { posts: r.length, ann: n(r, x => x.announcement), hidden: n(r, x => x.hidden) }; } catch (e) { ECO.feed = ECO.feed || false; }
   render();
 }
-const ecoVerTxt = () => ECO.ver ? 'v' + ECO.ver + ' live' : ECO.ver === '' ? 'Offline' : '…';
+const ecoVerTxt = () => ECO.ver ? 'Live' : ECO.ver === '' ? 'Offline' : '…';
 function ecoHub() {
   ecoVersion();
   const st = typeof LD !== 'undefined' && LD.stats, wg = (() => { try { return JSON.parse(localStorage.getItem('thp-widget-v1') || '{}').on; } catch (e) { return false; } })();

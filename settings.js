@@ -17,7 +17,6 @@ Object.assign(ICON, {
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>',
   more: '<circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/>'
 }, ICON);
-const THP_BUILD = '2026-11-30';
 const setSub = () => (location.hash.match(/^#\/m\/14\/(\w+)/) || [])[1] || '';
 const sRow = (icon, label, value = '', { href, act, attrs = '', danger = false, chev = !!href, id = '' } = {}) => {
   const inner = `<span class="set-ic">${ic(icon)}</span><span class="set-l">${esc(label)}</span><span class="set-v"${id ? ` id="${id}"` : ''}>${value}</span>${chev ? `<span class="set-ch">${ic('chev')}</span>` : ''}`;
@@ -61,8 +60,7 @@ function viewSettingsList(mod) {
       sRow('calendar', 'Deadlines naar agenda (.ics)', '', { attrs: ' data-ios="ics-all"' }),
       sRow('archive', 'Archief', String((state.items && state.items.m14 || []).length || ''), { href: '#/m/14/archive' }),
       sRow('refresh', 'App verversen', '', { act: 'hard-reload' }), sRow('trash', 'Alles resetten', '', { act: 'reset', danger: true })]) +
-    sGroup('Werkwijze', [sRow('info', 'Werkwijze', '', { href: '#/werkwijze' })]) +
-    sGroup('Over', [sRow('info', 'Versie', 'v' + esc(typeof THP_V !== 'undefined' ? THP_V : '')), sRow('settings', 'Build', esc(THP_BUILD))]);
+    sGroup('Werkwijze', [sRow('info', 'Werkwijze', '', { href: '#/werkwijze' })]);
 }
 function viewNotif() {
   const N = window.THP_NOTIFY; if (!N) return setHead('Meldingen');

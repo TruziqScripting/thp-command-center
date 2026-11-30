@@ -1,7 +1,7 @@
 {
   "name": "THP Command Center",
   "short_name": "THP",
-  "description": "THP – The Heart Pulse · Project THP V3 Command & Control Center",
+  "description": "THP – The Heart Pulse · Command Center",
   "id": "./",
   "start_url": "./",
   "scope": "./",

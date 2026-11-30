@@ -1,4 +1,4 @@
-/* THP Brand Kit: viewer + admin editor on kb_docs (single source: Master Overview V3). Grouped by category, markdown rendered
+/* THP Brand Kit: viewer + admin editor on kb_docs (single source: the master brand overview). Grouped by category, markdown rendered
    escaped + sanitized (no raw HTML), structured data from data jsonb, pointer rows ({source|quotes_ref}) read the referenced table. */
 'use strict';
 const BK = { rows: null, err: '', busy: false, quotes: null, edit: null, msg: '' };
@@ -27,7 +27,7 @@ async function bkQuotes() {
   render(); return BK.quotes;
 }
 const bkMd = md => { const h = typeof mdToHtml === 'function' ? mdToHtml(String(md || '')) : `<p>${esc(md || '')}</p>`; return typeof docSanitize === 'function' ? docSanitize(h) : h; };
-const bkBadges = r => `${r.data && r.data.status === 'planned' ? badge('Gepland', 'grey') : r.data && r.data.status === 'in_development' ? badge('In ontwikkeling', 'grey') : ''}${r.visibility === 'admin' ? badge('admin', 'white') : badge('members')}<span class="bk-v">v${esc(r.version || 1)}</span>`;
+const bkBadges = r => `${r.data && r.data.status === 'planned' ? badge('Gepland', 'grey') : r.data && r.data.status === 'in_development' ? badge('In ontwikkeling', 'grey') : ''}${r.visibility === 'admin' ? badge('admin', 'white') : badge('members')}`;
 /* generic structured data → HTML */
 function bkVal(v, k) {
   if (v == null || v === '') return '<span class="bk-none">Nog niet vastgelegd</span>';
@@ -73,7 +73,7 @@ function bkEditForm(r) {
     <label class="au-f"><span>Tekst (markdown)</span><textarea name="body" rows="14">${esc(r.body || '')}</textarea></label>
     <label class="au-f"><span>Data (JSON)</span><textarea name="data" rows="8" spellcheck="false">${esc(JSON.stringify(r.data || {}, null, 2))}</textarea></label>
     <p class="ld-msg err">${esc(BK.msg)}</p>
-    <div class="form-acts"><button type="button" class="btn-outline" data-bk="cancel">Annuleren</button><span class="spacer"></span><button class="btn-primary">${ic('check')} Opslaan · v${(r.version || 1) + 1}</button></div></form>`;
+    <div class="form-acts"><button type="button" class="btn-outline" data-bk="cancel">Annuleren</button><span class="spacer"></span><button class="btn-primary">${ic('check')} Opslaan</button></div></form>`;
 }
 function viewBrand() {
   bkLoad();
@@ -103,7 +103,7 @@ document.addEventListener('submit', async e => {
     const out = await THP_SB.rest('kb_docs?slug=eq.' + encodeURIComponent(r.slug) + '&version=eq.' + (r.version || 1), { method: 'PATCH', body, prefer: 'return=representation' });
     if (!out || !out.length) throw new Error('Niet opgeslagen: iemand anders heeft dit document gewijzigd (vernieuw) of er zijn geen schrijfrechten.');
     Object.assign(r, out[0]); BK.edit = null; BK.msg = ''; try { localStorage.setItem(BK_CACHE, JSON.stringify(BK.rows)); } catch (er) {}
-    THP.ui.toast('Opgeslagen · v' + r.version, { type: 'ok' }); render();
+    THP.ui.toast('Opgeslagen', { type: 'ok' }); render();
   } catch (er) { BK.msg = er.message; render(); }
 });
 if (window.THP_SB) THP_SB.onChange(s => { BK.rows = null; BK.quotes = null; if (!s) try { localStorage.removeItem(BK_CACHE); } catch (e) {} });

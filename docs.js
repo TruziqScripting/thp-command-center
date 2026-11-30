@@ -328,7 +328,7 @@ function knowledgeDocs() {
   const principle = (know.find(k => /principle/i.test(k.title)) || {}).body || 'ONE COMMAND CENTER · ONE KNOWLEDGE BASE · ONE CONNECTED ECOSYSTEM';
   return [
     { seedKey: 'brand-guide', order: 1, title: 'THP Brand Guide', status: 'Approved', pillar: '', html:
-      `<p><strong>PROJECT THP — THE HEART PULSE</strong> · Lifestyle Movement · Brand Overview V1.0 (2026)</p><blockquote>${esc(tagline)}</blockquote>
+      `<p><strong>PROJECT THP — THE HEART PULSE</strong> · Lifestyle Movement · Brand Overview (2026)</p><blockquote>${esc(tagline)}</blockquote>
       <h1>Identity</h1>${tbl(['Item', 'Definition'], [['Name', 'PROJECT THP — THE HEART PULSE'], ['Category', 'Lifestyle Movement'], ['Tagline', esc(tagline)], ['Style', 'Modern · Premium · Meaningful']])}
       <h1>Visual identity</h1><h2>Colours</h2>${li(['<strong>Black &amp; White</strong> only (no accent colour)', 'Neutral greys: #F2F2F2 · #1C1C1C'])}
       <h2>Logo</h2><p>The THP mark (heartbeat-inspired monogram) and the THE HEART PULSE wordmark. In the app: mark + wordmark in the top bar; app icon = white mark on black.</p>

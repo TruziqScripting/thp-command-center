@@ -21,7 +21,7 @@ const THP_APPS = [
   { id: 'ecowidgets', category: 'core', parent: 'ecosystem', name: 'Widgets', icon: 'phone', route: '#/ecosystem/widgets', entry: 'viewEcoWidgets', match: /^#\/ecosystem\/widgets(\/|$)/, desc: 'CC-, Quote- en Ledenwidget' },
   { id: 'leden', category: 'core', parent: 'ecosystem', name: 'Leden', icon: 'users', route: '#/leden', entry: 'viewLeden', match: /^#\/leden(\/|$)/, desc: 'Leden, feed & moderatie' },
   { id: 'courses', category: 'addon', parent: 'academy', name: 'Courses', icon: 'academy', route: '#/academy/courses', entry: 'viewCourses', match: /^#\/academy\/courses(\/|$)/, desc: 'Courses & lessen' },
-  { id: 'brand', category: 'core', name: 'Brand Kit', icon: 'brand', route: '#/brand', entry: 'viewBrand', match: /^#\/brand(\/|$)/, desc: 'Master Overview V3' },
+  { id: 'brand', category: 'core', name: 'Brand Kit', icon: 'brand', route: '#/brand', entry: 'viewBrand', match: /^#\/brand(\/|$)/, desc: 'Merk, logo\'s & taal' },
   { id: 'cloud', category: 'core', name: 'Cloud', icon: 'cloud', route: '#/cloud', entry: 'viewCloud', match: /^#\/cloud(\/|$)/, desc: 'Privé bestanden' },
   { id: 'settings', category: 'core', name: 'Settings', icon: 'settings', route: '#/m/14', desc: 'Theme, backup & archive' },
   { id: 'notes', category: 'addon', name: 'Notes', icon: 'pen', route: '#/notes', desc: 'Notes with files',
