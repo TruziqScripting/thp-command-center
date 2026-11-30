@@ -120,8 +120,8 @@ function viewNotes() {
 }
 function recentNotesCard() {
   const list = sortNotes(NOTES).slice(0, 3);
-  return `<section class="card card-pad recent-notes">${cardHead('Recent notes', 'note', `<a class="btn-outline btn-sm" href="#/notes">All notes ${ic('chev')}</a>`)}
-    ${!notesReady ? '<div class="empty">Loading…</div>' : list.length ? `<div class="note-list flat">${list.map(noteRow).join('')}</div>` : `<div class="empty">No notes</div>`}
+  return `<section class="card card-pad recent-notes">${cardHead('Recente notities', 'note', `<a class="btn-outline btn-sm" href="#/notes">Alle ${ic('chev')}</a>`)}
+    ${!notesReady ? '<div class="empty">Laden…</div>' : list.length ? `<div class="note-list flat">${list.map(noteRow).join('')}</div>` : `<div class="empty">Geen notities</div>`}
 </section>`;
 }
 async function updateStorage() {

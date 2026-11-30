@@ -16,7 +16,7 @@ const THP_APPS = [
     line: () => { const o = _open(), p = o.filter(t => t.status === 'In Progress').length; return `${o.length} open${p ? ` · ${p} in progress` : ''}`; } },
   { id: 'files', category: 'core', name: 'Files', icon: 'files', route: '#/m/11', desc: 'All files, edit & organise',
     line: () => _n((typeof NFILES !== 'undefined' ? NFILES.length : 0) + state.files.length, 'file', 'files') },
-  { id: 'ecosystem', category: 'core', name: 'Ecosysteem', icon: 'layers', route: '#/ecosystem', entry: 'viewEco', match: /^#\/ecosystem\/?$/, desc: 'Ledenapp & widgets', line: () => 'Ledenapp · Widgets' },
+  { id: 'ecosystem', category: 'core', name: 'Ecosysteem', icon: 'layers', route: '#/ecosystem', entry: 'viewEco', match: /^#\/ecosystem\/?$/, desc: 'Ledenapp, feed, chat & widgets', line: () => { const u = typeof chUnread === 'function' ? chUnread() : 0; return u ? `Chat · ${u} nieuw` : 'Ledenapp · Feed · Chat'; } },
   { id: 'website', category: 'core', name: 'Website', icon: 'globe', route: '#/website', entry: 'viewWebsite', match: /^#\/website(\/|$)/, desc: 'Website manager',
     line: () => typeof WS !== 'undefined' && THP_SB && THP_SB.session ? (WS.newN ? `${WS.newN} nieuw` : 'Aanvragen') : 'Aanvragen' },
   { id: 'eco-members', category: 'core', parent: 'ecosystem', name: 'Ledenapp', icon: 'users', route: '#/ecosystem/members', entry: 'viewEco', match: /^#\/ecosystem\/members(\/|$)/, desc: 'THP Members' },

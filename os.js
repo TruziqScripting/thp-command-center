@@ -95,24 +95,25 @@ function viewHome() {
   const d = new Date(), date = d.toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' }), hr = d.getHours();
   const hi = hr < 6 ? 'Goedenacht' : hr < 12 ? 'Goedemorgen' : hr < 18 ? 'Goedemiddag' : 'Goedenavond';
   const head = `<div class="hub-head"><div><div class="eyebrow">${esc(date.charAt(0).toUpperCase() + date.slice(1))}</div><h1 class="h1">${hi}, Omar</h1></div>
-    <button type="button" class="btn-outline btn-sm" data-os="${OS.edit ? 'done' : 'edit'}">${OS.edit ? `${ic('check')} Done` : `${ic('edit')} Edit`}</button></div>`;
+    <button type="button" class="btn-outline btn-sm" data-os="${OS.edit ? 'done' : 'edit'}">${OS.edit ? `${ic('check')} Klaar` : `${ic('edit')} Bewerken`}</button></div>`;
   if (OS.edit) return head + OS_CATS.map(cat => `<div class="hub-sec"><span>${cat.name}</span></div><section class="card hub-edit" data-cat="${cat.id}">${order.map(id => appById(id)).filter(a => appCat(a) === cat.id).map(a => `<div class="hub-er" data-app="${a.id}">
       <button type="button" class="hub-h" data-drag="${a.id}" aria-label="Drag to reorder ${esc(a.name)}">${ic('grip')}</button>
       <span class="hub-eic">${ic(a.icon)}</span><span class="hub-en"><b>${esc(a.name)}</b></span>
       <span class="hub-mv"><button type="button" class="icon-btn sm" data-os="up" data-id="${a.id}" aria-label="Move ${esc(a.name)} up">${ic('up')}</button><button type="button" class="icon-btn sm" data-os="down" data-id="${a.id}" aria-label="Move ${esc(a.name)} down">${ic('down2')}</button></span>
       <label class="switch" aria-label="Show ${esc(a.name)} on Home"><input type="checkbox" data-os-show="${a.id}" ${hidden.includes(a.id) ? '' : 'checked'}><i></i></label></div>`).join('')}</section>`).join('') + `
-    <div class="btn-row"><button type="button" class="btn-ghost btn-sm" data-os="reset">Reset to default</button></div>`;
+    <div class="btn-row"><button type="button" class="btn-ghost btn-sm" data-os="reset">Standaard herstellen</button></div>`;
   const list = order.filter(id => !hidden.includes(id)).map(appById);
   return head + `<section class="card hub-sum">
       <div class="hs-stats">
         <a href="#/m/09" data-tf="All"><b>${open.length}</b><span>Open</span></a>
-        <a href="#/m/09" data-tf="All" class="${over ? 'hot' : ''}"><b>${over || due}</b><span>${over ? 'Overdue' : 'Due today'}</span></a>
-        <a href="#/notes"><b>${typeof NOTES !== 'undefined' ? NOTES.length : 0}</b><span>Notes</span></a>
+        <a href="#/m/09" data-tf="All" class="${over ? 'hot' : ''}"><b>${over || due}</b><span>${over ? 'Te laat' : 'Vandaag'}</span></a>
+        <a href="#/notes"><b>${typeof NOTES !== 'undefined' ? NOTES.length : 0}</b><span>Notities</span></a>
         <a href="#/docs"><b>${typeof DOCS !== 'undefined' ? DOCS.length : 0}</b><span>Docs</span></a>
       </div></section>
+    ${typeof dashHomeRows === 'function' ? dashHomeRows() : ''}
     ${OS_CATS.map(cat => { const l = list.filter(a => appCat(a) === cat.id); return l.length ? `<div class="hub-sec"><span>${cat.name}</span></div><div class="thp-grid hub-grid" data-cat="${cat.id}">${l.map(a => `<a class="thp-tile hub-tile${a.wide ? ' thp-tile--wide' : ''}" href="${a.route}" data-app="${a.id}">
       <span class="thp-tile__icon">${ic(a.icon)}</span><span class="thp-tile__label">${esc(a.name)}</span>${appLine(a) ? `<span class="thp-tile__sub">${esc(appLine(a))}</span>` : ''}${a.wide ? `<span class="ht-go">${ic('chev')}</span>` : ''}</a>`).join('')}</div>` : ''; }).join('')}
-    ${hidden.length ? `<p class="hint hub-hidden">${hidden.length} hidden</p>` : ''}`;
+    ${hidden.length ? `<p class="hint hub-hidden">${hidden.length} verborgen</p>` : ''}`;
 }
 
 /* After every render: body mode classes + back link for sub-screens */

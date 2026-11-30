@@ -23,11 +23,15 @@ const ecoVerTxt = () => ECO.ver ? 'Live' : ECO.ver === '' ? 'Offline' : '…';
 function ecoHub() {
   ecoVersion();
   const st = typeof LD !== 'undefined' && LD.stats, wg = (() => { try { return JSON.parse(localStorage.getItem('thp-widget-v1') || '{}').on; } catch (e) { return false; } })();
-  return `<div class="page-head app-head"><h1 class="h1">Ecosysteem</h1></div><div class="thp-grid eco-grid">
+  return `<div class="page-head app-head"><h1 class="h1">Ecosysteem</h1></div><div class="thp-grid eco-grid fill12" data-r2="0" data-r3="2" data-r4="0">
     ${ecoTile('#/ecosystem/members', 'users', 'Ledenapp', [ecoVerTxt(), st && st.members != null ? st.members + ' leden' : ''].filter(Boolean).join(' · '))}
     ${ecoTile('#/ecosystem/widgets', 'phone', 'Widgets', '3 widgets' + (wg ? ' · sync aan' : ''))}
     ${ecoTile('#/leden', 'users', 'Leden', 'Admin')}
-    ${ecoTile('#/website', 'globe', 'Website', typeof WS !== 'undefined' && WS.newN ? WS.newN + ' nieuw' : 'Aanvragen', { id: 'website' })}</div>`;
+    ${ecoTile('#/leden/feed', 'feed', 'Feed', 'Updates')}
+    ${ecoTile('#/chat', 'chat', 'Chat', typeof chUnread === 'function' && chUnread() ? chUnread() + ' nieuw' : 'Leden ↔ leader')}
+    ${ecoTile('#/website', 'layers', 'Website manager', typeof WS !== 'undefined' && WS.newN ? WS.newN + ' nieuw' : 'Aanvragen', { id: 'website' })}
+    ${ecoTile(typeof SITE_URL !== 'undefined' ? SITE_URL : 'https://truziqscripting.github.io/thp-website/', 'globe', 'Website', 'Live', { ext: true })}
+    ${ecoTile(typeof dashNotion === 'function' ? dashNotion() : 'https://app.notion.com/', 'doc', 'Notion', 'Roadmap', { ext: true })}</div>`;
 }
 function ecoMembers() {
   ecoVersion(); const adm = ecoAdmin(); if (adm && ECO.content === null && !ECO.busy) ecoLoad();

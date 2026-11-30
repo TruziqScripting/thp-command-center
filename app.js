@@ -218,6 +218,8 @@ const cardHead = (title, icon, right = '') => `<div class="card-head"><h2 class=
 const toolbar = (left, right) => `<div class="toolbar"><span class="hint">${left}</span>${right}</div>`;
 
 /* ===== Views ===== */
+/* Dashboard: één statusrij, Nu (dash.js), modules in een sluitend raster (geen nummers; badge = aantal gekoppelde taken/projecten rechtsboven op het icoon). */
+const MOD_NL = { '01': 'Merk', '02': 'Ecosysteem', '03': 'Academy', '04': 'Lifestyle', '05': 'Movement', '06': 'Apparel', '07': 'Contentstudio', '08': 'Projecten', '09': 'Taken', '10': 'Kennis', '11': 'Bestanden', '12': 'Strategie & planning', '13': 'Kwaliteit', '14': 'Instellingen & archief' };
 function todayCard() {
   const open = state.tasks.filter(t => t.status !== 'Completed'), td = today();
   const overdue = open.filter(isOverdue).length, dueToday = open.filter(t => t.deadline === td).length;
@@ -225,27 +227,26 @@ function todayCard() {
   const d = new Date().toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' });
   const stat = (n, l, href, extra = '', hot = false) => `<a class="ts${hot ? ' hot' : ''}" href="${href}"${extra}><b>${n}</b><span>${l}</span></a>`;
   const next = open.filter(t => t.deadline).sort((a, b) => a.deadline.localeCompare(b.deadline)).slice(0, 2);
-  const dueTxt = t => t.deadline < td ? 'Overdue · ' + fmtDate(t.deadline).replace(/ \d{4}$/, '') : t.deadline === td ? 'Today' : fmtDate(t.deadline).replace(/ \d{4}$/, '');
+  const dueTxt = t => t.deadline < td ? 'Te laat · ' + fmtDate(t.deadline).replace(/ \d{4}$/, '') : t.deadline === td ? 'Vandaag' : fmtDate(t.deadline).replace(/ \d{4}$/, '');
   return `<section class="card today-card"><div class="tc-top"><span class="tc-date">${esc(d.charAt(0).toUpperCase() + d.slice(1))}</span></div>
-    <div class="tc-stats">${stat(open.length, 'Open', '#/m/09', ' data-tf="All"')}${overdue ? stat(overdue, 'Overdue', '#/m/09', ' data-tf="All"', true) : stat(dueToday, 'Due today', '#/m/09', ' data-tf="All"')}${stat(inProg, 'In progress', '#/m/09', ' data-tf="In Progress"')}${stat(nNotes, 'Notes', '#/notes')}</div>
+    <div class="tc-stats">${stat(open.length, 'Open', '#/m/09', ' data-tf="All"')}${overdue ? stat(overdue, 'Te laat', '#/m/09', ' data-tf="All"', true) : stat(dueToday, 'Vandaag', '#/m/09', ' data-tf="All"')}${stat(inProg, 'Bezig', '#/m/09', ' data-tf="In Progress"')}${stat(nNotes, 'Notities', '#/notes')}</div>
     ${next.length ? `<div class="tc-next">${next.map(t => `<button type="button" class="tc-task" data-act="edit" data-col="tasks" data-id="${t.id}"><span class="tg-ic">${taskCircle(t.status)}</span><span class="tc-t">${esc(t.title)}</span><span class="tc-due${t.deadline <= td ? ' hot' : ''}">${dueTxt(t)}</span></button>`).join('')}</div>` : ''}
-    <div class="tc-actions"><button class="btn-primary" data-act="add" data-col="tasks">${ic('plus')} New task</button><button class="btn-outline" data-nact="new">${ic('note')} New note</button><a class="icon-btn tc-search" href="#/kb" aria-label="Search with Pulse AI">${ic('search')}</a></div></section>`;
+    <div class="tc-actions"><button class="btn-primary" data-act="add" data-col="tasks">${ic('plus')} Nieuwe taak</button><button class="btn-outline" data-nact="new">${ic('note')} Nieuwe notitie</button><a class="icon-btn tc-search" href="#/kb" aria-label="Zoeken met Pulse AI">${ic('search')}</a></div></section>`;
 }
 document.addEventListener('click', e => { const a = e.target.closest('a[data-tf]'); if (a) ui.tFilter = a.dataset.tf; }, true);
+/* raster zonder gaten: 12 kolommen; tegel = 6 (telefoon) / 4 (≥600px) / 3 (≥900px); de laatste rij rekt uit */
+const fillGrid = n => ` data-r2="${n % 2}" data-r3="${n % 3}" data-r4="${n % 4}"`;
 function viewDashboard() {
-  const counts = TASK_STATUSES.map(s => state.tasks.filter(t => t.status === s).length);
-  const total = state.tasks.length || 1;
   const records = DATABASES.reduce((n, d) => n + dbCount(d), 0);
-  const SEG = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)', 'var(--s5)'];
-  const pn = id => { const p = PILLARS.find(x => x.module === id); return p ? state.tasks.filter(t => t.pillar === p.id).length + state.projects.filter(t => t.pillar === p.id).length : null; };
-  const status = `<div class="dash-status"><div class="seg-track">${TASK_STATUSES.map((s, i) => counts[i] ? `<i style="width:${counts[i] / total * 100}%;background:${SEG[i]}"></i>` : '').join('')}</div>
-    <div class="status-grid">${TASK_STATUSES.map((s, i) => `<a class="st" href="#/m/09" data-tf="${esc(s)}"><span class="dot" style="background:${SEG[i]}"></span><span class="st-l">${s}</span><b>${counts[i]}</b></a>`).join('')}</div></div>`;
+  const pn = id => { const p = PILLARS.find(x => x.module === id); return p ? state.tasks.filter(t => t.pillar === p.id && t.status !== 'Completed').length + state.projects.filter(t => t.pillar === p.id && t.status !== 'Completed').length : 0; };
+  const mods = MODULES.filter(m => m.id !== '00');
   return `<div class="page-head dash-head"><h1 class="h1">Dashboard</h1></div>
-  ${todayCard().replace('<div class="tc-actions">', status + '<div class="tc-actions">')}
-  <section class="card card-pad dash-sec">${cardHead('Modules', 'grid', badge('15'))}
-    <div class="thp-grid thp-grid--sm">${MODULES.filter(m => m.id !== '00').map(m => { const n = pn(m.id); return `<a class="thp-tile mod-t" href="#/m/${m.id}"><span class="thp-tile__icon">${ic(MOD_ICON[m.id])}</span><span class="mt-n">${n ? `<i class="mt-c" aria-label="${n} linked">${n}</i>` : ''}${m.id}</span><span class="thp-tile__label">${esc(m.name.replace(/ Center$/, ''))}</span></a>`; }).join('')}</div></section>
+  ${todayCard()}
+  ${typeof dashNu === 'function' ? dashNu() : ''}
+  <section class="card card-pad dash-sec">${cardHead('Modules', 'grid', `<span class="dn-n">${mods.length}</span>`)}
+    <div class="dash-grid"${fillGrid(mods.length)}>${mods.map(m => { const n = pn(m.id); return `<a class="dash-tile" href="#/m/${m.id}"><span class="dash-ic">${ic(MOD_ICON[m.id])}${n ? `<i class="dash-badge" aria-label="${n} open">${n > 99 ? '99+' : n}</i>` : ''}</span><span class="dash-l">${esc(MOD_NL[m.id] || m.name.replace(/ Center$/, ''))}</span></a>`; }).join('')}</div></section>
   ${recentNotesCard()}
-  <details class="card dash-sys"><summary>${ic('db')}<span><b>System</b><small>15 modules · 9 databases · ${records} records · 4 pillars</small></span>${ic('chev')}</summary>
+  <details class="card dash-sys"><summary>${ic('db')}<span><b>Systeem</b><small>${mods.length} modules · ${DATABASES.length} databases · ${records} records · ${PILLARS.length} pijlers</small></span>${ic('chev')}</summary>
     <div class="rows">${DATABASES.map(d => `<div class="row-item"><span class="ri-ic">${ic('db')}</span><div class="ri-main"><div class="ri-t">${esc(d.name)}</div></div>${badge(String(dbCount(d)), dbCount(d) ? 'accent' : 'grey')}</div>`).join('')}</div></details>`;
 }
 function pillarCards() {

@@ -1,0 +1,133 @@
+/* Dashboard (Nu, modules-raster), Chat-inbox en Feed-composer met nep-Supabase (alle netwerk naar Supabase onderschept, SW geblokkeerd).
+   NODE_PATH=/workspace/thp/node_modules node test/dash-test.js [repo-dir] [screenshot-dir]
+   DASH_JSON=<pad> gebruikt een echt dashboard-bestand (alleen lokaal; nooit committen) i.p.v. de neutrale fixture. */
+const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), { start } = require('/workspace/thp/serve.js');
+const APP = path.resolve(process.argv[2] || path.join(__dirname, '..')), OUT = process.argv[3] || '', PORT = +(process.env.PORT || 8993);
+const FIX = process.env.DASH_JSON ? JSON.parse(fs.readFileSync(process.env.DASH_JSON, 'utf8')) : {
+  tasks: [{ title: 'Ledenapp compact maken', priority: 'P1', status: 'Planned', owner: 'THP OS & CC' }, { title: 'Ja/nee: voorstel A', priority: 'P1', status: 'Wacht op Omar', owner: 'Omar' },
+    { title: 'Push aanzetten', priority: 'P2', status: 'Planned', owner: 'THP Database' }, { title: 'Prijzen aanleveren', priority: 'P2', status: 'Wacht op Omar', owner: 'Omar' }],
+  news: [{ date: '2026-11-30 21:20', title: 'Logo\'s live' }, { date: '2026-11-30 21:47', title: 'Website compact' }] };
+const TH = { light: { accent: '#000000', bg: '#ffffff', surface: '#f2f2f2', text: '#000000' }, dark: { accent: '#ffffff', bg: '#000000', surface: '#1c1c1c', text: '#ffffff' } };
+const UID = 'u-admin', ago = m => new Date(Date.now() - m * 60000).toISOString();
+let fails = 0; const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) fails++; };
+function db() { return {
+  feed_posts: [{ id: 'p1', member_id: UID, body: 'Welkom bij THP\n\nElke week een update.\n\n#/academy', pillar: null, hidden: false, announcement: true, pinned: true, created_at: ago(300), author: { display_name: 'Omar' } }],
+  chat_channels: [{ id: 'dm-sara', member_id: 'u-sara', kind: 'dm', created_at: ago(900), member: { display_name: 'Sara' } }, { id: 'dm-youssef', member_id: 'u-y', kind: 'dm', created_at: ago(800), member: { display_name: 'Youssef' } }],
+  chat_messages: [{ id: 'm1', channel_id: 'dm-sara', member_id: 'u-sara', body: 'Hoi! Vraag over de Academy.', created_at: ago(30) }, { id: 'm2', channel_id: 'dm-sara', member_id: 'u-sara', body: 'Wanneer start de cursus?', created_at: ago(20) },
+    { id: 'm3', channel_id: 'dm-youssef', member_id: UID, body: 'Welkom Youssef!', created_at: ago(600) }],
+  log: [] }; }
+(async () => {
+  const srv = start(APP, PORT, '/'), b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+  const open = async (theme, opts = {}) => {
+    const D = db(), ctx = await b.newContext({ viewport: { width: opts.w || 390, height: 844 }, deviceScaleFactor: 2, serviceWorkers: 'block' });
+    await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, async r => {
+      const u = new URL(r.request().url()), m = r.request().method(), j = x => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(x) });
+      if (!/supabase\.co$/.test(u.hostname)) return r.abort();
+      const t = u.pathname.replace('/rest/v1/', ''), q = u.searchParams; D.log.push({ t, m, q: u.search, body: r.request().postData() });
+      if (t === 'profiles') return j([{ id: UID, display_name: 'Omar', role: 'admin' }]);
+      if (t === 'kb_docs') return j(opts.noKb ? [] : [{ data: FIX, version: 1 }]);
+      if (t === 'feed_posts' && m === 'GET') return j(D.feed_posts);
+      if (t === 'feed_posts' && m === 'POST') { const x = { id: 'p' + (D.feed_posts.length + 1), member_id: UID, hidden: false, created_at: new Date().toISOString(), ...JSON.parse(r.request().postData()) }; D.feed_posts.unshift(x); return j([x]); }
+      if (t === 'feed_posts' && m === 'PATCH') { const id = q.get('id').slice(3), x = D.feed_posts.find(p => p.id === id); Object.assign(x, JSON.parse(r.request().postData())); return j([x]); }
+      if (t === 'chat_channels') return j(D.chat_channels);
+      if (t === 'chat_messages' && m === 'GET') { const ch = q.get('channel_id') || ''; let rows = D.chat_messages.filter(x => ch.startsWith('eq.') ? x.channel_id === ch.slice(3) : true);
+        rows = rows.slice().sort((a, c) => (q.get('order') || '').includes('asc') ? a.created_at.localeCompare(c.created_at) : c.created_at.localeCompare(a.created_at)); return j(rows); }
+      if (t === 'chat_messages' && m === 'POST') { D.chat_messages.push({ id: 'n' + D.chat_messages.length, created_at: new Date().toISOString(), ...JSON.parse(r.request().postData()) }); return r.fulfill({ status: 201, body: '' }); }
+      if (t === 'rpc/admin_stats') return j({ members: 3, paid: 0, active_7d: 2, new_7d: 1 });
+      if (t === 'rpc/admin_members') return j([]);
+      return j([]);
+    });
+    await ctx.addInitScript(([t, uid, seed]) => {
+      localStorage.setItem('thp-theme-v1', JSON.stringify(t)); localStorage.setItem('thp-theme-mig', '14');
+      localStorage.setItem('thp-sb-session', JSON.stringify({ access_token: 'x', refresh_token: 'y', expires_at: Math.floor(Date.now() / 1000) + 86400, user: { id: uid, email: 'admin@test.nl' } }));
+      localStorage.setItem('thp-sb-profile', JSON.stringify({ id: uid, display_name: 'Omar', role: 'admin' }));
+      localStorage.setItem('thp-roadmap-v1', '1');
+      if (seed) localStorage.setItem('thp-sync-on', '0');
+    }, [TH[theme], UID, true]);
+    const p = await ctx.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message));
+    p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_/.test(m.text())) errs.push(m.text()); });
+    await p.goto(`http://127.0.0.1:${PORT}/index.html#/m/00`); await p.waitForSelector('#dashNu .dn-row'); await p.waitForTimeout(600);
+    return { ctx, p, errs, D };
+  };
+  const shot = (p, n, full = true) => OUT ? p.screenshot({ path: path.join(OUT, n), fullPage: full }) : null;
+  const go = async (p, h, sel) => { await p.evaluate(x => { location.hash = x; }, h); await p.waitForSelector(sel); await p.waitForTimeout(400); };
+  try {
+    for (const theme of ['light', 'dark']) {
+      console.log('· dashboard ' + theme);
+      const { ctx, p, errs, D } = await open(theme);
+      const s = await p.evaluate(() => { const g = document.querySelector('.dash-grid'), tiles = [...g.children], r = tiles.map(t => t.getBoundingClientRect());
+        const rows = [...new Set(r.map(x => Math.round(x.top)))], gw = g.getBoundingClientRect();
+        return { n: tiles.length, count: +document.querySelector('.dash-sec .dn-n').textContent, nums: tiles.some(t => /\b(0\d|1[0-4])\b/.test(t.textContent)), rows: rows.length,
+          full: rows.every(top => { const rr = r.filter(x => Math.round(x.top) === top); return Math.abs(rr[0].left - gw.left) < 2 && Math.abs(rr[rr.length - 1].right - gw.right) < 2; }),
+          same: new Set(r.map(x => Math.round(x.height))).size === 1, txt: document.querySelector('#app').innerText, legend: !!document.querySelector('.status-grid, .seg-track'),
+          badge: (() => { const bd = document.querySelector('.dash-badge'); if (!bd) return null; const a = bd.getBoundingClientRect(), i = bd.parentElement.getBoundingClientRect(); return a.right > i.right - 4 && a.top < i.top + 4; })() }; });
+      ok(s.n === 14 && s.count === s.n, `modules-teller = zichtbare tegels (${s.count})`);
+      ok(!s.nums, 'geen 01–14 nummers op de tegels');
+      ok(s.rows === 7 && s.full && s.same, '390px: 2 kolommen × 7 rijen, elke rij gevuld, gelijke tegels');
+      ok(s.badge !== false, 'badge rechtsboven op het icoon');
+      ok(!s.legend, 'geen status-legenda');
+      ok(!/\b(New task|New note|Due today|In progress|Overdue|Recent notes|All notes)\b/.test(s.txt) && /Nieuwe taak/.test(s.txt) && /Nieuwe notitie/.test(s.txt) && /Bezig/.test(s.txt) && /Notities/.test(s.txt), 'dashboard in het Nederlands');
+      ok(!/\bv\d{1,3}\b|Versie/.test(s.txt), 'geen zichtbare versienummers');
+      if (theme === 'light') {
+        const n = await p.evaluate(() => ({ imp: !!document.querySelector('[data-dash="import"]'), first: (document.querySelector('.dn-task b') || {}).textContent, pill: !!document.querySelector('.dn-task .dn-pill'),
+          news: [...document.querySelectorAll('.dn-news b')].map(x => x.textContent), eco: [...document.querySelectorAll('#dashNu a.dn-row')].map(a => a.getAttribute('href')), badge: (document.querySelector('#dashNu a[href="#/chat"] .dn-badge') || {}).textContent }));
+        ok(n.imp, '"Importeren" zichtbaar bij nieuwe taken');
+        ok(n.news.includes('Welkom bij THP') && n.news.length >= 2, 'Nieuws: bron + Feed-posts');
+        ok(['#/chat', '#/leden/feed', 'https://truziqscripting.github.io/thp-members/', '#/ecosystem/widgets', '#/website', 'https://truziqscripting.github.io/thp-website/'].every(h => n.eco.includes(h)), 'Ecosysteem-rijen: chat, feed, ledenapp, widgets, website manager, site, Notion');
+        ok(n.badge === '2', 'Chat: 2 ongelezen');
+        await shot(p, 'dash-after-light.png');
+        const before = await p.evaluate(() => state.tasks.length);
+        await p.click('[data-dash="import"]'); await p.waitForTimeout(300);
+        const a1 = await p.evaluate(() => ({ n: state.tasks.length, first: document.querySelector('.dn-task b').textContent, pill: !!document.querySelector('.dn-task .dn-pill'), imp: !!document.querySelector('[data-dash="import"]') }));
+        ok(a1.n === before + FIX.tasks.length && !a1.imp, `import: ${FIX.tasks.length} taken toegevoegd, rij verdwijnt`);
+        ok(a1.pill && /Ja\/nee|Prijzen|Wacht|Resend|Bucket|Lokale/.test(a1.first), 'wacht-op-Omar-taken bovenaan');
+        await p.evaluate(() => { state.tasks.find(t => t.id.startsWith('nd-')).status = 'Completed'; THP_DASH.import(); }); await p.waitForTimeout(200);
+        ok(await p.evaluate(n => state.tasks.length === n, a1.n), 'opnieuw importeren: niets dubbel');
+        ok(await p.evaluate(() => state.tasks.some(t => t.id.startsWith('nd-') && t.status === 'Completed')), 'eigen wijziging (afgerond) blijft staan');
+        await shot(p, 'dash-after-import-light.png');
+        await go(p, '#/home', '.dn-home'); await shot(p, 'dash-home-light.png', false);
+        ok(await p.evaluate(() => !!document.querySelector('.dn-home a[href="#/chat"]') && !/Due today|Overdue|Notes<|Edit\b/.test(document.querySelector('#app').innerText)), 'Home: Nu/Chat-regels, Nederlands');
+        await go(p, '#/ecosystem', '.eco-grid'); await shot(p, 'dash-eco-light.png', false);
+        ok(await p.evaluate(() => ['#/chat', '#/leden/feed', '#/website', 'https://truziqscripting.github.io/thp-website/'].every(h => document.querySelector(`.eco-grid a[href="${h}"]`))), 'Ecosysteem-hub linkt naar chat, feed, website manager en site');
+        ok(await p.evaluate(() => { const g = document.querySelector('.eco-grid'), r = [...g.children].map(t => t.getBoundingClientRect()), gw = g.getBoundingClientRect(); return [...new Set(r.map(x => Math.round(x.top)))].every(top => { const rr = r.filter(x => Math.round(x.top) === top); return Math.abs(rr[0].left - gw.left) < 2 && Math.abs(rr[rr.length - 1].right - gw.right) < 2; }); }), 'Ecosysteem-hub: raster zonder gaten');
+        console.log('· chat');
+        await go(p, '#/chats/dm-sara', '.ch-msg');
+        ok(await p.evaluate(() => location.hash === '#/chat/dm-sara'), 'oude link #/chats/<id> → #/chat/<id>');
+        await go(p, '#/chat', '.ch-row');
+        const c = await p.evaluate(() => [...document.querySelectorAll('.ch-row')].map(r => ({ n: r.querySelector('b').textContent, u: (r.querySelector('.dn-badge') || {}).textContent || '' })));
+        ok(c.length === 2 && c[0].n === 'Sara', 'inbox: gesprekken per lid, nieuwste eerst');
+        await shot(p, 'feed-cc-chat-inbox.png', false);
+        await go(p, '#/chat/dm-sara', '.ch-msg');
+        await p.fill('[data-chreply] input', 'Maandag om 19:00!'); await p.click('[data-chreply] button'); await p.waitForTimeout(700);
+        ok(await p.evaluate(() => /Maandag om 19:00!/.test(document.querySelector('.ch-msgs').innerText) && !!document.querySelector('.ch-msg.own')), 'antwoord verstuurd en zichtbaar');
+        await shot(p, 'feed-cc-chat-thread.png', false);
+        await go(p, '#/chat', '.ch-row');
+        ok(await p.evaluate(() => !document.querySelector('.ch-row .dn-badge')), 'na openen: geen ongelezen meer');
+        console.log('· feed-composer');
+        await go(p, '#/leden/feed', '[data-ldpost]');
+        await p.waitForSelector('.ld-post');
+        await p.fill('[data-ldpost] [name=title]', 'Event zaterdag'); await p.fill('[data-ldpost] [name=body]', 'Samen trainen om 10:00.'); await p.fill('[data-ldpost] [name=link]', '#/events');
+        await p.check('[data-ldpost] [name=announcement]', { force: true }); await shot(p, 'feed-cc-composer.png', false);
+        await p.click('[data-ldpost] .btn-primary'); await p.waitForTimeout(700);
+        const np = D.feed_posts[0];
+        ok(np.body === 'Event zaterdag\n\nSamen trainen om 10:00.\n\n#/events' && np.announcement === true && np.member_id === 'u-admin', 'Feed: post met titel, tekst, deeplink en aankondiging (= push door de server)');
+        await p.waitForSelector('[data-ldedit-post]'); await p.click('[data-ldedit-post]'); await p.waitForTimeout(300);
+        ok(await p.evaluate(() => document.querySelector('[data-ldpost] [name=title]').value === 'Event zaterdag'), 'Bewerken laadt de post in de composer');
+        await p.fill('[data-ldpost] [name=body]', 'Samen trainen om 11:00.'); await p.click('[data-ldpost] .btn-primary'); await p.waitForTimeout(700);
+        ok(D.log.some(x => x.t === 'feed_posts' && x.m === 'PATCH') && /11:00/.test(D.feed_posts[0].body), 'Opslaan na bewerken (PATCH)');
+        await shot(p, 'feed-cc-list.png', false);
+      }
+      ok(!errs.length, 'geen JS-fouten' + (errs.length ? ': ' + errs.join('; ') : ''));
+      if (theme === 'dark') await shot(p, 'dash-after-dark.png');
+      await ctx.close();
+    }
+    console.log('· breder scherm (raster zonder gaten)');
+    for (const w of [700, 1000]) {
+      const { ctx, p } = await open('light', { w });
+      const full = await p.evaluate(() => { const g = document.querySelector('.dash-grid'), r = [...g.children].map(t => t.getBoundingClientRect()), gw = g.getBoundingClientRect();
+        return [...new Set(r.map(x => Math.round(x.top)))].every(top => { const rr = r.filter(x => Math.round(x.top) === top); return Math.abs(rr[0].left - gw.left) < 2 && Math.abs(rr[rr.length - 1].right - gw.right) < 2; }); });
+      ok(full, `${w}px: elke rij gevuld`); if (w === 1000) await shot(p, 'dash-after-1000.png'); await ctx.close();
+    }
+  } finally { await b.close(); srv.close && srv.close(); }
+  console.log(fails ? `FAIL (${fails})` : 'OK dashboard + chat + feed'); process.exit(fails ? 1 : 0);
+})().catch(e => { console.log('FAIL: ' + e.stack); process.exit(1); });

@@ -1,9 +1,14 @@
 /* THP OS · Leden: admin members dashboard on the THP member database (Supabase, via THP_SB; admin only via RLS/RPC).
    Private member content (notes, to-dos, Academy entries) is never read — only counts from admin RPCs. */
 'use strict';
-const LD = { tab: 'members', q: '', role: '', pillar: '', mem: '', members: null, stats: null, err: '', prog: {}, mod: 'posts', posts: null, comments: null, chats: null, dels: null, busy: false, draft: { body: '', pillar: '', announcement: false, pinned: false, push: true }, msg: '' };
+const LD = { tab: 'members', q: '', role: '', pillar: '', mem: '', members: null, stats: null, err: '', prog: {}, mod: 'posts', posts: null, comments: null, chats: null, dels: null, busy: false, draft: { title: '', body: '', link: '', pillar: '', announcement: false, pinned: false, push: true }, edit: null, msg: '' };
 const LD_PILLARS = ['Academy', 'Lifestyle', 'Movement', 'Apparel'], LD_ROLES = ['lid', 'leader', 'admin'], LD_TOOLS = { map: 'Pulse Mapping', moment: 'Moment Timeline', trigger: 'Trigger Journal', story: 'Story Reflection', daily: 'Daily Reflection', challenge: 'Challenges' };
 const ldAgo = t => { if (!t) return '—'; const s = (Date.now() - new Date(t)) / 1000; return s < 3600 ? Math.max(1, Math.round(s / 60)) + 'm' : s < 86400 ? Math.round(s / 3600) + 'u' : s < 86400 * 60 ? Math.round(s / 86400) + 'd' : new Date(t).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: '2-digit' }); };
+/* Feed-opmaak (zoals de ledenapp leest): titel + lege regel + tekst + lege regel + link (https:// of #/-deeplink) */
+const LD_LINK = /^(https:\/\/\S+|\.?\/?#\/[\w\/-]*)$/;
+const ldParse = b => { const p = String(b || '').replace(/\r/g, '').trim().split(/\n{2,}/); let title = '', link = '';
+  if (p.length > 1 && LD_LINK.test(p[p.length - 1].trim())) link = p.pop().trim(); if (p.length > 1 && p[0].length <= 90 && !p[0].includes('\n')) title = p.shift(); return { title, body: p.join('\n\n'), link }; };
+const ldJoin = d => [d.title, d.body, d.link].map(x => String(x || '').trim()).filter(Boolean).join('\n\n');
 const ldDate = t => t ? new Date(t).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
 const ldName = m => m ? (m.display_name || (m.email || '').split('@')[0] || 'Lid') : 'Lid';
 const ldErr = e => { const m = String(e && e.message || e); return /admin only|42501|permission/i.test(m) ? 'Geen admin-rechten voor deze gegevens.' : /failed to fetch|network/i.test(m) ? 'Geen verbinding.' : m; };
@@ -33,7 +38,7 @@ function ldKpi() {
 }
 function ldTabs() {
   const n = (LD.members || []).filter(m => m.deletion_requested_at).length;
-  const T = [['members', 'Leden', '#/leden'], ['feed', 'Feed', '#/leden/feed'], ['mod', 'Moderatie', '#/leden/mod'], ['del', 'Verzoeken' + (n ? ` <small>${n}</small>` : ''), '#/leden/del']];
+  const T = [['members', 'Leden', '#/leden'], ['feed', 'Feed', '#/leden/feed'], ['mod', 'Moderatie', '#/leden/mod'], ['del', 'Verzoeken' + (n ? ` <small>${n}</small>` : ''), '#/leden/del'], ['chat', 'Chat' + (typeof chUnread === 'function' && chUnread() ? ` <small>${chUnread()}</small>` : ''), '#/chat']];
   return `<div class="chips ld-tabs" role="tablist">${T.map(([k, l, h]) => `<a class="chip" role="tab" href="${h}" aria-selected="${LD.tab === k}">${l}</a>`).join('')}</div>`;
 }
 const ldSel = (k, label, opts) => `<label class="ld-sel"><span class="sr-only">${label}</span><select data-ldf="${k}">${[['', label], ...opts].map(([v, l]) => `<option value="${esc(v)}"${LD[k] === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`;
@@ -73,18 +78,21 @@ function ldDetail(id) {
 }
 const ldPostRow = (x, mod) => `<div class="ld-post${x.hidden ? ' is-hidden' : ''}"><div class="ld-pm"><b>${esc(x.author && x.author.display_name || 'Lid')}</b><span>${ldAgo(x.created_at)}${x.pillar ? ' · ' + esc(x.pillar) : ''}${x.channel ? ' · #' + esc(x.channel.name || '') : ''}</span>
   ${x.pinned ? `<span class="badge badge-accent">${ic('pin')}</span>` : ''}${x.announcement ? badge('Aankondiging', 'white') : ''}${x.hidden ? badge('Verborgen', 'grey') : ''}</div>
-  <p class="ld-body">${esc(x.body || '')}</p><div class="ld-acts">${mod === 'chats' ? '' : `<button type="button" class="btn-ghost btn-sm" data-ldm="hide" data-k="${mod}" data-id="${x.id}">${ic(x.hidden ? 'eye' : 'eyeoff')} ${x.hidden ? 'Tonen' : 'Verbergen'}</button>`}
+  ${(() => { if (mod !== 'posts') return `<p class="ld-body">${esc(x.body || '')}</p>`; const d = ldParse(x.body); return `${d.title ? `<b class="ld-ti">${esc(d.title)}</b>` : ''}<p class="ld-body">${esc(d.body)}</p>${d.link ? `<span class="ld-lk">${ic('link')} ${esc(d.link)}</span>` : ''}`; })()}<div class="ld-acts">${mod === 'chats' ? '' : `<button type="button" class="btn-ghost btn-sm" data-ldm="hide" data-k="${mod}" data-id="${x.id}">${ic(x.hidden ? 'eye' : 'eyeoff')} ${x.hidden ? 'Tonen' : 'Verbergen'}</button>`}
   ${mod === 'posts' ? `<button type="button" class="btn-ghost btn-sm" data-ldm="pinned" data-k="posts" data-id="${x.id}" aria-pressed="${!!x.pinned}">${ic('pin')} ${x.pinned ? 'Losmaken' : 'Vastzetten'}</button><button type="button" class="btn-ghost btn-sm" data-ldm="announcement" data-k="posts" data-id="${x.id}" aria-pressed="${!!x.announcement}">${ic('mega')} ${x.announcement ? 'Geen aankondiging' : 'Aankondiging'}</button>` : ''}
-  <button type="button" class="btn-ghost btn-sm ld-del" data-ldm="del" data-k="${mod}" data-id="${x.id}">${ic('trash')} Verwijderen</button></div></div>`;
+  ${mod === 'posts' ? `<button type="button" class="btn-ghost btn-sm" data-ldedit-post="${x.id}">${ic('edit')} Bewerken</button>` : ''}<button type="button" class="btn-ghost btn-sm ld-del" data-ldm="del" data-k="${mod}" data-id="${x.id}">${ic('trash')} Verwijderen</button></div></div>`;
 function ldFeed() {
-  const d = LD.draft;
-  return `<form class="card card-pad ld-comp" data-ldpost><textarea name="body" rows="4" maxlength="5000" placeholder="Bericht" required>${esc(d.body)}</textarea>
+  const d = LD.draft, ed = LD.edit;
+  return `<form class="card card-pad ld-comp" data-ldpost>${ed ? `<div class="ld-edit-h">${ic('edit')} Bewerken<span class="spacer"></span><button type="button" class="btn-ghost btn-sm" data-ldcancel>Annuleren</button></div>` : ''}
+    <input name="title" maxlength="90" placeholder="Titel" value="${esc(d.title || '')}" aria-label="Titel">
+    <textarea name="body" rows="4" maxlength="4800" placeholder="Bericht" required aria-label="Bericht">${esc(d.body)}</textarea>
+    <input name="link" maxlength="300" placeholder="Link of #/deeplink" value="${esc(d.link || '')}" aria-label="Link" inputmode="url">
     <div class="ld-cr">${ldSel2('pillar', [['', 'Hele community'], ...LD_PILLARS.map(p => [p, p])], d.pillar)}
-    <label class="ld-sw"><span>Aankondiging</span><span class="switch"><input type="checkbox" name="announcement"${d.announcement ? ' checked' : ''}><i></i></span></label>
+    <label class="ld-sw"><span>Aankondiging · push</span><span class="switch"><input type="checkbox" name="announcement"${d.announcement ? ' checked' : ''}><i></i></span></label>
     <label class="ld-sw"><span>Vastzetten</span><span class="switch"><input type="checkbox" name="pinned"${d.pinned ? ' checked' : ''}><i></i></span></label>
-    <label class="ld-sw"><span>Ook als pushmelding</span><span class="switch"><input type="checkbox" name="push"${d.push !== false ? ' checked' : ''}><i></i></span></label></div>
-    <div class="form-acts"><span class="ld-msg">${esc(LD.msg)}</span><span class="spacer"></span><button class="btn-primary">${ic('share')} Plaatsen</button></div></form>
-    <div class="hub-sec"><span>Recent</span></div><section class="card ld-mod">${LD.posts ? LD.posts.map(x => ldPostRow(x, 'posts')).join('') || '<div class="empty">Geen posts</div>' : '<div class="empty">Laden…</div>'}</section>`;
+    ${ed ? '' : `<label class="ld-sw"><span>Push zonder aankondiging</span><span class="switch"><input type="checkbox" name="push"${d.push ? ' checked' : ''}><i></i></span></label>`}</div>
+    <div class="form-acts"><span class="ld-msg">${esc(LD.msg)}</span><span class="spacer"></span><button class="btn-primary">${ic(ed ? 'check' : 'share')} ${ed ? 'Opslaan' : 'Plaatsen'}</button></div></form>
+    <div class="hub-sec"><span>Geplaatst</span></div><section class="card ld-mod">${LD.posts ? LD.posts.map(x => ldPostRow(x, 'posts')).join('') || '<div class="empty">Nog geen posts</div>' : '<div class="empty">Laden…</div>'}</section>`;
 }
 const ldSel2 = (name, opts, v) => `<select name="${name}" aria-label="Doelgroep">${opts.map(([k, l]) => `<option value="${esc(k)}"${v === k ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
 function ldMod() {
@@ -113,6 +121,10 @@ document.addEventListener('change', e => { const k = e.target.dataset && e.targe
 document.addEventListener('click', async e => {
   if (e.target.closest('[data-ldout]')) { if (await THP.ui.confirm({ title: 'Uitloggen?', confirm: 'Uitloggen' })) { LD.members = LD.stats = null; THP_SB.signOut(); } return; }
   if (e.target.closest('[data-ldr]')) { LD.members = LD.posts = LD.comments = LD.chats = LD.dels = null; LD.prog = {}; ldLoad(true); return; }
+  const ep = e.target.closest('[data-ldedit-post]');
+  if (ep) { const x = (LD.posts || []).find(r => r.id === ep.dataset.ldeditPost); if (!x) return; const d = ldParse(x.body);
+    LD.edit = x.id; LD.draft = { ...d, pillar: x.pillar || '', announcement: !!x.announcement, pinned: !!x.pinned, push: false }; if (LD.tab !== 'feed') location.hash = '#/leden/feed'; else { render(); window.scrollTo(0, 0); } return; }
+  if (e.target.closest('[data-ldcancel]')) { LD.edit = null; LD.draft = { title: '', body: '', link: '', pillar: '', announcement: false, pinned: false, push: true }; render(); return; }
   const sg = e.target.closest('[data-ldmod]'); if (sg) { LD.mod = sg.dataset.ldmod; render(); ldTab(); return; }
   const dd = e.target.closest('[data-ldd]');
   if (dd) { if (!await THP.ui.confirm({ title: 'Verwijderverzoek sluiten?', message: 'Het account en de gegevens blijven bestaan.', confirm: 'Sluiten' })) return;
@@ -149,12 +161,22 @@ document.addEventListener('submit', async e => {
   }
   const pf = e.target.closest('[data-ldpost]'); if (!pf) return;
   e.preventDefault();
-  const d = { body: pf.body.value.trim(), pillar: pf.pillar.value || null, announcement: pf.announcement.checked, pinned: pf.pinned.checked }, push = pf.push.checked;
-  LD.draft = { ...d, pillar: d.pillar || '', push }; if (!d.body) return;
-  try { const r = await THP_SB.rest('feed_posts?select=id,body,pillar,hidden,announcement,pinned,created_at,member_id', { method: 'POST', body: d, prefer: 'return=representation' });
-    // announcements are pushed by the server already; a manual push only for other posts (no double sends)
-    if (push && !d.announcement && window.THP_NOTIFY) THP_NOTIFY.send({ topic: 'announcements', title: 'THP' + (d.pillar ? ' · ' + d.pillar : ''), body: d.body.slice(0, 160), url: 'https://truziqscripting.github.io/thp-members/', ...(d.pillar ? { pillar: d.pillar } : {}) })
-      .then(() => THP.ui.toast('Pushmelding verstuurd', { type: 'ok' }), er => THP.ui.toast('Push mislukt: ' + er.message, { type: 'err' }));
-    LD.draft = { body: '', pillar: '', announcement: false, pinned: false, push: true }; LD.msg = '✓ Geplaatst'; LD.posts = null; LD.feed = null; ldTab(true); setTimeout(() => { LD.msg = ''; }, 3000); void r;
+  const dr = { title: pf.title.value.trim(), body: pf.body.value.trim(), link: pf.link.value.trim(), pillar: pf.pillar.value || '', announcement: pf.announcement.checked, pinned: pf.pinned.checked, push: !!(pf.push && pf.push.checked) };
+  LD.draft = dr; if (!dr.body) return;
+  if (dr.link && !LD_LINK.test(dr.link)) { LD.msg = 'Link moet met https:// of #/ beginnen'; render(); return; }
+  const d = { body: ldJoin(dr), pillar: dr.pillar || null, announcement: dr.announcement, pinned: dr.pinned };
+  try {
+    if (LD.edit) {
+      const r = await THP_SB.rest('feed_posts?id=eq.' + LD.edit + '&select=id', { method: 'PATCH', body: d, prefer: 'return=representation' });
+      if (!r || !r.length) throw new Error('Niet opgeslagen'); LD.msg = '✓ Opgeslagen';
+    } else {
+      const r = await THP_SB.rest('feed_posts?select=id', { method: 'POST', body: { ...d, member_id: THP_SB.uid() }, prefer: 'return=representation' });
+      // aankondigingen pusht de server zelf; een losse push alleen voor gewone posts (nooit dubbel)
+      if (dr.push && !d.announcement && window.THP_NOTIFY) THP_NOTIFY.send({ topic: 'announcements', title: dr.title || 'THP', body: (dr.title ? dr.body : d.body).slice(0, 160), url: (typeof MEMBERS_URL !== 'undefined' ? MEMBERS_URL : 'https://truziqscripting.github.io/thp-members/') + '#/feed/' + ((r && r[0] && r[0].id) || ''), ...(d.pillar ? { pillar: d.pillar } : {}) })
+        .then(() => THP.ui.toast('Pushmelding verstuurd', { type: 'ok' }), er => THP.ui.toast('Push mislukt: ' + er.message, { type: 'err' }));
+      LD.msg = '✓ Geplaatst';
+    }
+    LD.edit = null; LD.draft = { title: '', body: '', link: '', pillar: '', announcement: false, pinned: false, push: true }; LD.posts = null; LD.feed = null;
+    if (typeof DASH !== 'undefined') DASH.at = 0; ldTab(true); setTimeout(() => { LD.msg = ''; }, 3000);
   } catch (er) { LD.msg = ldErr(er); render(); }
 });
