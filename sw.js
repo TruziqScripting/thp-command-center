@@ -1,5 +1,5 @@
-const CACHE = 'thp-cc-v27';
-const SHELL = ['./', 'index.html', 'styles.css?v=27', 'app.js?v=27', 'theme.js?v=27', 'notes.js?v=27', 'kb.js?v=27', 'widget.js?v=27', 'apps.js?v=27', 'os.js?v=27', 'docs.js?v=27', 'convert.js?v=27', 'dl.js?v=27', 'widget/THP-Widget.js?v=27', 'manifest.webmanifest?v=27',
+const CACHE = 'thp-cc-v28';
+const SHELL = ['./', 'index.html', 'styles.css?v=28', 'app.js?v=28', 'theme.js?v=28', 'notes.js?v=28', 'kb.js?v=28', 'widget.js?v=28', 'apps.js?v=28', 'os.js?v=28', 'docs.js?v=28', 'convert.js?v=28', 'dl.js?v=28', 'widget/THP-Widget.js?v=28', 'widget/quote.html', 'widget/THP-Quote.js', 'manifest.webmanifest?v=28',
   'icons/icon-192-v4.png', 'icons/icon-512-v4.png', 'icons/icon-maskable-512-v4.png', 'icons/apple-touch-icon-v4.png', 'icons/apple-touch-icon-167-v4.png', 'icons/apple-touch-icon-152-v4.png', 'icons/favicon-32-v4.png',
   'assets/brand/thp-mark.svg', 'assets/brand/the-heart-pulse-wordmark.svg', 'assets/brand/the-heart-pulse-3line.svg', 'assets/brand/logo-stacked.svg',
   'vendor/lame.min.js', 'vendor/ffmpeg/index.js', 'vendor/ffmpeg/classes.js', 'vendor/ffmpeg/const.js', 'vendor/ffmpeg/errors.js', 'vendor/ffmpeg/types.js', 'vendor/ffmpeg/utils.js', 'vendor/ffmpeg/worker.js'];
@@ -21,7 +21,8 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
-  const isPage = req.mode === 'navigate';
+  // Only the app itself (/ or index.html) is stored as the 'index.html' shell; other pages (e.g. widget/quote.html) are cached as themselves.
+  const isPage = req.mode === 'navigate' && /\/(index\.html)?$/.test(new URL(req.url).pathname);
   e.respondWith(
     fetch(req, { cache: 'no-store' }).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(isPage ? 'index.html' : req, copy)); }

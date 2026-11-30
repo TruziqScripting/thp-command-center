@@ -38,6 +38,33 @@ Home-screen (small / medium / large) and lock-screen widgets via the free iOS ap
 Script: [`widget/THP-Widget.js`](widget/THP-Widget.js) (hosted at `/widget/THP-Widget.js`, without a key).
 **Sync (opt-in):** while the app is open, a compact snapshot (task titles, status, deadline; latest 5 note titles — no descriptions, note text or files) is upserted to the `widget_snapshots` table in the free Supabase project, keyed by a random 192-bit device key. Row Level Security only lets a request with that same key (header `x-widget-key`) read or write the row. Turning sync off deletes the row. See `supabase/migrations/20261130_widget_snapshots.sql`.
 
+## Daily Pulse — quote widget
+One original THP quote a day in The Heart Pulse style: 60 quotes in English and Dutch, themes Moment · Shock · Pulse · Awareness · Growth · Discipline · Authenticity · Connection · Legacy. Every quote shows once per 60-day cycle; on a given date everyone sees the same quote number in both languages. It runs fully offline and needs no sync or key.
+
+**Web widget:** https://truziqscripting.github.io/thp-command-center/widget/quote.html (also linked from **Settings & Archive → iPhone widget**). URL options, all optional and combinable:
+
+| Option | Values | Default |
+|---|---|---|
+| `lang` | `en`, `nl` | `en` |
+| `size` | `small`, `medium`, `large` | `large` |
+| `theme` | `dark`, `light`, `offwhite`, `auto` (follows the device) | `dark` |
+| `date` | `YYYY-MM-DD` (preview another day) | today |
+| `bare` | (no value) hides the option links and page background, for embedding in an `<iframe>` | off |
+
+Example: `widget/quote.html?lang=nl&size=medium&theme=light`.
+
+**iPhone widget (Scriptable):** [`widget/THP-Quote.js`](widget/THP-Quote.js). Supports home-screen small / medium / large and lock-screen circular / rectangular / inline.
+1. In Scriptable: **+** → name it `THP-Quote` → paste the script → run once.
+2. Add a Scriptable widget → **Edit widget → Script: THP-Quote**.
+3. Optional **Parameter**: colour and/or language in any order, separated by a space, comma, semicolon or `/`. Case doesn't matter.
+   - Colour: `light`, `dark`, `offwhite`. If you leave it empty, the widget follows iPhone light/dark mode.
+   - Language: `en` or `nl` (`english`, `nederlands`, `dutch` also work). Default is `en`.
+   - Examples: `nl`, `dark,nl`, `offwhite nl`, `en dark`.
+
+In Dutch, the quotes, theme labels and date are localised. "DAILY PULSE", the tagline and the brand terms Moment / Shock / Pulse stay English on purpose.
+
+**Editing quotes:** edit `widget/daily-pulse/quotes.json` (each entry is `[theme, English, Nederlands]`; keep the order, because the day → quote mapping depends on it). The layout lives in `template.html` / `scriptable-template.js` in the same folder. Then run `node widget/daily-pulse/build.js`, which regenerates `widget/quote.html` and `widget/THP-Quote.js`. Commit both. This is the only build step and it is needed only for the quote widget.
+
 ## Data
 All data is stored locally on the device (`localStorage`). It does not sync between devices — use **Settings & Archive → Export JSON / Import JSON** to move or back up your data.
 

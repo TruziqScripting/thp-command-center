@@ -56,7 +56,7 @@ async function wgDisable() {
 }
 function wgFetchScript() {
   if (WG.script) return Promise.resolve(WG.script);
-  return fetch(WG.SCRIPT_URL + '?v=27', { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(t => (WG.script = t));
+  return fetch(WG.SCRIPT_URL + '?v=28', { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(t => (WG.script = t));
 }
 const wgFill = (src, key) => src.replace(/const DEVICE_KEY = "[^"]*";/, `const DEVICE_KEY = "${key}";`);
 async function wgCopy(btn) {
@@ -119,6 +119,11 @@ function viewWidget(mod) {
       <div class="btn-row wrap wg-actions"><button type="button" class="btn-primary" data-wgact="copy">${ic('copy')} Copy widget script</button>
       <a class="btn-outline" href="${WG.SCRIPT_URL}" target="_blank" rel="noopener">${ic('down')} View script</a></div>
       <details class="wg-manual"><summary>Copy didn't work? Copy by hand</summary><textarea id="wgScriptText" readonly rows="6" aria-label="Widget script"></textarea></details></section>
+    <section class="card card-pad">${cardHead('Daily Pulse — quote widget', 'phone')}
+      <p class="hint">Elke dag een nieuwe THP-quote (60 stuks, Engels of Nederlands), ook offline. Geen sync of sleutel nodig.</p>
+      <div class="btn-row wrap"><a class="btn-primary" href="widget/quote.html" target="_blank" rel="noopener">Open Daily Pulse ${ic('chev')}</a>
+      <a class="btn-outline" href="widget/THP-Quote.js" target="_blank" rel="noopener">${ic('down')} View script</a></div>
+      <p class="hint">iPhone: maak in Scriptable een nieuw script <b>THP-Quote</b>, plak het script en kies het bij <b>Wijzig widget</b>. Bij <b>Parameter</b> kun je kleur en taal zetten, bv. <b>nl</b>, <b>dark,nl</b> of <b>offwhite nl</b>.</p></section>
     <section class="card card-pad">${cardHead('Widget sync', 'sync', s.on ? `<button type="button" class="btn-ghost btn-sm" data-wgact="sync">${ic('refresh')} Sync now</button>` : '')}
       <div class="wg-status big" data-wgstatus>${wgStatusHtml()}</div>
       <p class="hint">While the THP app is open, every change is sent within a few seconds — no buttons needed. Only what the widget shows is sent: task titles, status and deadline, and your 5 latest note titles. No descriptions, note text or files. It's stored in your own free Supabase project under a random private key that only this app and your widget script know.</p>
