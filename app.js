@@ -199,7 +199,9 @@ function currentModule() {
   const m = location.hash.match(/#\/m\/(\d\d)/);
   return MODULES.find(x => x.id === (m && m[1])) || MODULES[0];
 }
+let appStarted = false;
 function render() {
+  if (!appStarted) return; // scripts still loading (e.g. IndexedDB answered early); initApp renders once everything is there
   const mod = currentModule();
   document.querySelectorAll('#drawerNav a').forEach(a => a.classList.toggle('active', a.dataset.mod === (mod.id === 'widget' ? '14' : mod.id)));
   document.querySelectorAll('.tabbar a').forEach(a => a.classList.toggle('active', a.dataset.tab === mod.id || (a.dataset.tab === 'notes' && mod.id === 'notes') || (a.dataset.tab === '00' && /^\d\d$/.test(mod.id) && mod.id !== '09')));
@@ -498,6 +500,7 @@ window.addEventListener('hashchange', () => { openDrawer(false); render(); windo
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') $('#modal').close(); });
 
 function initApp() {
+  appStarted = true;
   buildDrawer();
   if (!location.hash || location.hash === '#/' || location.hash === '#') history.replaceState(null, '', '#/home');
   render();
