@@ -41,7 +41,7 @@ function osHide(id, hide) { const s = osLoad(), h = new Set(s.hidden || []); hid
 
 /* Lazy add-on code: heavy add-ons load on first open (all are precached by the SW for offline). */
 const THP_V = ((document.currentScript && /[?&]v=(\w+)/.exec(document.currentScript.src)) || [])[1] || '';
-const LAZY = { convert: ['convert.js'], dl: ['convert.js', 'dl.js'], kb: ['kb.js'], werkwijze: ['convert.js', 'dl.js', 'werkwijze.js'], leden: ['leden.js'], cloud: ['cloud.js'], brand: ['brandkit.js'] };
+const LAZY = { convert: ['convert.js'], dl: ['convert.js', 'dl.js'], kb: ['kb.js'], werkwijze: ['convert.js', 'dl.js', 'werkwijze.js'], leden: ['leden.js'], cloud: ['cloud.js'], brand: ['brandkit.js'], courses: ['courses.js'] };
 const _lz = {}, LZ = {};
 function thpLoad(src) {
   return _lz[src] || (_lz[src] = new Promise((ok, no) => { const s = document.createElement('script'); s.src = src + (THP_V ? '?v=' + THP_V : ''); s.async = false;
@@ -72,6 +72,7 @@ function osParent(mod, h) {
   if (/^#\/convert\/\w/.test(h)) return { href: '#/convert', label: 'Converter' };
   if (/^#\/leden\/m\//.test(h)) return { href: '#/leden', label: 'Leden' };
   if (/^#\/cloud\/./.test(h)) return { href: '#/cloud', label: 'Cloud' };
+  { const m = h.match(/^#\/academy\/courses\/([^/]+)(\/([^/]+))?(\/edit)?$/); if (m) return m[1] === 'new' ? { href: '#/academy/courses', label: 'Courses' } : m[3] && m[3] !== 'edit' && m[4] ? { href: `#/academy/courses/${m[1]}/${m[3]}`, label: 'Les' } : m[3] && m[3] !== 'edit' && m[3] !== 'new' ? { href: '#/academy/courses/' + m[1], label: 'Course' } : m[3] ? { href: '#/academy/courses/' + m[1], label: 'Course' } : { href: '#/academy/courses', label: 'Courses' }; }
   if (/^#\/brand\/./.test(h)) return { href: '#/brand', label: 'Brand Kit' };
   if (/^#\/m\/14\/./.test(h)) return { href: '#/m/14', label: 'Settings' };
   if (mod.id === 'widget') return { href: '#/m/14', label: 'Settings' };

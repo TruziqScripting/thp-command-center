@@ -35,6 +35,9 @@ function corpus() {
     }
     if (window.ACADEMY && typeof ACADEMY.chAll === 'function') ACADEMY.chAll().forEach(c => add('academy', '#/academy/challenges', c.title, [c.text, c.vraag, c.cat].filter(Boolean).join('. '), 'THP Tools · Challenge'));
   }
+  /* Brand Kit (kb_docs): the rows cached on this device after an admin sign-in; no network here */
+  { let rows = typeof BK !== 'undefined' && BK.rows; if (!rows && window.THP_SB && THP_SB.session) try { rows = JSON.parse(localStorage.getItem('thp-kb-cache-v1')); } catch (e) {}
+    (rows || []).forEach(r => add('kbdoc', '#/brand/' + r.slug, r.title, [r.body, r.data && JSON.stringify(r.data).replace(/[{}"\[\]]/g, ' ')].filter(Boolean).join('. '), 'Brand Kit · ' + r.category)); }
   PILLARS.forEach(p => add('pillar', p.id, p.name, `${p.sub}. Module ${p.module}.`, 'Pillar'));
   MODULES.forEach(m => add('module', m.id, `${m.id} · ${m.name}`, `${m.fn}. ${m.desc}`, 'Module'));
   add('brand', 'principle', 'THP brand basics', 'THP – The Heart Pulse. Tagline: Live the Moment. Embrace the Shock. Feel the Pulse. Core principle: ONE COMMAND CENTER · ONE KNOWLEDGE BASE · ONE CONNECTED ECOSYSTEM. Pillars: THP Academy (Learn · Develop), THP Lifestyle (Live · Grow), THP Movement (Connect · Experience), THP Apparel (Fashion · Express, PULSE fashion line).', 'Brand');
@@ -42,7 +45,7 @@ function corpus() {
 }
 function retrieve(query, k = 40) {
   const docs = corpus(), q = [...new Set(toks(query))]; if (!q.length) return [];
-  const W = { doc: 1.3, knowledge: 1.25, note: 1.2, brand: 1.1, project: 1.05, item: 1, task: 1, file: .9, pillar: .9, module: .7 };
+  const W = { kbdoc: 1.2, doc: 1.3, knowledge: 1.25, note: 1.2, brand: 1.1, project: 1.05, item: 1, task: 1, file: .9, pillar: .9, module: .7 };
   const tf = docs.map(d => { const words = [...toks(d.title), ...toks(d.title), ...toks(d.text)], m = new Map(); words.forEach(w => m.set(w, (m.get(w) || 0) + 1)); return { m, len: words.length }; });
   const avg = tf.reduce((s, x) => s + x.len, 0) / (tf.length || 1), N = docs.length, k1 = 1.4, b = 0.75;
   const df = w => tf.reduce((s, x) => s + (x.m.has(w) || [...x.m.keys()].some(k => k.length > 3 && w.length > 3 && (k.startsWith(w) || w.startsWith(k))) ? 1 : 0), 0);
@@ -59,15 +62,15 @@ function snippetOf(d, q) {
   const st = Math.max(0, (pos < 0 ? 0 : pos) - 140); return (st ? '…' : '') + t.slice(st, st + 420) + '…';
 }
 
-const TYPE_LABEL = { academy: 'THP Tools', doc: 'Doc', knowledge: 'Knowledge', note: 'Note', project: 'Project', task: 'Task', file: 'File', item: 'Item', pillar: 'Pillar', module: 'Module', brand: 'Brand' };
-const TYPE_ICON = { academy: 'academy', doc: 'doc', knowledge: 'knowledge', note: 'note', project: 'projects', task: 'tasks', file: 'files', item: 'layers', pillar: 'eco', module: 'grid', brand: 'brand' };
+const TYPE_LABEL = { kbdoc: 'Brand Kit', academy: 'THP Tools', doc: 'Doc', knowledge: 'Knowledge', note: 'Note', project: 'Project', task: 'Task', file: 'File', item: 'Item', pillar: 'Pillar', module: 'Module', brand: 'Brand' };
+const TYPE_ICON = { kbdoc: 'brand', academy: 'academy', doc: 'doc', knowledge: 'knowledge', note: 'note', project: 'projects', task: 'tasks', file: 'files', item: 'layers', pillar: 'eco', module: 'grid', brand: 'brand' };
 function openSource(s) {
   if (!s) return;
   if ((s.type === 'doc' || s.type === 'note') && typeof pvHref === 'function') { const ids = kbLast.filter(x => x.type === s.type).map(x => x.id); PV.seq = { type: s.type, ids }; PV.fromList = true; location.hash = pvHref(s.type, s.id); return; }
   if (s.type === 'doc') { location.hash = '#/doc/' + s.id; return; }
   if (s.type === 'note') { if (typeof goNote === 'function') goNote(s.id); return; }
   if (s.type === 'module') { location.hash = '#/m/' + s.id; return; }
-  if (s.type === 'academy') { location.hash = s.id; return; }
+  if (s.type === 'academy' || s.type === 'kbdoc') { location.hash = s.id; return; }
   if (s.type === 'pillar') { const p = pillarById(s.id); location.hash = '#/m/' + (p ? p.module : '02'); return; }
   if (s.type === 'brand') { location.hash = '#/m/01'; return; }
   const col = { knowledge: 'knowledge', project: 'projects', task: 'tasks', file: 'files' }[s.type] || s.col;

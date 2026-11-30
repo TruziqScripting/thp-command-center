@@ -117,6 +117,11 @@ The app is now a small **OS / launcher** (`#/home`): status bar, glance card, ap
   - YouTube, TikTok, Instagram, Facebook, Vimeo, SoundCloud → "Video niet beschikbaar" + thumbnail/cover saved as JPG. No protection circumvention.
 - `supabase/functions/thp-media` v3: returns `media` (real files), `images` (thumbnails/covers) and `videoBlocked`.
 
+## v39 — Courses editor
+- THP Academy → Courses (`#/academy/courses`): admin editor on `courses` / `course_lessons` (publish, role/membership gate, modules, order).
+- Lesson files in private `course-media`, opened only via `createSignedUrl(file_path)`; `THP_SB.bucket(name)` gives the storage API for any bucket.
+- Pulse AI also searches the Brand Kit (`kb_docs`) rows cached on this device. Test notification uses real push (local fallback on error / 0 devices).
+
 ## v38 — Account, Cloud, Meldingen, Brand Kit, platform hardening
 - Login gate (admin) after the first sign-in; magic-link/recovery redirect back to the CC; HIBP + 10-char password rule.
 - Sync of tasks/notes/docs/files to `admin_items` (LWW, soft-delete, never overwrites local on first sync); Cloud app on the private `admin-cloud` bucket.

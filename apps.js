@@ -19,6 +19,7 @@ const THP_APPS = [
   { id: 'widget', category: 'core', name: 'Widget', icon: 'phone', route: '#/widget', desc: 'iPhone home-screen widget',
     line: () => { try { return JSON.parse(localStorage.getItem('thp-widget-v1') || '{}').on ? 'Sync on' : ''; } catch (e) { return ''; } } },
   { id: 'leden', category: 'core', name: 'Leden', icon: 'users', route: '#/leden', entry: 'viewLeden', match: /^#\/leden(\/|$)/, desc: 'Leden, feed & moderatie' },
+  { id: 'courses', category: 'addon', parent: 'academy', name: 'Courses', icon: 'academy', route: '#/academy/courses', entry: 'viewCourses', match: /^#\/academy\/courses(\/|$)/, desc: 'Courses & lessen' },
   { id: 'brand', category: 'core', name: 'Brand Kit', icon: 'brand', route: '#/brand', entry: 'viewBrand', match: /^#\/brand(\/|$)/, desc: 'Master Overview V3' },
   { id: 'cloud', category: 'core', name: 'Cloud', icon: 'cloud', route: '#/cloud', entry: 'viewCloud', match: /^#\/cloud(\/|$)/, desc: 'Privé bestanden' },
   { id: 'settings', category: 'core', name: 'Settings', icon: 'settings', route: '#/m/14', desc: 'Theme, backup & archive' },

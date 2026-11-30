@@ -110,13 +110,13 @@
       x.send(body);
     });
   }
-  const storage = {
-    bucket: () => SB.BUCKET,
+  const mkStorage = B => { const storage = {
+    bucket: () => B,
     root: () => SB.uid() + '/',
     async list(prefix) {
       const out = []; let offset = 0;
       for (;;) {
-        const r = await sreq('object/list/' + SB.BUCKET, { method: 'POST', json: { prefix, limit: 1000, offset, sortBy: { column: 'name', order: 'asc' } } });
+        const r = await sreq('object/list/' + B, { method: 'POST', json: { prefix, limit: 1000, offset, sortBy: { column: 'name', order: 'asc' } } });
         const j = await r.json(); out.push(...j); if (j.length < 1000) break; offset += 1000;
       }
       return out;
@@ -130,10 +130,10 @@
     async upload(path, blob, { onProgress, upsert = true, signal } = {}) {
       const type = blob.type || 'application/octet-stream', tok = await SB.token();
       if (blob.size <= CHUNK) {
-        await xhr('POST', URL_ + '/storage/v1/object/' + SB.BUCKET + '/' + enc(path), { apikey: KEY, Authorization: 'Bearer ' + tok, 'x-upsert': String(upsert), 'Content-Type': type }, blob, onProgress);
+        await xhr('POST', URL_ + '/storage/v1/object/' + B + '/' + enc(path), { apikey: KEY, Authorization: 'Bearer ' + tok, 'x-upsert': String(upsert), 'Content-Type': type }, blob, onProgress);
         onProgress && onProgress(blob.size); return path;
       }
-      const meta = `bucketName ${b64(SB.BUCKET)},objectName ${b64(path)},contentType ${b64(type)},cacheControl ${b64('3600')}`;
+      const meta = `bucketName ${b64(B)},objectName ${b64(path)},contentType ${b64(type)},cacheControl ${b64('3600')}`;
       const c = await xhr('POST', URL_ + '/storage/v1/upload/resumable', { apikey: KEY, Authorization: 'Bearer ' + tok, 'Tus-Resumable': '1.0.0', 'Upload-Length': String(blob.size), 'Upload-Metadata': meta, 'x-upsert': String(upsert) }, null);
       let loc = c.getResponseHeader('Location'); if (!loc) throw new Error('Upload kon niet starten');
       if (loc.startsWith('/')) loc = URL_ + loc;
@@ -152,12 +152,13 @@
       }
       onProgress && onProgress(blob.size); return path;
     },
-    async download(path) { return (await sreq('object/authenticated/' + SB.BUCKET + '/' + enc(path))).blob(); },
-    async signedUrl(path, expiresIn = 3600) { const j = await (await sreq('object/sign/' + SB.BUCKET + '/' + enc(path), { method: 'POST', json: { expiresIn } })).json(); return URL_ + '/storage/v1' + (j.signedURL || j.signedUrl); },
-    async move(from, to) { await sreq('object/move', { method: 'POST', json: { bucketId: SB.BUCKET, sourceKey: from, destinationKey: to } }); },
-    async remove(paths) { if (paths.length) await sreq('object/' + SB.BUCKET, { method: 'DELETE', json: { prefixes: paths } }); }
-  };
-  SB.storage = storage;
+    async download(path) { return (await sreq('object/authenticated/' + B + '/' + enc(path))).blob(); },
+    async signedUrl(path, expiresIn = 3600) { const j = await (await sreq('object/sign/' + B + '/' + enc(path), { method: 'POST', json: { expiresIn } })).json(); return URL_ + '/storage/v1' + (j.signedURL || j.signedUrl); },
+    async move(from, to) { await sreq('object/move', { method: 'POST', json: { bucketId: B, sourceKey: from, destinationKey: to } }); },
+    async remove(paths) { if (paths.length) await sreq('object/' + B, { method: 'DELETE', json: { prefixes: paths } }); }
+  }; return storage; };
+  SB.storage = mkStorage(SB.BUCKET);
+  SB.bucket = name => mkStorage(name); // same API on another bucket (course-media, content-media); access is enforced by storage RLS
   window.THP_SB = SB;
   window.addEventListener('storage', e => { if (e.key === SKEY) { SB.session = rd(SKEY); SB.profile = rd(PKEY); emit(); } });
 })();

@@ -94,6 +94,12 @@ const WW_SECTIONS = () => [
     'iPhone: pushmeldingen werken alleen als de app op je beginscherm staat (iOS 16.4+). Herinneringen zonder push komen alleen terwijl de app open is.',
     '<b>Apparaten</b>: elk apparaat met meldingen staat in de lijst en kan worden verwijderd. <b>Testmelding</b> stuurt een melding naar je eigen apparaten.',
     'Leden-composer: <b>Ook als pushmelding</b> stuurt een gewone post ook als push. Aankondigingen gaan altijd automatisch als push.']) },
+  { id: 'courses', icon: 'academy', title: 'Courses (admin)', body: WW_UL([
+    '<b>THP Academy → Courses</b>: alle courses van het ledenplatform, ook concepten. Namen en teksten komen uit de database (bijv. Intro Protocol, The Pulse Within, THP Experiences).',
+    'Course: titel, slug, beschrijving, cover-URL, pijler, minimale rol en lidmaatschap (free/paid), volgorde en <b>Gepubliceerd</b>. Een course met lessen kan pas weg als de lessen weg zijn.',
+    'Les: module (groepeert lessen), titel, tekst (markdown), video-URL, minuten, volgorde, bestand en <b>Gepubliceerd</b>. Volgorde wijzig je ook met de pijltjes in de lijst.',
+    'Bestanden staan privé in <b>course-media</b> en openen via een tijdelijke link. Leden zien een bestand alleen als het bij een gepubliceerde les hoort die ze mogen zien.',
+    'Een bestand vervangen of loskoppelen verwijdert het oude bestand pas na Opslaan; Annuleren ruimt een net geüpload bestand op.']) },
   { id: 'brand', icon: 'brand', title: 'Brand Kit', body: WW_UL([
     'De officiële merkinformatie (Master Overview V3) uit de kennisbank, per categorie: brand, pijlers, academy, levels, stem & taal, visueel, product en operations.',
     'Badges: <b>members</b> of <b>admin</b> (zichtbaarheid), versienummer, en <b>Gepland</b> voor onderdelen die nog niet af zijn.',

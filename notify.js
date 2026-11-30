@@ -103,10 +103,10 @@ async function ntTest() {
   if (Notification.permission !== 'granted') return THP.ui.toast('Meldingen staan uit', { type: 'err' });
   if (ntSignedIn() && navigator.onLine && localStorage.getItem(NT_SUB)) {
     try {
-      const r = await fetch(THP_SB.url + '/functions/v1/thp-push', { method: 'POST', headers: { apikey: THP_SB.key, Authorization: 'Bearer ' + await THP_SB.token(), 'Content-Type': 'application/json' },
-        body: JSON.stringify({ topic: 'tasks', title: 'THP Command Center', body: 'Testmelding', url: './#/m/14/notif', member_ids: [THP_SB.uid()] }) });
-      if (r.ok) return THP.ui.toast('Testmelding verstuurd', { type: 'ok' });
-      throw new Error('HTTP ' + r.status);
+      const j = await thpPushSend({ topic: 'tasks', title: 'THP Command Center', body: 'Testmelding', url: './#/m/14/notif', member_ids: [THP_SB.uid()] });
+      const n = j && (j.sent ?? j.delivered ?? j.count);
+      if (n === 0) { await local(); return THP.ui.toast('Geen push-apparaat bereikt · lokale testmelding', { type: 'err' }); }
+      return THP.ui.toast('Pushmelding verstuurd' + (n ? ' · ' + n : ''), { type: 'ok' });
     } catch (e) { await local(); return THP.ui.toast('Push-server niet bereikbaar · lokale testmelding', { type: 'err' }); }
   }
   await local(); THP.ui.toast('Lokale testmelding', { type: 'ok' });

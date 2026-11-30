@@ -100,4 +100,4 @@ document.addEventListener('submit', async e => {
     THP.ui.toast('Opgeslagen · v' + r.version, { type: 'ok' }); render();
   } catch (er) { BK.msg = er.message; render(); }
 });
-if (window.THP_SB) THP_SB.onChange(() => { BK.rows = null; BK.quotes = null; });
+if (window.THP_SB) THP_SB.onChange(s => { BK.rows = null; BK.quotes = null; if (!s) try { localStorage.removeItem(BK_CACHE); } catch (e) {} });
