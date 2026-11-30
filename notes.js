@@ -309,6 +309,7 @@ const taskOfBlock = () => { const el = document.getElementById('taskNotes'); ret
 /* ---------- File Center integration ---------- */
 const noteFileCount = cat => cat === 'All' ? NFILES.length : NFILES.filter(f => (f.cat || 'Documents') === cat).length;
 function noteFilesSection(cat) {
+  if (typeof feSection === 'function') return feSection(cat);
   if (!notesReady) return '';
   const list = NFILES.filter(f => cat === 'All' || (f.cat || 'Documents') === cat).sort((a, b) => b.created - a.created);
   return `<section class="card card-pad note-files">${cardHead('Files', 'clip', `<label class="btn-outline btn-sm">${ic('plus')} Add files<input type="file" id="libFile" multiple hidden></label>`)}

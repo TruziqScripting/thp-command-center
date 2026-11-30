@@ -81,3 +81,6 @@ The app is now a small **OS / launcher** (`#/home`): status bar, glance card, ap
 
 ## v28 — Preview for Docs & Notes
 `preview.js`: lists show a 3-line snippet (markdown marks stripped), updated date, thumbnail (first image / inline image) and attachment count. A list ⇄ card-grid toggle sits in the Notes and Docs filter row (remembered in `localStorage` `thp-preview-view-v1`). Tapping an item opens a read-only preview (`#/view/note/<id>`, `#/view/doc/<id>`) with Close, prev/next (buttons, ← →, swipe), Share/Export and Edit (Edit → existing editor; its back/close returns to the preview). Attachments preview inline: images, PDF first page (pdf.js), audio/video players, text files; other types show icon + Open/Download. Pulse AI results for notes and docs open the preview.
+
+### File Center edit/delete (v28)
+`fileedit.js`: every stored file has Edit (rename, category, tags, description, optional replace — keeps links) and Delete (confirm dialog). "Select" enables multi-select with bulk Move to category and bulk Delete. Deleting a file attached to a note or doc warns first and removes the link cleanly (inline doc images are removed from the text; the note/doc stays). Nothing is ever deleted automatically.
