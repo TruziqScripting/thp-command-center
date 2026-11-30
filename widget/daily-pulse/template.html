@@ -50,6 +50,9 @@ body.demo.dark{background:#1c1c1e}
 .tq-ctl span{display:inline-flex;gap:2px;align-items:center}
 .tq-ctl a{color:inherit;text-decoration:none;padding:6px 8px;border-radius:999px}
 .tq-ctl a[aria-current]{background:#000;color:#fff}
+.tq-ctl button{font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:999px;padding:5px 10px;cursor:pointer}
+.tq-ctl button.ok{background:#000;color:#fff;border-color:#000}body.dark .tq-ctl button.ok{background:#fff;color:#000;border-color:#fff}
+.tq-ctl button.err{color:#c62828;border-color:#c62828}
 body.dark .tq-ctl{color:#9a9aa0}body.dark .tq-ctl a[aria-current]{background:#fff;color:#000}
 html.bare .tq-ctl{display:none}
 html.bare body{padding:4px!important;}html.bare,html.bare body{background:transparent!important;padding:0;display:block;min-height:0}
@@ -138,10 +141,50 @@ html.bare body{padding:4px!important;}html.bare,html.bare body{background:transp
         var q = new URLSearchParams(location.search); q.set(g[0], o[0]);
         return '<a href="?' + q.toString() + '"' + (o[0] === cur ? ' aria-current="true"' : '') + '>' + o[1] + '</a>';
       }).join('') + '</span>';
-    }).join('') + '<span><a href="../">THP Command Center →</a></span>';
+    }).join('') + '<span><button type="button" id="tqCopy">' + T().copy + '</button></span><span><a href="../">THP Command Center →</a></span>';
   }
-  window.THPDailyQuote = { QUOTES: QUOTES, L10N: L10N, indexFor: indexFor, render: render };
+
+  /* "Copy script": copies widget/THP-Quote.js for Scriptable. The script is prefetched on load so the clipboard
+     write can happen synchronously inside the tap (iOS Safari requirement); ClipboardItem + Promise and a
+     textarea/execCommand fallback cover the other cases. */
+  var SCRIPT_URL = 'THP-Quote.js', script = null, scriptP = null;
+  function T() { return (p.get('lang') || '').toLowerCase() === 'nl'
+    ? { copy: 'Kopieer script', ok: 'Gekopieerd ✓', err: 'Kopiëren mislukt — open THP-Quote.js' }
+    : { copy: 'Copy script', ok: 'Copied ✓', err: 'Copy failed — open THP-Quote.js' }; }
+  function loadScript() {
+    if (!scriptP) scriptP = fetch(SCRIPT_URL, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+      .then(function (s) { script = s; return s; }, function (e) { scriptP = null; throw e; });
+    return scriptP;
+  }
+  function legacyCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px';
+    document.body.appendChild(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
+    var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta); return ok;
+  }
+  function copyScript() {
+    var cb = navigator.clipboard;
+    if (script !== null) {
+      if (cb && cb.writeText) return cb.writeText(script).then(function () { return true; }, function () { return legacyCopy(script); });
+      return Promise.resolve(legacyCopy(script));
+    }
+    if (cb && cb.write && window.ClipboardItem) {
+      try { return cb.write([new ClipboardItem({ 'text/plain': loadScript().then(function (s) { return new Blob([s], { type: 'text/plain' }); }) })]).then(function () { return true; }, function () { return loadScript().then(legacyCopy); }); } catch (e) {}
+    }
+    return loadScript().then(function (s) { return cb && cb.writeText ? cb.writeText(s).then(function () { return true; }, function () { return legacyCopy(s); }) : legacyCopy(s); });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('#tqCopy'); if (!b) return;
+    var t = T();
+    copyScript().then(function (ok) { return ok; }, function () { return false; }).then(function (ok) {
+      b.textContent = ok ? t.ok : t.err; b.className = ok ? 'ok' : 'err';
+      clearTimeout(b._t); b._t = setTimeout(function () { b.textContent = t.copy; b.className = ''; }, 2500);
+    });
+  });
+  window.THPDailyQuote = { QUOTES: QUOTES, L10N: L10N, copyScript: copyScript, indexFor: indexFor, render: render };
   render(); controls();
+  if (!p.has('bare')) loadScript().catch(function () {});
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
   /* roll over at local midnight */
   if (!p.get('date')) { var n = new Date(), next = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1, 0, 0, 5); setTimeout(function () { render(); setInterval(render, 864e5); }, next - n); }

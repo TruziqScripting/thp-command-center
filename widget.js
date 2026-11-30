@@ -56,7 +56,7 @@ async function wgDisable() {
 }
 function wgFetchScript() {
   if (WG.script) return Promise.resolve(WG.script);
-  return fetch(WG.SCRIPT_URL + '?v=28', { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(t => (WG.script = t));
+  return fetch(WG.SCRIPT_URL + '?v=29', { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(t => (WG.script = t));
 }
 const wgFill = (src, key) => src.replace(/const DEVICE_KEY = "[^"]*";/, `const DEVICE_KEY = "${key}";`);
 async function wgCopy(btn) {
@@ -99,9 +99,41 @@ function wgPreview() {
     ${open.map(s => `<div class="wgp-bar"><div><span>${s}</span><b>${snap.counts[s] || 0}</b></div><i><u style="width:${(snap.counts[s] || 0) / max * 100}%"></u></i></div>`).join('')}</div>
     <div class="wgp-right"><div class="wgp-eye">NEXT UP</div>${snap.tasks.slice(0, 3).map(t => `<div class="wgp-task"><span class="wgp-dot${t.s === 'In Progress' || t.s === 'Review' ? ' on' : ''}"></span><div><b>${esc(t.t)}</b><small>${esc(t.s)}${t.d ? ' · ' + esc(fmtDate(t.d)) : ''}</small></div></div>`).join('') || '<div class="wgp-task"><b>All clear ✓</b></div>'}</div></div></div>`;
 }
+/* Daily Pulse: copy widget/THP-Quote.js. Prefetched when the widget page opens, so the clipboard write runs
+   synchronously inside the tap (iOS Safari); ClipboardItem + Promise and textarea/execCommand as fallbacks. */
+const DP = { URL: 'widget/THP-Quote.js', script: null, p: null };
+function dpFetch() {
+  if (!DP.p) DP.p = fetch(DP.URL, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+    .then(t => (DP.script = t), e => { DP.p = null; throw e; });
+  return DP.p;
+}
+function dpLegacyCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px';
+  document.body.appendChild(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
+  let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+  ta.remove(); return ok;
+}
+function dpCopy() {
+  const cb = navigator.clipboard;
+  if (DP.script !== null) return cb && cb.writeText ? cb.writeText(DP.script).then(() => true, () => dpLegacyCopy(DP.script)) : Promise.resolve(dpLegacyCopy(DP.script));
+  if (cb && cb.write && window.ClipboardItem) {
+    try { return cb.write([new ClipboardItem({ 'text/plain': dpFetch().then(t => new Blob([t], { type: 'text/plain' })) })]).then(() => true, () => dpFetch().then(dpLegacyCopy)); } catch (e) {}
+  }
+  return dpFetch().then(t => cb && cb.writeText ? cb.writeText(t).then(() => true, () => dpLegacyCopy(t)) : dpLegacyCopy(t));
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-dpcopy]'); if (!b) return;
+  const o = b.dataset.label || (b.dataset.label = b.innerHTML);
+  dpCopy().catch(() => false).then(ok => {
+    b.innerHTML = ok ? `${ic('check')} Gekopieerd ✓` : `${ic('x')} Kopiëren mislukt — tik op View script`;
+    clearTimeout(b._t); b._t = setTimeout(() => { b.innerHTML = o; }, 2500);
+  });
+});
 function viewWidget(mod) {
   const s = wgLoad();
   wgFetchScript().catch(() => {});
+  dpFetch().catch(() => {});
   const steps = [
     ['Installeer Scriptable', 'Download de gratis app <b>Scriptable</b> uit de App Store.'],
     ['Kopieer het script', 'Tik hierboven op <b>Copy widget script</b>. Je persoonlijke sleutel zit er al in, en sync gaat automatisch aan.'],
@@ -122,6 +154,7 @@ function viewWidget(mod) {
     <section class="card card-pad">${cardHead('Daily Pulse — quote widget', 'phone')}
       <p class="hint">Elke dag een nieuwe THP-quote (60 stuks, Engels of Nederlands), ook offline. Geen sync of sleutel nodig.</p>
       <div class="btn-row wrap"><a class="btn-primary" href="widget/quote.html" target="_blank" rel="noopener">Open Daily Pulse ${ic('chev')}</a>
+      <button type="button" class="btn-outline" data-dpcopy>${ic('copy')} Copy script</button>
       <a class="btn-outline" href="widget/THP-Quote.js" target="_blank" rel="noopener">${ic('down')} View script</a></div>
       <p class="hint">iPhone: maak in Scriptable een nieuw script <b>THP-Quote</b>, plak het script en kies het bij <b>Wijzig widget</b>. Bij <b>Parameter</b> kun je kleur en taal zetten, bv. <b>nl</b>, <b>dark,nl</b> of <b>offwhite nl</b>.</p></section>
     <section class="card card-pad">${cardHead('Widget sync', 'sync', s.on ? `<button type="button" class="btn-ghost btn-sm" data-wgact="sync">${ic('refresh')} Sync now</button>` : '')}
