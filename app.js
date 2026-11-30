@@ -188,7 +188,7 @@ function buildDrawer() {
 }
 const openDrawer = o => { $('#drawer').classList.toggle('open', o); $('#scrim').classList.toggle('show', o); $('#drawer').setAttribute('aria-hidden', String(!o)); };
 $('#menuBtn').onclick = () => openDrawer(true);
-$('#moreTab').onclick = e => { e.preventDefault(); openDrawer(true); };
+const moreTab = $('#moreTab'); if (moreTab) moreTab.onclick = e => { e.preventDefault(); openDrawer(true); };
 $('#closeDrawer').onclick = $('#scrim').onclick = () => openDrawer(false);
 
 function currentModule() {
@@ -202,8 +202,7 @@ function currentModule() {
 function render() {
   const mod = currentModule();
   document.querySelectorAll('#drawerNav a').forEach(a => a.classList.toggle('active', a.dataset.mod === (mod.id === 'widget' ? '14' : mod.id)));
-  const tabs = ['00', '09', 'notes'];
-  document.querySelectorAll('.tabbar a').forEach(a => a.classList.toggle('active', a.dataset.tab === mod.id || (a.id === 'moreTab' && !tabs.includes(mod.id))));
+  document.querySelectorAll('.tabbar a').forEach(a => a.classList.toggle('active', a.dataset.tab === mod.id || (a.dataset.tab === 'notes' && mod.id === 'notes') || (a.dataset.tab === '00' && /^\d\d$/.test(mod.id) && mod.id !== '09')));
   const oc = $('#openCount'); if (oc) oc.textContent = state.tasks.filter(t => t.status !== 'Completed').length;
   const views = { '00': viewDashboard, '02': viewEcosystem, '08': viewProjects, '09': viewTasks, '10': viewKnowledge, '11': viewFiles, '14': viewSettings, notes: viewNotes, kb: viewKb, widget: viewWidget };
   try { $('#app').innerHTML = `<div class="page${mod.id === 'kb' ? ' page-kb' : ''}${mod.id === 'home' ? ' page-home' : ''}${mod.solo ? ' page-solo page-' + mod.id : ''}">${(views[mod.id] || mod.view || viewGeneric)(mod)}${mod.id === 'home' ? '' : '<p class="foot">Live the Moment. Embrace the Shock. Feel the Pulse.</p>'}</div>`; }
@@ -243,26 +242,20 @@ function viewDashboard() {
   const overdue = state.tasks.filter(isOverdue).length;
   const records = DATABASES.reduce((n, d) => n + dbCount(d), 0);
   const SEG = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)', 'var(--s5)'];
-  return `<div class="page-head"><div class="eyebrow">${ic('grid')} Dashboard</div><h1 class="h1">Welcome back, <span class="accent">Omar</span>.</h1></div>
+  return `<div class="page-head dash-head"><div class="eyebrow">${ic('cc')} Overview</div><h1 class="h1">Dashboard</h1></div>
   ${todayCard()}
-  <div class="stats">
-    ${[[15, 'Main modules', 'grid', '00 – 14'], [9, 'Databases', 'db', `${records} records`], [4, 'THP pillars', 'layers', 'Learn · Live · Connect · Express'], [1, 'Ecosystem', 'eco', 'One command center']].map(([n, l, i, h]) =>
-      `<div class="card stat"><div class="eyebrow">${ic(i)} ${l}</div><div class="stat-n">${n}</div><div class="hint">${h}</div></div>`).join('')}
-  </div>
-  <section class="card card-pad">${cardHead('Task status', 'tasks', `<a class="btn-outline btn-sm" href="#/m/09">Open tasks ${ic('chev')}</a>`)}
+  <section class="card card-pad dash-sec">${cardHead('Task status', 'tasks', `<a class="btn-ghost btn-sm" href="#/m/09">All tasks ${ic('chev')}</a>`)}
     <div class="seg-track">${TASK_STATUSES.map((s, i) => counts[i] ? `<i style="width:${counts[i] / total * 100}%;background:${SEG[i]}"></i>` : '').join('')}</div>
-    <div class="status-grid">${TASK_STATUSES.map((s, i) => `<div class="st"><span class="dot" style="background:${SEG[i]}"></span><span class="st-l">${s}</span><b>${counts[i]}</b></div>`).join('')}</div>
+    <div class="status-grid">${TASK_STATUSES.map((s, i) => `<a class="st" href="#/m/09" data-tf="${esc(s)}"><span class="dot" style="background:${SEG[i]}"></span><span class="st-l">${s}</span><b>${counts[i]}</b></a>`).join('')}</div>
     ${overdue ? `<div class="overdue-note">${badge(`${overdue} overdue`, 'white')}</div>` : ''}</section>
+  <section class="card card-pad dash-sec">${cardHead('Modules', 'grid', badge('15'))}
+    <div class="mod-grid">${MODULES.filter(m => m.id !== '00').map(m => `<a class="mod-t" href="#/m/${m.id}"><span class="mt-top"><span class="mt-ic">${ic(MOD_ICON[m.id])}</span><span class="mt-n">${m.id}</span></span><b>${esc(m.name)}</b></a>`).join('')}</div></section>
   ${recentNotesCard()}
-  ${kbCard()}
-  <div class="sec-title"><h2 class="h2">Four pillars</h2></div>${pillarCards()}
-  <div class="two-col">
-  <section class="card card-pad">${cardHead('Central databases', 'db', badge('9'))}
-    <div class="rows">${DATABASES.map(d => `<div class="row-item"><span class="ri-ic">${ic('db')}</span><div class="ri-main"><div class="ri-t">${esc(d.name)}</div><div class="hint">${esc(d.stores)}</div></div>${badge(String(dbCount(d)), dbCount(d) ? 'accent' : 'grey')}</div>`).join('')}</div></section>
-  <section class="card card-pad">${cardHead('All modules', 'grid', badge('15'))}
-    <div class="rows">${MODULES.map(m => `<a class="row-item link-row" href="#/m/${m.id}"><span class="ri-num">${m.id}</span><span class="ri-ic">${ic(MOD_ICON[m.id])}</span><div class="ri-main"><div class="ri-t">${esc(m.name)}</div><div class="hint">${esc(m.fn)}</div></div><span class="ri-chev">${ic('chev')}</span></a>`).join('')}</div></section>
-  </div>
-  <section class="banner">${ic('info')}<div><div class="banner-t">Core system principle</div><div class="principle">ONE <span>COMMAND CENTER</span> · ONE <span>KNOWLEDGE BASE</span> · ONE <span>CONNECTED ECOSYSTEM</span></div></div></section>`;
+  <section class="card card-pad dash-sec">${cardHead('Four pillars', 'layers')}
+    <div class="pil-grid">${PILLARS.map(p => { const n = state.tasks.filter(t => t.pillar === p.id).length + state.projects.filter(t => t.pillar === p.id).length; return `<a class="pil-t" href="#/m/${p.module}"><span class="mt-ic">${ic(MOD_ICON[p.module])}</span><span><b>${esc(p.name)}</b><small>${esc(p.sub)} · ${n}</small></span></a>`; }).join('')}</div></section>
+  <details class="card dash-sys"><summary>${ic('db')}<span><b>System</b><small>15 modules · 9 databases · ${records} records · 4 pillars</small></span>${ic('chev')}</summary>
+    <div class="rows">${DATABASES.map(d => `<div class="row-item"><span class="ri-ic">${ic('db')}</span><div class="ri-main"><div class="ri-t">${esc(d.name)}</div><div class="hint">${esc(d.stores)}</div></div>${badge(String(dbCount(d)), dbCount(d) ? 'accent' : 'grey')}</div>`).join('')}</div>
+    <div class="principle dash-pr">ONE <span>COMMAND CENTER</span> · ONE <span>KNOWLEDGE BASE</span> · ONE <span>CONNECTED ECOSYSTEM</span></div></details>`;
 }
 function pillarCards() {
   return `<div class="pillars">${PILLARS.map(p => {

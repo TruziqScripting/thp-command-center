@@ -28,7 +28,7 @@ function viewConvert() {
   const head = `<div class="page-head app-head"><div class="eyebrow">${ic('convert')} THP OS · Converter</div><h1 class="h1">${tool ? esc(tool.name) : 'Converter'}</h1><p class="lead">${tool ? esc(tool.sub) : 'Convert and make files right on your phone. Nothing is uploaded — files stay on this device.'}</p></div>`;
   if (!tool) return head + `<div class="cv-grid">${CV_TOOLS.map(x => `<a class="cv-tool card" href="#/convert/${x.id}"><span class="cv-ic">${ic(x.icon)}</span><span class="cv-t">${esc(x.name)}</span><span class="cv-s">${esc(x.sub)}</span></a>`).join('')}</div>
     <section class="card card-pad"><div class="ns-h">${ic('info')} Good to know</div><ul class="cv-notes"><li>Images, PDF, documents and MP4 → MP3 work offline after the first load.</li><li>Video tools download the ffmpeg engine once (about 32 MB) when you first use them. Best with Wi-Fi; keep videos short (under ~100 MB) on iPhone.</li><li>Results can be downloaded or saved into <a class="link" href="#/m/11">Files</a>.</li></ul></section>`;
-  return head + `<a class="back-link" href="#/convert">${ic('left')} All tools</a><section class="card card-pad cv-panel" data-tool="${t}">${cvPanel(t)}</section>
+  return head + `<section class="card card-pad cv-panel" data-tool="${t}">${cvPanel(t)}</section>
     <section class="card card-pad cv-results" id="cvResults" ${CV.out.length ? '' : 'hidden'}><div class="ns-h">${ic('down')} Results</div><div id="cvOut">${CV.out.map(cvOutRow).join('')}</div></section>`;
 }
 function cvPanel(t) {

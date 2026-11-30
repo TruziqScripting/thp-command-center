@@ -84,3 +84,9 @@ The app is now a small **OS / launcher** (`#/home`): status bar, glance card, ap
 
 ### File Center edit/delete (v28)
 `fileedit.js`: every stored file has Edit (rename, category, tags, description, optional replace — keeps links) and Delete (confirm dialog). "Select" enables multi-select with bulk Move to category and bulk Delete. Deleting a file attached to a note or doc warns first and removes the link cleanly (inline doc images are removed from the text; the note/doc stays). Nothing is ever deleted automatically.
+
+## v29 — Hub as a real app screen + native feel
+- Home (`#/home`) is now an app screen: THP top bar, greeting with an **Edit** button, a compact summary card (date, open, overdue/due today, notes, docs) and large app tiles with a live one-liner (Command Center full width). Apps come from `apps.js` (`line()` gives the live text). Edit mode: drag ≡ handles or ↑↓ to reorder, switches to hide (saved in `thp-os-v1`). No long-press, wiggle, status-bar imitation or dock anymore.
+- Bottom tab bar everywhere: Home · Dashboard · New · Tasks · Notes (menu ☰ in the top bar for all modules). Sub-screens get a back link (apps → Home, modules → Dashboard, converter tools → Converter).
+- Dashboard: today card, task status (tap a status to filter), compact 14-module grid, recent notes, compact pillars, collapsible System (databases + principle).
+- Native feel (`native.js` + CSS): no pinch/double-tap/ctrl zoom (viewport `maximum-scale=1, user-scalable=no`, iOS `gesturestart` blocked, `touch-action: manipulation`), inputs 16px on touch, no text selection/callouts/drag/context menu on UI (inputs, textareas and editors keep them), `overscroll-behavior: none`, hover effects only on hover-capable devices, safe-area insets.
