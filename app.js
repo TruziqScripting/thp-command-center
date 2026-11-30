@@ -194,16 +194,17 @@ $('#closeDrawer').onclick = $('#scrim').onclick = () => openDrawer(false);
 function currentModule() {
   if (/^#\/notes?(\/|$)/.test(location.hash) && typeof NOTES_MOD !== 'undefined') return NOTES_MOD;
   if (/^#\/(kb|ai)(\/|$)/.test(location.hash) && typeof KB_MOD !== 'undefined') return KB_MOD;
+  if (/^#\/widget(\/|$)/.test(location.hash) && typeof WIDGET_MOD !== 'undefined') return WIDGET_MOD;
   const m = location.hash.match(/#\/m\/(\d\d)/);
   return MODULES.find(x => x.id === (m && m[1])) || MODULES[0];
 }
 function render() {
   const mod = currentModule();
-  document.querySelectorAll('#drawerNav a').forEach(a => a.classList.toggle('active', a.dataset.mod === mod.id));
+  document.querySelectorAll('#drawerNav a').forEach(a => a.classList.toggle('active', a.dataset.mod === (mod.id === 'widget' ? '14' : mod.id)));
   const tabs = ['00', '09', 'notes'];
   document.querySelectorAll('.tabbar a').forEach(a => a.classList.toggle('active', a.dataset.tab === mod.id || (a.id === 'moreTab' && !tabs.includes(mod.id))));
   const oc = $('#openCount'); if (oc) oc.textContent = state.tasks.filter(t => t.status !== 'Completed').length;
-  const views = { '00': viewDashboard, '02': viewEcosystem, '08': viewProjects, '09': viewTasks, '10': viewKnowledge, '11': viewFiles, '14': viewSettings, notes: viewNotes, kb: viewKb };
+  const views = { '00': viewDashboard, '02': viewEcosystem, '08': viewProjects, '09': viewTasks, '10': viewKnowledge, '11': viewFiles, '14': viewSettings, notes: viewNotes, kb: viewKb, widget: viewWidget };
   try { $('#app').innerHTML = `<div class="page${mod.id === 'kb' ? ' page-kb' : ''}">${(views[mod.id] || viewGeneric)(mod)}<p class="foot">Live the Moment. Embrace the Shock. Feel the Pulse.</p></div>`; }
   catch (err) { showFatal(err); return; }
   document.title = `${mod.id === 'kb' ? 'Pulse AI · Memory' : mod.name} · THP Command Center`;
@@ -339,7 +340,7 @@ function viewGeneric(mod) {
 }
 function viewSettings(mod) {
   const total = DATABASES.reduce((n, d) => n + dbCount(d), 0);
-  return header(mod) + themeSection() + `<section class="card card-pad">${cardHead('Data & backup', 'db')}
+  return header(mod) + themeSection() + (typeof widgetSettingsCard === 'function' ? widgetSettingsCard() : '') + `<section class="card card-pad">${cardHead('Data & backup', 'db')}
     <p class="hint">All data — tasks, notes and their files — is stored on <b>this device only</b> (${total} records, ${NOTES.length} notes, ${NFILES.length} files · <span id="storageUsed2"></span>). Export a backup regularly, and import it on another device.</p>
     <div class="btn-row wrap"><button class="btn-primary" data-act="export-all">${ic('down')} Export all data (ZIP)</button>
     <button class="btn-outline" data-act="export">${ic('down')} Export JSON (no files)</button>

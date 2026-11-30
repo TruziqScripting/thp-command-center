@@ -29,6 +29,15 @@ The app then opens full screen with its own THP icon and also works offline.
 - **All other modules** – description, linked database and an item list (add, edit, delete).
 - **Settings & Archive** – custom colors (accent, background, surface, text) with preset themes and live preview, export/import a JSON backup (includes your colors), reset data, archive list.
 
+## iPhone widget (Scriptable)
+Home-screen (small / medium / large) and lock-screen widgets via the free iOS app **Scriptable**: open tasks per status, next tasks and latest notes.
+1. In the app: **Settings & Archive → iPhone widget → Copy widget script** (this turns on sync and puts your private key in the script).
+2. In Scriptable: **+** → name it `THP-Widget` → paste → run once.
+3. Add a Scriptable widget to your home screen → **Edit widget → Script: THP-Widget**.
+
+Script: [`widget/THP-Widget.js`](widget/THP-Widget.js) (hosted at `/widget/THP-Widget.js`, without a key).
+**Sync (opt-in):** while the app is open, a compact snapshot (task titles, status, deadline; latest 5 note titles — no descriptions, note text or files) is upserted to the `widget_snapshots` table in the free Supabase project, keyed by a random 192-bit device key. Row Level Security only lets a request with that same key (header `x-widget-key`) read or write the row. Turning sync off deletes the row. See `supabase/migrations/20261130_widget_snapshots.sql`.
+
 ## Data
 All data is stored locally on the device (`localStorage`). It does not sync between devices — use **Settings & Archive → Export JSON / Import JSON** to move or back up your data.
 
