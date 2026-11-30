@@ -51,8 +51,9 @@ const ecowStat = (k, v) => `<span class="eco-st"><span class="eco-st__k">${k}</s
 /* ---------- previews ---------- */
 function ecowQuotePrev(lang, dark) {
   const q = ECOW.q[lang + ':' + ecowDay()];
-  const body = q && q.text ? `<div class="eco-q__th">${esc(q.theme || 'Daily Pulse')}</div><div class="eco-q__tx">${esc(q.text)}</div><div class="eco-q__ft"><span>DAILY PULSE</span><span>${q.no}/${q.total || 50}</span></div>`
-    : `<div class="eco-q__tx eco-mute">${q && q.err ? esc(q.err) : 'Quote van vandaag laden…'}</div>`;
+  const hd = `<div class="eco-q__hd">${wgLogo('mark', 'eco-mark')}<span>DAILY PULSE</span></div>`;
+  const body = q && q.text ? `${hd}<div class="eco-q__tx">${esc(q.text)}</div><div class="eco-q__ft"><span>${esc(q.theme || 'Daily Pulse')}</span><span>${q.no}/${q.total || 50}</span></div>`
+    : `${hd}<div class="eco-q__tx eco-mute">${q && q.err ? esc(q.err) : 'Quote van vandaag laden…'}</div>`;
   return `<div class="wgx-stage${dark ? ' dark' : ''}"><div class="eco-q${dark ? ' is-dark' : ''}" aria-label="Voorbeeld quote-widget">${body}</div></div>`;
 }
 function ecowMemberPrev(dark) {
@@ -60,7 +61,7 @@ function ecowMemberPrev(dark) {
   const tools = p && p.counts ? Object.values(p.counts).reduce((a, n) => a + (+n || 0), 0) : 12, streak = p ? p.streak || 0 : 5;
   const q = ECOW.q['nl:' + ecowDay()];
   return `<div class="wgx-stage${dark ? ' dark' : ''}"><div class="eco-m${dark ? ' is-dark' : ''}" aria-label="Voorbeeld ledenwidget">
-    <div class="eco-m__hd"><span>THP · ${esc(live ? (p.name || 'Jij') : 'Voorbeeld')}</span><em>${live ? 'live' : 'voorbeeld'}</em></div>
+    <div class="eco-m__hd"><span>${wgLogo('mark', 'eco-mark')}<i>${esc(live ? (p.name || 'Jij') : 'Voorbeeld')}</i></span><em>${live ? 'live' : 'voorbeeld'}</em></div>
     <div class="eco-m__row"><div><b>${streak}</b><small>streak</small></div><div><b>${h.done_today || 0}/${h.active || 0}</b><small>habits</small></div><div><b>${t.open || 0}</b><small>to-do's</small></div><div><b>${tools}</b><small>THP Tools</small></div></div>
     <div class="eco-m__q">${q && q.text ? esc(q.text) : 'Daily Pulse van vandaag'}</div></div></div>`;
 }
@@ -123,7 +124,7 @@ function viewEcoWidgets() {
   ecowQuote('nl'); ecowQuote(ECOW.lang);
   if (ecowSB()) { if (ECOW.keys === null && !ECOW._kl) { ECOW._kl = 1; ecowLoadKeys().finally(() => { ECOW._kl = 0; }); } ecowLoadProg(); }
   const dark = ecowDark();
-  return `<div class="eco-w${dark ? ' is-dark' : ''}"><div class="page-head"><div class="eyebrow">${ic('layers')} Ecosysteem</div><h1 class="h1">Widgets</h1></div>
+  return `<div class="eco-w${dark ? ' is-dark' : ''}"><div class="page-head eco-head"><div class="eyebrow">${ic('layers')} Ecosysteem</div><h1 class="h1">Widgets</h1>${wgLogo('word', 'eco-word')}</div>
     <div class="thp-grid eco-wgrid">${ecowCardCC(dark)}${ecowCardQuote(dark)}${ecowCardMember(dark)}</div></div>`;
 }
 /* targeted repaint (keeps open <details> and button feedback) */
@@ -207,7 +208,12 @@ const ECOW_CSS = `
 .eco-q.is-dark,.eco-m.is-dark{background:#000000;color:#FFFFFF}
 .eco-q__th{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.55}
 .eco-q__tx{font-family:var(--display);font-weight:600;font-size:18px;line-height:1.25;flex:1}
-.eco-q__ft,.eco-m__hd{display:flex;justify-content:space-between;font-size:9.5px;font-weight:700;letter-spacing:.05em;opacity:.55}
+.eco-q__ft,.eco-m__hd{display:flex;justify-content:space-between;align-items:center;font-size:9.5px;font-weight:700;letter-spacing:.05em}
+.eco-q__ft,.eco-m__hd em,.eco-m__hd i{opacity:.55}.eco-m__hd i{font-style:normal}
+.eco-q__hd{display:flex;align-items:center;gap:8px;font-size:9.5px;font-weight:700;letter-spacing:.05em}.eco-q__hd span{opacity:.55}
+.eco-m__hd>span{display:inline-flex;align-items:center;gap:7px}
+.eco-mark{display:block;flex:none;width:27px;height:13px;color:currentColor}
+.eco-word{display:block;width:150px;height:8px;margin-top:6px;color:var(--ef)}
 .eco-m__hd em{font-style:normal}
 .eco-m__row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .eco-m__row div{background:rgba(0,0,0,.06);border-radius:10px;padding:6px 7px}.eco-m.is-dark .eco-m__row div{background:#1C1C1C}

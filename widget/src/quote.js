@@ -40,12 +40,14 @@ function build(family) {
   if (family === "accessoryInline") { w.addText("THP · " + text); return w; }
   if (family === "accessoryCircular") {
     const s = w.addStack(); s.layoutVertically(); s.centerAlignContent();
-    addText(s, "THP", Font.boldSystemFont(12)).centerAlignText();
-    addText(s, String(i + 1).padStart(2, "0"), Font.semiboldSystemFont(9)).centerAlignText();
+    const r1 = s.addStack(); r1.addSpacer(); addLogo(r1, "mark", 11, Color.white(), "dark"); r1.addSpacer();
+    s.addSpacer(2);
+    const r2 = s.addStack(); r2.addSpacer(); addText(r2, String(i + 1).padStart(2, "0"), Font.semiboldSystemFont(9)).centerAlignText(); r2.addSpacer();
     return w;
   }
   if (family === "accessoryRectangular") {
-    addText(w, "THP · " + theme.toUpperCase(), Font.boldSystemFont(10)).textOpacity = 0.7;
+    const h = w.addStack(); h.centerAlignContent(); addLogo(h, "mark", 9, Color.white(), "dark"); h.addSpacer(5);
+    addText(h, theme.toUpperCase(), Font.boldSystemFont(10)).textOpacity = 0.7;
     addText(w, text, Font.semiboldSystemFont(13), null, 3, 0.6);
     return w;
   }
@@ -55,7 +57,7 @@ function build(family) {
   w.backgroundColor = c.BG;
   w.setPadding(small ? 14 : 15, small ? 15 : 18, small ? 13 : 14, small ? 15 : 18);
   const head = w.addStack(); head.centerAlignContent();
-  const m = head.addImage(markImage()); m.imageSize = new Size(26, 13); m.tintColor = c.FG;
+  addLogo(head, "mark", 13, c.FG, OPT.theme); // official THP monogram
   if (!small) { head.addSpacer(8); addText(head, "DAILY PULSE", font(600, 10), c.MUTE); }
   head.addSpacer();
   addText(head, (small ? "" : DAYS[OPT.lang][d.getDay()] + " ") + d.getDate() + " " + MONTHS[OPT.lang][d.getMonth()], font(600, 10), c.MUTE);
