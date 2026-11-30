@@ -1,0 +1,84 @@
+/* THP Werkwijze: all explanations of how the app works, in ONE place (v30).
+   Route #/werkwijze (optionally #/werkwijze/<section> to open one section). Opened from ☰ and Settings. */
+'use strict';
+const WW_FLOW = (list, kind) => `<div class="flow">${list.map(s => kind ? badge(s, (typeof KIND !== 'undefined' && KIND[s]) || 'grey') : badge(s)).join(`<span class="arrow">${ic('chev')}</span>`)}</div>`;
+const WW_UL = items => `<ul class="ww-ul">${items.map(x => `<li>${x}</li>`).join('')}</ul>`;
+const WW_SECTIONS = () => [
+  { id: 'home', icon: 'apps', title: 'Home', body: WW_UL([
+    'Home is het startscherm met al je apps. Tik op een tegel om de app te openen.',
+    'Bovenaan staan je live cijfers: open taken, te laat of vandaag, notes en docs. Tik op de datum voor het Dashboard.',
+    '<b>Edit</b>: sleep ≡ om de volgorde te wijzigen, of gebruik ↑ ↓. Zet een app uit om hem van Home te verbergen — hij blijft in het ☰ menu. <b>Reset to default</b> zet alles terug.',
+    'Kleine regels onder een tegel zijn live waarden (bijv. aantal notes, “Sync on”).']) },
+  { id: 'app', icon: 'phone', title: 'App-gedrag', body: WW_UL([
+    'Onderbalk: Home · Dashboard · New (nieuwe taak, note, doc …) · Tasks · Notes.',
+    '☰ menu: alle apps, alle 15 modules en deze Werkwijze.',
+    '‹ linksboven gaat terug naar het vorige niveau (bijv. Converter-tool → Converter, module → Dashboard).',
+    'De app gedraagt zich als een echte app: niet in- of uitzoomen, geen tekstselectie of pop-upmenu buiten invoervelden. In tekstvelden en de editor kun je wel selecteren en kopiëren.',
+    'Installeren: open de site in Safari → Deel → <b>Zet op beginscherm</b>. Werkt daarna ook offline en werkt zichzelf automatisch bij.',
+    'Alles (taken, notes, docs, bestanden) staat alleen op dit apparaat, in de browseropslag van de app.']) },
+  { id: 'cc', icon: 'cc', title: 'Command Center · Dashboard', body: WW_UL([
+    'Vandaag-kaart: taken die vandaag of te laat zijn.',
+    'Task status: aantallen per status; tik op een status om de takenlijst gefilterd te openen.',
+    'Modules: snelle toegang tot module 01–14. Recente notes en de vier pijlers met het aantal gekoppelde taken & projecten.',
+    'System: de 9 databases met het aantal records.']) +
+    `<div class="principle dash-pr">ONE <span>COMMAND CENTER</span> · ONE <span>KNOWLEDGE BASE</span> · ONE <span>CONNECTED ECOSYSTEM</span></div>` },
+  { id: 'modules', icon: 'grid', title: 'De 15 modules', body: `<div class="ww-mods">${MODULES.map(m => { const db = m.db ? dbById(m.db) : null; return `<div class="ww-mod"><b>${m.id} · ${esc(m.name)}</b><small>${esc(m.fn)}${db ? ` · ${esc(db.name)} (${esc(db.stores)})` : ''}</small><p>${esc(m.desc)}</p></div>`; }).join('')}</div>` },
+  { id: 'flows', icon: 'layers', title: 'Workflows', body: `<div class="ww-flow"><b>Taken</b>${WW_FLOW(TASK_STATUSES, true)}</div>
+    <div class="ww-flow"><b>Informatie (Knowledge)</b>${WW_FLOW(INFO_STATUSES)}</div>
+    <div class="ww-flow"><b>Projecten</b>${WW_FLOW(PROJECT_STATUSES)}</div>
+    <div class="ww-flow"><b>Bestandscategorieën</b><div class="flow">${FILE_CATS.map(s => badge(s)).join('')}</div></div>` },
+  { id: 'notes', icon: 'note', title: 'Notes', body: WW_UL([
+    'Schrijf notes met foto’s, PDF’s en andere bestanden (<b>Attach</b>). Alles staat alleen op dit apparaat.',
+    'Koppel een note aan een taak, project of module. Een lege note wordt bij sluiten automatisch weggegooid.',
+    'Lijst of raster: wissel met de knop rechtsboven; je keuze wordt onthouden.',
+    'Tik op een note voor de preview (alleen lezen); <b>Edit</b> om te bewerken.']) },
+  { id: 'docs', icon: 'doc', title: 'Docs & preview', body: WW_UL([
+    'Docs is voor alles wat officieel is: THP Knowledge, handleidingen, briefs en je Content Library.',
+    'THP Knowledge (merk, pijlers, structuur, workflows) staat in de map <b>THP Knowledge</b> in Docs. De Knowledge Center-module (10) houdt losse entries met status bij.',
+    'Exporteren: <b>PDF</b> via Afdrukken → Bewaar als PDF; <b>Web page (.html)</b> inclusief afbeeldingen; Word en Markdown.',
+    'Preview: swipe of gebruik ← → voor het volgende/vorige document of note. Knoppen: sluiten, delen/exporteren, bewerken. Bijlagen staan onderaan.']) },
+  { id: 'files', icon: 'files', title: 'Files', body: WW_UL([
+    'Files toont alle opgeslagen bestanden uit notes, docs, de Converter en de Downloader, plus het bestandsregister (links & metadata).',
+    '✎ Bewerken: naam, categorie, tags (komma-gescheiden), beschrijving, of het bestand vervangen — naam, tags en koppelingen blijven behouden.',
+    'Verwijderen vraagt altijd om bevestiging. Hangt een bestand aan een note of doc, dan krijg je een waarschuwing en wordt het daar ontkoppeld.',
+    '<b>Select</b>: meerdere bestanden tegelijk verplaatsen naar een categorie of verwijderen.']) },
+  { id: 'convert', icon: 'convert', title: 'Converter', body: WW_UL([
+    'Converteer en maak bestanden op je telefoon. Er wordt niets geüpload — bestanden blijven op dit apparaat.',
+    'Afbeeldingen, PDF, documenten en MP4 → MP3 werken offline na de eerste keer laden.',
+    'Resultaten kun je downloaden of opslaan in Files.']) +
+    `<div class="ww-mods">${(typeof CV_TOOLS !== 'undefined' ? CV_TOOLS : []).map(t => `<div class="ww-mod"><b>${esc(t.name)}</b><p>${esc(t.sub || '')}</p></div>`).join('')}</div>` +
+    WW_UL([
+      '<b>Afbeeldingen</b>: HEIC (iPhone-foto’s) opent in Safari op iPhone/Mac; andere browsers kunnen HEIC niet lezen.',
+      '<b>PDF → afbeeldingen</b>: gebruikt pdf.js (eenmalig geladen, ~1 MB).',
+      '<b>Audio</b>: MP3 en WAV worden op je telefoon gemaakt zonder de grote engine. Heel lange bestanden (meer dan ~30 min) kunnen te groot zijn voor het iPhone-geheugen.',
+      '<b>Video-tools</b>: de eerste keer wordt de ffmpeg-engine gedownload (~32 MB, daarna gecachet). Liefst via wifi; houd video’s kort (onder ~100 MB). Eén minuut 720p duurt ongeveer 1–3 minuten op een recente iPhone.',
+      '<b>Documenten</b>: Word-bestanden bevatten tekst, koppen, vet/cursief, lijsten en tabellen (geen afbeeldingen).']) },
+  { id: 'dl', icon: 'dl', title: 'Downloader', body: `<p class="ww-p"><b>Alleen voor je eigen content of content waarvoor je toestemming hebt.</b> Respecteer auteursrecht en de regels van elk platform.</p>` +
+    WW_UL([
+      'Plak een link van social media of een direct bestand. Je krijgt de info en thumbnail, kunt directe bestanden downloaden of de link opslaan in je Content Library (Docs) of Files.',
+      'De info komt uit de officiële openbare embed-data (oEmbed) en preview-tags van elk platform, via een kleine gratis helper in je eigen Supabase-project. Daar wordt niets gelogd of bewaard.']) +
+    `<div class="dl-table">${(typeof DL_PLATFORMS !== 'undefined' ? DL_PLATFORMS : []).map(([p, i, m]) => `<div class="dl-tr"><b>${p}</b><span><small>Info</small>${i}</span><span><small>Media file</small>${m}</span></div>`).join('')}</div>` },
+  { id: 'kb', icon: 'search', title: 'Pulse AI', body: WW_UL([
+    'Doorzoek al je THP-data in één keer: knowledge, notes, docs, projecten, taken, bestanden, modules en merk. Direct en op dit apparaat.',
+    'Notes en docs uit de resultaten openen in de preview. Recente zoekopdrachten kun je wissen met <b>Clear</b>.']) },
+  { id: 'widget', icon: 'phone', title: 'iPhone widget', body: WW_UL([
+    'Open taken en je laatste notes op je beginscherm en toegangsscherm, via de gratis app Scriptable.']) +
+    `<ol class="wg-steps">${(typeof WG_STEPS !== 'undefined' ? WG_STEPS : []).map(([t, d]) => `<li><b class="wg-st">${t}</b><span>${d}</span></li>`).join('')}</ol>
+    <div class="wg-tip"><b>Tip:</b> iOS bewaart de gegevens van de THP-app op je beginscherm los van Safari. Met <b>Open URL</b> opent de widget Safari, waar je eigen data niet staat. Kies daarom <b>Run Script</b> voor je lijst, en open THP zelf via het app-icoon.</div>` +
+    WW_UL([
+      'iOS bepaalt zelf wanneer widgets verversen (meestal elke 15–30 minuten). De widget toont de laatste data, ook offline.',
+      '<b>Sync</b>: terwijl de app open is, gaat elke wijziging binnen een paar seconden mee — geen knoppen nodig. Alleen wat de widget toont wordt verstuurd: taaktitels, status en deadline, en je 5 laatste notetitels. Geen beschrijvingen, notetekst of bestanden. Het staat in je eigen gratis Supabase-project onder een willekeurige privésleutel die alleen deze app en je widgetscript kennen. <b>Turn off</b> verwijdert die kopie.',
+      '<b>Daily Pulse</b>: elke dag een nieuwe THP-quote (60 stuks, Engels of Nederlands), ook offline. Geen sync of sleutel nodig. Maak in Scriptable een nieuw script <b>THP-Quote</b>, plak het script en kies het bij <b>Wijzig widget</b>. Bij <b>Parameter</b> kun je kleur en taal zetten, bijv. <b>nl</b>, <b>dark,nl</b> of <b>offwhite nl</b>.',
+      'Lukt kopiëren niet? Gebruik <b>Copy by hand</b> en selecteer alles in het tekstvak.']) },
+  { id: 'settings', icon: 'settings', title: 'Settings & backup', body: WW_UL([
+    'Alle data — taken, notes en hun bestanden — staat <b>alleen op dit apparaat</b>. Maak regelmatig een backup (Export) en importeer die op een ander apparaat.',
+    'De regel onder Data & backup toont het aantal records, notes, bestanden en de gebruikte opslag.',
+    'Theme: kies je eigen merkkleuren. Wijzigingen gelden direct en worden op dit apparaat bewaard.',
+    'Archive: historische informatie (module 14).']) }
+];
+function viewWerkwijze() {
+  const open = (location.hash.match(/^#\/werkwijze\/([\w-]+)/) || [])[1] || '';
+  return `<div class="page-head app-head"><h1 class="h1">Werkwijze</h1></div>
+    <div class="ww-list">${WW_SECTIONS().map(s => `<details class="card ww-sec" id="ww-${s.id}" data-ww="${s.id}"${s.id === open ? ' open' : ''}><summary>${ic(s.icon)}<b>${esc(s.title)}</b>${ic('chev')}</summary><div class="ww-body">${s.body}</div></details>`).join('')}</div>`;
+}
+window.addEventListener('hashchange', () => { const m = location.hash.match(/^#\/werkwijze\/([\w-]+)/); if (m) setTimeout(() => { const el = document.getElementById('ww-' + m[1]); if (el) el.scrollIntoView({ block: 'start' }); }, 60); });

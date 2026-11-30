@@ -34,6 +34,7 @@ const isHomeHash = h => !h || h === '#' || h === '#/' || /^#\/home(\/|$)/.test(h
 function osModule(h) {
   if (/^#\/view\/(doc|note)\//.test(h) && typeof viewPreview === 'function') return { id: 'preview', name: 'Preview', fn: 'Preview', db: null, desc: '', view: viewPreview, solo: true, reader: true };
   if (isHomeHash(h)) return { ...HOME_MOD, view: viewHome };
+  if (/^#\/werkwijze(\/|$)/.test(h) && typeof viewWerkwijze === 'function') return { id: 'werkwijze', name: 'Werkwijze', fn: 'Werkwijze', db: null, desc: '', view: viewWerkwijze, solo: true };
   for (const a of THP_APPS) if (a.entry && a.match && a.match.test(h)) {
     const fn = window[a.entry]; if (typeof fn !== 'function') continue;
     return { id: a.id, name: a.name, fn: a.desc, db: null, desc: a.desc, view: fn, solo: true };
@@ -44,12 +45,15 @@ function osModule(h) {
 function osParent(mod, h) {
   if (mod.reader || mod.id === 'home' || /^#\/doc\//.test(h)) return null;
   if (/^#\/convert\/\w/.test(h)) return { href: '#/convert', label: 'Converter' };
-  if (mod.solo || ['kb', 'widget'].includes(mod.id)) return { href: '#/home', label: 'Home' };
+  if (mod.id === 'widget') return { href: '#/m/14', label: 'Settings' };
+  if (/^#\/werkwijze\/widget/.test(h)) return { href: '#/widget', label: 'Widget' };
+  if (mod.id === 'werkwijze') return { href: '#/m/14', label: 'Settings' };
+  if (mod.solo || mod.id === 'kb') return { href: '#/home', label: 'Home' };
   if (/^\d\d$/.test(mod.id) && !['00', '09'].includes(mod.id)) return { href: '#/m/00', label: 'Dashboard' };
   return null;
 }
 
-const appLine = a => { try { return a.line ? a.line() : a.desc; } catch (e) { return a.desc; } };
+const appLine = a => { try { return a.line ? a.line() || '' : ''; } catch (e) { return ''; } };
 function viewHome() {
   const order = osOrder(), hidden = osHidden();
   const open = state.tasks.filter(t => t.status !== 'Completed'), over = open.filter(isOverdue).length, td = today(), due = open.filter(t => t.deadline === td).length;
@@ -57,10 +61,9 @@ function viewHome() {
   const hi = hr < 6 ? 'Goedenacht' : hr < 12 ? 'Goedemorgen' : hr < 18 ? 'Goedemiddag' : 'Goedenavond';
   const head = `<div class="hub-head"><div><div class="eyebrow">${ic('apps')} THP OS</div><h1 class="h1">${hi}, Omar</h1></div>
     <button type="button" class="btn-outline btn-sm" data-os="${OS.edit ? 'done' : 'edit'}">${OS.edit ? `${ic('check')} Done` : `${ic('edit')} Edit`}</button></div>`;
-  if (OS.edit) return head + `<p class="hint hub-edit-hint">Drag ≡ to change the order. Switch apps off to hide them from Home (they stay in the menu).</p>
-    <section class="card hub-edit" id="hubEdit">${order.map(id => appById(id)).map(a => `<div class="hub-er" data-app="${a.id}">
+  if (OS.edit) return head + `<section class="card hub-edit" id="hubEdit">${order.map(id => appById(id)).map(a => `<div class="hub-er" data-app="${a.id}">
       <button type="button" class="hub-h" data-drag="${a.id}" aria-label="Drag to reorder ${esc(a.name)}">${ic('grip')}</button>
-      <span class="hub-eic">${ic(a.icon)}</span><span class="hub-en"><b>${esc(a.name)}</b><small>${esc(a.desc)}</small></span>
+      <span class="hub-eic">${ic(a.icon)}</span><span class="hub-en"><b>${esc(a.name)}</b></span>
       <span class="hub-mv"><button type="button" class="icon-btn sm" data-os="up" data-id="${a.id}" aria-label="Move ${esc(a.name)} up">${ic('up')}</button><button type="button" class="icon-btn sm" data-os="down" data-id="${a.id}" aria-label="Move ${esc(a.name)} down">${ic('down2')}</button></span>
       <label class="switch" aria-label="Show ${esc(a.name)} on Home"><input type="checkbox" data-os-show="${a.id}" ${hidden.includes(a.id) ? '' : 'checked'}><i></i></label></div>`).join('')}</section>
     <div class="btn-row"><button type="button" class="btn-ghost btn-sm" data-os="reset">Reset to default</button></div>`;
@@ -74,8 +77,8 @@ function viewHome() {
         <a href="#/docs"><b>${typeof DOCS !== 'undefined' ? DOCS.length : 0}</b><span>Docs</span></a>
       </div></section>
     <div class="hub-grid">${list.map(a => `<a class="hub-tile${a.wide ? ' wide' : ''}" href="${a.route}" data-app="${a.id}">
-      <span class="ht-ic">${ic(a.icon)}</span><span class="ht-tx"><b>${esc(a.name)}</b><small>${esc(appLine(a))}</small></span><span class="ht-go">${ic('chev')}</span></a>`).join('')}</div>
-    ${hidden.length ? `<p class="hint hub-hidden">${hidden.length} hidden · <button type="button" class="link" data-os="edit">Edit</button></p>` : ''}`;
+      <span class="ht-ic">${ic(a.icon)}</span><span class="ht-tx"><b>${esc(a.name)}</b>${appLine(a) ? `<small>${esc(appLine(a))}</small>` : ''}</span><span class="ht-go">${ic('chev')}</span></a>`).join('')}</div>
+    ${hidden.length ? `<p class="hint hub-hidden">${hidden.length} hidden</p>` : ''}`;
 }
 
 /* After every render: body mode classes + back link for sub-screens */

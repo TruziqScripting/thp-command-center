@@ -90,3 +90,9 @@ The app is now a small **OS / launcher** (`#/home`): status bar, glance card, ap
 - Bottom tab bar everywhere: Home · Dashboard · New · Tasks · Notes (menu ☰ in the top bar for all modules). Sub-screens get a back link (apps → Home, modules → Dashboard, converter tools → Converter).
 - Dashboard: today card, task status (tap a status to filter), compact 14-module grid, recent notes, compact pillars, collapsible System (databases + principle).
 - Native feel (`native.js` + CSS): no pinch/double-tap/ctrl zoom (viewport `maximum-scale=1, user-scalable=no`, iOS `gesturestart` blocked, `touch-action: manipulation`), inputs 16px on touch, no text selection/callouts/drag/context menu on UI (inputs, textareas and editors keep them), `overscroll-behavior: none`, hover effects only on hover-capable devices, safe-area insets.
+
+## v30 — Alleen functies, uitleg in Werkwijze
+- All explanatory/helper text removed from the UI (module leads, card subtitles, hints, long empty states, hub tile descriptions, Converter/Downloader/Widget/Settings how-tos, "moved to Docs" banner). Only titles, buttons, inputs, live values and short empty states remain.
+- Downloader keeps one short legal line: "Alleen eigen content of met toestemming."
+- New **Werkwijze** page (`werkwijze.js`, route `#/werkwijze`, `#/werkwijze/<section>`), reachable from ☰ and Settings: collapsible sections per app/module (Home, app behaviour, Dashboard, 15 modules, workflows, Notes, Docs & preview, Files, Converter, Downloader, Pulse AI, widget install steps & sync, Settings & backup).
+- Fix: Video tools form no longer overflows horizontally on small screens.

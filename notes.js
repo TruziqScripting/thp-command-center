@@ -106,7 +106,7 @@ function noteRow(n) {
     <span class="nr-meta"><span>${fmtShort(n.updated)}</span>${n.status && n.status !== 'Draft' ? statusChip(n.status) : ''}${pillarChip(n.pillar)}${fc ? `<span class="nr-fc">${ic('clip')}${fc}</span>` : ''}</span></span></a>`;
 }
 function viewNotes() {
-  const head = `<div class="page-head"><div class="eyebrow">${ic('note')} Notes · Notes & files</div><h1 class="h1">Notes</h1><p class="lead">${esc(NOTES_MOD.desc)}</p></div>`;
+  const head = `<div class="page-head"><div class="eyebrow">${ic('note')} Notes</div><h1 class="h1">Notes</h1></div>`;
   if (!notesReady) return head + `<div class="card card-pad empty">Loading notes…</div>`;
   if (notesError) return head + `<div class="card card-pad">${esc(notesError)}</div>`;
   const q = ui.nq.trim().toLowerCase();
@@ -116,12 +116,12 @@ function viewNotes() {
     `<div class="notes-filters"><label class="field">${ic('search')}<input id="nSearch" type="search" placeholder="Search notes" value="${esc(ui.nq)}" autocomplete="off" aria-label="Search notes"></label>
     <select id="nTag" class="nsel" aria-label="Filter by tag">${tagOptions().map(([v, l]) => `<option value="${esc(v)}" ${ui.nTag === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>${typeof pvToggle === 'function' ? pvToggle('notes') : ''}</div>
     <div class="chips" role="tablist">${['All', ...INFO_STATUSES].map(s => `<button type="button" class="chip" role="tab" aria-selected="${ui.nStatus === s}" data-nact="nstatus" data-v="${esc(s)}">${esc(s)} <small>${cnt(s)}</small></button>`).join('')}</div>
-    ${typeof pvMode === 'function' && pvMode('notes') === 'grid' && list.length ? `<div class="pv-grid notes-grid">${list.map(n => pvCard('note', n)).join('')}</div>` : ''}<section class="card note-list"${typeof pvMode === 'function' && pvMode('notes') === 'grid' && list.length ? ' hidden' : ''}>${list.map(noteRow).join('') || `<div class="empty">${NOTES.length ? 'No notes match your search.' : 'No notes yet. Tap “New note” to write your first one.'}</div>`}</section>`;
+    ${typeof pvMode === 'function' && pvMode('notes') === 'grid' && list.length ? `<div class="pv-grid notes-grid">${list.map(n => pvCard('note', n)).join('')}</div>` : ''}<section class="card note-list"${typeof pvMode === 'function' && pvMode('notes') === 'grid' && list.length ? ' hidden' : ''}>${list.map(noteRow).join('') || `<div class="empty">${NOTES.length ? 'No results' : 'No notes'}</div>`}</section>`;
 }
 function recentNotesCard() {
   const list = sortNotes(NOTES).slice(0, 3);
   return `<section class="card card-pad recent-notes">${cardHead('Recent notes', 'note', `<a class="btn-outline btn-sm" href="#/notes">All notes ${ic('chev')}</a>`)}
-    ${!notesReady ? '<div class="empty">Loading…</div>' : list.length ? `<div class="note-list flat">${list.map(noteRow).join('')}</div>` : `<div class="empty">No notes yet</div>`}
+    ${!notesReady ? '<div class="empty">Loading…</div>' : list.length ? `<div class="note-list flat">${list.map(noteRow).join('')}</div>` : `<div class="empty">No notes</div>`}
     <div class="btn-row"><button class="btn-outline btn-sm" data-nact="new">${ic('plus')} New note</button></div></section>`;
 }
 async function updateStorage() {
@@ -214,7 +214,7 @@ function renderSheetFiles() {
   box.innerHTML = (imgs.length ? `<div class="thumbs">${imgs.map(f => `<div class="thumb"><button type="button" class="th-img" data-nact="fopen" data-id="${f.id}" aria-label="Open ${esc(f.name)}"><img src="${fileUrl(f)}" alt="${esc(f.name)}"></button>
       <button type="button" class="th-x" data-nact="fdel" data-id="${f.id}" aria-label="Delete ${esc(f.name)}">${ic('x')}</button></div>`).join('')}</div>` : '') +
     (others.length ? `<div class="fchips">${others.map(fileChip).join('')}</div>` : '') +
-    (fs.length ? '' : `<div class="empty sm">No files yet. Tap <b>Attach</b> to add photos, PDFs or any file.</div>`);
+    (fs.length ? '' : `<div class="empty sm">No files</div>`);
 }
 function fileChip(f) {
   return `<div class="fchip"><button type="button" class="fc-main" data-nact="fopen" data-id="${f.id}"><span class="fc-ext">${esc(extOf(f.name).slice(0, 4).toUpperCase() || 'FILE')}</span>
@@ -227,7 +227,7 @@ function renderSheetTasks() {
   n.taskIds = (n.taskIds || []).filter(id => state.tasks.some(t => t.id === id));
   const linked = n.taskIds.map(id => state.tasks.find(t => t.id === id)), free = state.tasks.filter(t => !n.taskIds.includes(t.id));
   box.innerHTML = (linked.length ? `<div class="ltasks">${linked.map(t => `<div class="ltask"><button type="button" class="lt-main" data-nact="topen" data-id="${t.id}"><span class="lt-t${t.status === 'Completed' ? ' done' : ''}">${esc(t.title)}</span>${statusChip(t.status)}</button>
-      <button type="button" class="icon-btn sm" data-nact="tunlink" data-id="${t.id}" aria-label="Unlink ${esc(t.title)}">${ic('x')}</button></div>`).join('')}</div>` : '<div class="empty sm">Not linked to a task yet.</div>') +
+      <button type="button" class="icon-btn sm" data-nact="tunlink" data-id="${t.id}" aria-label="Unlink ${esc(t.title)}">${ic('x')}</button></div>`).join('')}</div>` : '<div class="empty sm">No linked tasks</div>') +
     `<div class="lt-add"><select id="nsLinkTask" aria-label="Link a task"><option value="">Link a task…</option>${free.map(t => `<option value="${t.id}">${esc(t.title)} · ${esc(t.status)}</option>`).join('')}</select>
      <button type="button" class="btn-outline btn-sm" data-nact="tnew">${ic('plus')} New task</button></div>`;
 }
@@ -313,7 +313,6 @@ function noteFilesSection(cat) {
   if (!notesReady) return '';
   const list = NFILES.filter(f => cat === 'All' || (f.cat || 'Documents') === cat).sort((a, b) => b.created - a.created);
   return `<section class="card card-pad note-files">${cardHead('Files', 'clip', `<label class="btn-outline btn-sm">${ic('plus')} Add files<input type="file" id="libFile" multiple hidden></label>`)}
-    <p class="hint">${list.length} files from notes, docs, the Converter and the Downloader — stored on this device.</p>
     ${list.length ? `<div class="nf-list">${list.map(f => { const n = noteById(f.noteId), dd = f.docId && typeof docById === 'function' ? docById(f.docId) : null; return `<div class="nf-row">
       <button type="button" class="nf-prev" data-nact="fopen" data-id="${f.id}" aria-label="Open ${esc(f.name)}">${isImg(f) ? `<img src="${fileUrl(f)}" alt="" loading="lazy">` : `<span class="fc-ext">${esc(extOf(f.name).slice(0, 4).toUpperCase() || 'FILE')}</span>`}</button>
       <div class="nf-main"><div class="nf-n">${esc(f.name)}</div><div class="hint">${fmtSize(f.size)}${n ? ` · <a class="link" href="#/note/${n.id}">${esc(n.title || 'Untitled note')}</a>` : dd ? ` · <a class="link" href="#/doc/${dd.id}">${esc(dd.title || 'Untitled document')}</a>` : ` · ${esc(f.src || 'Library')}`}</div></div>

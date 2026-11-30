@@ -82,20 +82,19 @@ function viewKb() {
   kbLast = list;
   const types = ['All', ...Object.keys(TYPE_LABEL).filter(t => counts[t])];
   const head = `<div class="pulse-hero${q ? ' compact' : ''}"><div class="ph-top"><span class="logo top-mark ph-mark" aria-hidden="true"></span><span class="ph-eyebrow">Memory</span></div>
-    <h1 class="ph-title">Pulse <span>AI</span></h1>${q ? '' : `<p class="ph-sub">Search everything in your THP Command Center — instantly, on this device.</p>`}
+    <h1 class="ph-title">Pulse <span>AI</span></h1>
     ${pulseLine()}</div>`;
-  const box = `<label class="pulse-search">${ic('search')}<input id="kbSearch" type="search" placeholder="Search your memory…" value="${esc(ui.kbq)}" autocomplete="off" enterkeyhint="search" aria-label="Search Pulse AI Memory"><span class="ps-dot" aria-hidden="true"></span></label>`;
+  const box = `<label class="pulse-search">${ic('search')}<input id="kbSearch" type="search" placeholder="Search" value="${esc(ui.kbq)}" autocomplete="off" enterkeyhint="search" aria-label="Search Pulse AI Memory"><span class="ps-dot" aria-hidden="true"></span></label>`;
   let body;
   if (!q) {
     const rec = kbRecent(), docs = corpus(), by = docs.reduce((o, d) => (o[d.type] = (o[d.type] || 0) + 1, o), {});
-    body = (rec.length ? `<section class="card card-pad">${cardHead('Recent searches', 'history', `<button type="button" class="btn-ghost btn-sm" data-kbact="clearrecent">Clear</button>`)}<div class="kb-recent">${rec.map(r => `<button type="button" class="chip" data-kbact="recent">${esc(r)}</button>`).join('')}</div></section>` : '') +
-      `<section class="card card-pad">${cardHead('What you can search', 'layers')}<div class="kb-types">${Object.keys(TYPE_LABEL).filter(t => by[t]).map(t => `<div class="kb-type">${ic(TYPE_ICON[t])}<span>${TYPE_LABEL[t]}</span><b>${by[t]}</b></div>`).join('')}</div></section>`;
+    body = (rec.length ? `<section class="card card-pad">${cardHead('Recent searches', 'history', `<button type="button" class="btn-ghost btn-sm" data-kbact="clearrecent">Clear</button>`)}<div class="kb-recent">${rec.map(r => `<button type="button" class="chip" data-kbact="recent">${esc(r)}</button>`).join('')}</div></section>` : '');
   } else {
     body = `<div class="chips" role="tablist">${types.map(t => `<button type="button" class="chip" role="tab" aria-selected="${ui.kbType === t}" data-kbact="type" data-v="${t}">${t === 'All' ? 'All' : TYPE_LABEL[t]} <small>${t === 'All' ? all.length : counts[t]}</small></button>`).join('')}</div>
       <div class="hint kb-count">${list.length} result${list.length === 1 ? '' : 's'} for “${esc(q)}”</div>
       <section class="card kb-results">${list.map((r, i) => `<button type="button" class="kb-row" data-kbact="open" data-i="${i}"><span class="kb-ic">${ic(TYPE_ICON[r.type])}</span><span class="kb-main">
         <span class="kb-t">${hl(r.title, qt)}</span>${r.snippet ? `<span class="kb-s">${hl(r.snippet, qt)}</span>` : ''}
-        <span class="kb-meta">${badge(TYPE_LABEL[r.type])}${r.meta && r.meta !== TYPE_LABEL[r.type] ? `<span>${esc(r.meta)}</span>` : ''}</span></span><span class="ri-chev">${ic('chev')}</span></button>`).join('') || `<div class="empty">Nothing found. Try other words — or add it to the Knowledge Center or a note.</div>`}</section>`;
+        <span class="kb-meta">${badge(TYPE_LABEL[r.type])}${r.meta && r.meta !== TYPE_LABEL[r.type] ? `<span>${esc(r.meta)}</span>` : ''}</span></span><span class="ri-chev">${ic('chev')}</span></button>`).join('') || `<div class="empty">No results</div>`}</section>`;
   }
   return head + box + body;
 }

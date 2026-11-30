@@ -184,7 +184,7 @@ async function hardReload() {
 function buildDrawer() {
   $('#drawerNav').innerHTML = (typeof THP_APPS !== 'undefined' ? `<div class="nav-group"><div class="nav-label">${ic('apps')} THP OS</div><a href="#/home" data-mod="home">${ic('apps')}<span>Home · all apps</span></a>${THP_APPS.filter(a => a.entry).map(a => `<a href="${a.route}" data-mod="${a.id}">${ic(a.icon)}<span>${esc(a.name)}</span></a>`).join('')}</div>` : '') + NAV_GROUPS.map(([label, icon, ids]) => `<div class="nav-group"><div class="nav-label">${ic(icon)} ${label}</div>
     ${label === 'Knowledge' ? `<a href="#/notes" data-mod="notes">${ic('note')}<span>Notes</span><small>${ic('clip')}</small></a><a href="#/kb" data-mod="kb">${ic('search')}<span>Pulse AI</span><small>${ic('book')}</small></a>` : ''}
-    ${ids.map(id => { const m = MODULES.find(x => x.id === id); return `<a href="#/m/${m.id}" data-mod="${m.id}">${ic(MOD_ICON[m.id])}<span>${esc(m.name)}</span><small>${m.id}</small></a>`; }).join('')}</div>`).join('');
+    ${ids.map(id => { const m = MODULES.find(x => x.id === id); return `<a href="#/m/${m.id}" data-mod="${m.id}">${ic(MOD_ICON[m.id])}<span>${esc(m.name)}</span><small>${m.id}</small></a>`; }).join('')}</div>`).join('') + `<div class="nav-group"><a href="#/werkwijze" data-mod="werkwijze">${ic('info')}<span>Werkwijze</span></a></div>`;
 }
 const openDrawer = o => { $('#drawer').classList.toggle('open', o); $('#scrim').classList.toggle('show', o); $('#drawer').setAttribute('aria-hidden', String(!o)); };
 $('#menuBtn').onclick = () => openDrawer(true);
@@ -217,8 +217,7 @@ function render() {
 }
 function header(mod, extra = '') {
   const db = mod.db ? dbById(mod.db) : null;
-  return `<div class="page-head"><div class="eyebrow">${ic(MOD_ICON[mod.id])} Module ${mod.id} · ${esc(mod.fn)}</div><h1 class="h1">${esc(mod.name)}</h1>
-  <p class="lead">${esc(mod.desc)}</p>${db ? `<div class="badges">${badge(db.name, 'accent')}${badge(db.stores)}</div>` : ''}</div>${extra}`;
+  return `<div class="page-head"><div class="eyebrow">${ic(MOD_ICON[mod.id])} ${mod.id}</div><h1 class="h1">${esc(mod.name)}</h1></div>${extra}`;
 }
 const cardHead = (title, icon, right = '') => `<div class="card-head"><h2 class="h2">${icon ? ic(icon) : ''}${esc(title)}</h2>${right}</div>`;
 const toolbar = (left, right) => `<div class="toolbar"><span class="hint">${left}</span>${right}</div>`;
@@ -256,8 +255,7 @@ function viewDashboard() {
   <section class="card card-pad dash-sec">${cardHead('Four pillars', 'layers')}
     <div class="pil-grid">${PILLARS.map(p => { const n = state.tasks.filter(t => t.pillar === p.id).length + state.projects.filter(t => t.pillar === p.id).length; return `<a class="pil-t" href="#/m/${p.module}"><span class="mt-ic">${ic(MOD_ICON[p.module])}</span><span><b>${esc(p.name)}</b><small>${esc(p.sub)} · ${n}</small></span></a>`; }).join('')}</div></section>
   <details class="card dash-sys"><summary>${ic('db')}<span><b>System</b><small>15 modules · 9 databases · ${records} records · 4 pillars</small></span>${ic('chev')}</summary>
-    <div class="rows">${DATABASES.map(d => `<div class="row-item"><span class="ri-ic">${ic('db')}</span><div class="ri-main"><div class="ri-t">${esc(d.name)}</div><div class="hint">${esc(d.stores)}</div></div>${badge(String(dbCount(d)), dbCount(d) ? 'accent' : 'grey')}</div>`).join('')}</div>
-    <div class="principle dash-pr">ONE <span>COMMAND CENTER</span> · ONE <span>KNOWLEDGE BASE</span> · ONE <span>CONNECTED ECOSYSTEM</span></div></details>`;
+    <div class="rows">${DATABASES.map(d => `<div class="row-item"><span class="ri-ic">${ic('db')}</span><div class="ri-main"><div class="ri-t">${esc(d.name)}</div></div>${badge(String(dbCount(d)), dbCount(d) ? 'accent' : 'grey')}</div>`).join('')}</div></details>`;
 }
 function pillarCards() {
   return `<div class="pillars">${PILLARS.map(p => {
@@ -317,17 +315,16 @@ const listRow = (col, r, meta) => `<div class="row-item"><div class="ri-main"><d
 function viewKnowledge(mod) {
   const list = state.knowledge.filter(k => ui.kFilter === 'All' || k.status === ui.kFilter)
     .filter(k => !ui.q || (k.title + ' ' + (k.body || '')).toLowerCase().includes(ui.q.toLowerCase()));
-  return header(mod, `<a class="card card-pad kn-docs" href="#/docs">${ic('doc')}<span><b>THP Knowledge now lives in Docs</b><small>${typeof DOCS !== 'undefined' ? DOCS.filter(d => d.folder === 'THP Knowledge').length + ' documents' : 'Documents'} in the THP Knowledge folder · brand, pillars, structure, workflows</small></span>${ic('chev')}</a>` + toolbar(`${state.knowledge.length} entries`, `<button class="btn-primary" data-act="add" data-col="knowledge">${ic('plus')} New entry</button>`)) +
+  return header(mod, toolbar(`${state.knowledge.length} entries`, `<span class="btn-row"><a class="btn-outline btn-sm" href="#/docs">${ic('doc')} Docs</a><button class="btn-primary" data-act="add" data-col="knowledge">${ic('plus')} New entry</button></span>`)) +
     `<label class="field">${ic('search')}<input id="kSearch" placeholder="Search knowledge…" value="${esc(ui.q)}"></label>` +
     tabsHtml('kfilter', ui.kFilter, ['All', ...INFO_STATUSES], s => s === 'All' ? state.knowledge.length : state.knowledge.filter(k => k.status === s).length) +
-    `<section class="card"><div class="rows pad">${list.map(k => listRow('knowledge', k, `${k.body ? `<div class="hint pre">${esc(k.body)}</div>` : ''}<div class="badges">${statusChip(k.status)}${pillarChip(k.pillar)}</div>`)).join('') || '<div class="empty">No entries for this filter</div>'}</div></section>` +
-    `<section class="card card-pad">${cardHead('Information workflow', 'layers')}<div class="flow">${INFO_STATUSES.map(s => statusChip(s)).join(`<span class="arrow">${ic('chev')}</span>`)}</div></section>`;
+    `<section class="card"><div class="rows pad">${list.map(k => listRow('knowledge', k, `${k.body ? `<div class="hint pre">${esc(k.body)}</div>` : ''}<div class="badges">${statusChip(k.status)}${pillarChip(k.pillar)}</div>`)).join('') || '<div class="empty">No entries</div>'}</div></section>`;
 }
 function viewFiles(mod) {
   const list = state.files.filter(f => ui.fFilter === 'All' || f.category === ui.fFilter);
   return header(mod, toolbar(`${state.files.length} file records`, `<button class="btn-primary" data-act="add" data-col="files">${ic('plus')} New file</button>`)) +
     tabsHtml('ffilter', ui.fFilter, ['All', ...FILE_CATS], s => (s === 'All' ? state.files.length : state.files.filter(f => f.category === s).length) + noteFileCount(s)) + noteFilesSection(ui.fFilter) +
-    `<section class="card"><div class="rows pad">${list.map(f => listRow('files', f, `<div class="badges">${badge(f.category)}${pillarChip(f.pillar)}${f.link ? (/^https?:\/\//.test(f.link) ? `<a class="link" href="${esc(f.link)}" target="_blank" rel="noopener">Open ${ic('link')}</a>` : `<span class="hint">${esc(f.link)}</span>`) : ''}</div>${f.notes ? `<div class="hint">${esc(f.notes)}</div>` : ''}`)).join('') || '<div class="empty">No files in this category</div>'}</div></section>`;
+    `<section class="card"><div class="rows pad">${list.map(f => listRow('files', f, `<div class="badges">${badge(f.category)}${pillarChip(f.pillar)}${f.link ? (/^https?:\/\//.test(f.link) ? `<a class="link" href="${esc(f.link)}" target="_blank" rel="noopener">Open ${ic('link')}</a>` : `<span class="hint">${esc(f.link)}</span>`) : ''}</div>${f.notes ? `<div class="hint">${esc(f.notes)}</div>` : ''}`)).join('') || '<div class="empty">No files</div>'}</div></section>`;
 }
 function viewProjects(mod) {
   return header(mod, toolbar(`${state.projects.length} projects`, `<button class="btn-primary" data-act="add" data-col="projects">${ic('plus')} New project</button>`)) +
@@ -335,32 +332,26 @@ function viewProjects(mod) {
       <div class="card-head"><h3 class="h2">${esc(p.title)}</h3><button class="btn-outline btn-sm" data-act="edit" data-col="projects" data-id="${p.id}">${ic('edit')} Edit</button></div>
       <div class="badges">${statusChip(p.status)}${pillarChip(p.pillar)}${p.deadline ? badge(fmtDate(p.deadline)) : ''}</div>
       <div class="prog"><span class="hint">Progress</span><b>${pr}%</b></div><div class="track"><i style="width:${pr}%"></i></div>
-      ${p.notes ? `<div class="hint">${esc(p.notes)}</div>` : ''}</section>`; }).join('') || '<div class="card card-pad empty">No projects yet</div>'}</div>`;
+      ${p.notes ? `<div class="hint">${esc(p.notes)}</div>` : ''}</section>`; }).join('') || '<div class="card card-pad empty">No projects</div>'}</div>`;
 }
 function itemList(col, mod) {
   const items = getCol(col);
   return `<section class="card card-pad">${cardHead(`${mod.name} items`, MOD_ICON[mod.id], `<button class="btn-primary btn-sm" data-act="add" data-col="${col}" data-preset-pillar="${mod.pillar || ''}">${ic('plus')} Add</button>`)}
-  <div class="rows">${items.map(it => listRow(col, it, `${it.notes ? `<div class="hint pre">${esc(it.notes)}</div>` : ''}<div class="badges">${statusChip(it.status)}${pillarChip(it.pillar)}</div>`)).join('') || '<div class="empty">Nothing here yet. Tap “Add” to create the first item.</div>'}</div></section>`;
+  <div class="rows">${items.map(it => listRow(col, it, `${it.notes ? `<div class="hint pre">${esc(it.notes)}</div>` : ''}<div class="badges">${statusChip(it.status)}${pillarChip(it.pillar)}</div>`)).join('') || '<div class="empty">No items</div>'}</div></section>`;
 }
 function viewGeneric(mod) {
-  let extra = '';
-  if (mod.pillar) { const p = pillarById(mod.pillar); extra = `<section class="card alert-card pillar static" style="--edge:${p.color}"><div class="alert-row"><div class="icon-box">${ic(MOD_ICON[mod.id])}</div><div class="alert-body"><div class="eyebrow-edge">${esc(p.sub)}</div><h3 class="h2">${esc(p.name)}</h3></div></div></section>`; }
-  return header(mod, extra) + itemList('m' + mod.id, mod);
+  return header(mod) + itemList('m' + mod.id, mod);
 }
 function viewSettings(mod) {
   const total = DATABASES.reduce((n, d) => n + dbCount(d), 0);
   return header(mod) + themeSection() + (typeof widgetSettingsCard === 'function' ? widgetSettingsCard() : '') + `<section class="card card-pad">${cardHead('Data & backup', 'db')}
-    <p class="hint">All data — tasks, notes and their files — is stored on <b>this device only</b> (${total} records, ${NOTES.length} notes, ${NFILES.length} files · <span id="storageUsed2"></span>). Export a backup regularly, and import it on another device.</p>
+    <div class="hint">${total} records · ${NOTES.length} notes · ${NFILES.length} files · <span id="storageUsed2"></span></div>
     <div class="btn-row wrap"><button class="btn-primary" data-act="export-all">${ic('down')} Export all data (ZIP)</button>
     <button class="btn-outline" data-act="export">${ic('down')} Export JSON (no files)</button>
     <label class="btn-outline">${ic('up')} Import<input type="file" id="importFile" accept=".zip,.json,application/zip,application/json" hidden></label>
     <button class="btn-outline" data-act="hard-reload">${ic('refresh')} Refresh app</button>
     <button class="btn-outline danger" data-act="reset">${ic('trash')} Reset all data</button></div></section>
-    <section class="card card-pad">${cardHead('System workflows', 'layers')}
-    <div class="rows">
-    <div class="row-item"><div class="ri-main"><div class="ri-t">Tasks</div><div class="flow">${TASK_STATUSES.map(s => badge(s, KIND[s] || 'grey')).join(`<span class="arrow">${ic('chev')}</span>`)}</div></div></div>
-    <div class="row-item"><div class="ri-main"><div class="ri-t">Information</div><div class="flow">${INFO_STATUSES.map(s => statusChip(s)).join(`<span class="arrow">${ic('chev')}</span>`)}</div></div></div>
-    <div class="row-item"><div class="ri-main"><div class="ri-t">Files</div><div class="flow">${FILE_CATS.map(s => badge(s)).join('')}</div></div></div></div></section>` + itemList('m14', { ...mod, name: 'Archive' });
+    <a class="card card-pad set-link" href="#/werkwijze">${ic('info')}<b>Werkwijze</b>${ic('chev')}</a>` + itemList('m14', { ...mod, name: 'Archive' });
 }
 
 /* ===== Custom colors ===== */
@@ -373,14 +364,13 @@ function contrastNote(t) {
 function themeSection() {
   const t = THPTheme.load();
   return `<section class="card card-pad" id="themeCard">${cardHead('Custom colors', 'palette', `<button type="button" class="btn-ghost btn-sm" data-act="theme-reset">${ic('reset')} Reset</button>`)}
-    <p class="hint">Pick your own brand colors. Changes apply instantly and are saved on this device.</p>
     <div class="eyebrow sm-gap">Preset themes</div>
     <div class="theme-presets">${THPTheme.PRESETS.map(p => `<button type="button" class="preset ${sameTheme(p, t) ? 'on' : ''}" data-act="preset" data-v="${p.id}">
       <span class="sw"><i style="background:${p.bg}"></i><i style="background:${p.surface}"></i><i style="background:${p.text}"></i><i style="background:${p.accent}"></i></span><span>${esc(p.name)}</span></button>`).join('')}</div>
     <div class="eyebrow sm-gap">Your colors</div>
     <div class="color-grid">${COLOR_FIELDS.map(([k, l]) => `<label class="color-field"><input type="color" data-color="${k}" value="${t[k]}" aria-label="${l} color"><span>${l}<small data-hex="${k}">${t[k].toUpperCase()}</small></span></label>`).join('')}</div>
     <div class="preview card-soft" aria-label="Live preview"><div class="eyebrow-accent">Live preview</div>
-      <div class="h2">Feel the Pulse</div><div class="hint">Secondary text looks like this.</div>
+      <div class="h2">Feel the Pulse</div><div class="hint">Secondary text</div>
       <div class="badges">${badge('Final', 'accent')}${badge('Approved', 'white')}${badge('Draft')}<span class="tag">Academy</span></div>
       <div class="track"><i style="width:65%"></i></div>
       <div class="btn-row"><button type="button" class="btn-primary">Primary</button><button type="button" class="btn-outline">Secondary</button></div></div>

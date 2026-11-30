@@ -25,16 +25,13 @@ const MEDIA_RE = /\.(mp4|m4v|mov|webm|mp3|m4a|aac|wav|ogg|opus|flac|jpe?g|png|gi
 
 function viewDownloader() {
   const r = DL.res, rec = dlRecent();
-  return `<div class="page-head app-head"><div class="eyebrow">${ic('dl')} THP OS · Downloader</div><h1 class="h1">Link Downloader</h1><p class="lead">Paste a link from social media or a direct file. Get the info and thumbnail, download direct files, or save it to your Content Library.</p></div>
-    <div class="dl-legal">${ic('info')}<span><b>Alleen voor je eigen content of content waarvoor je toestemming hebt.</b> Respecteer auteursrecht en de regels van elk platform.</span></div>
-    <form class="dl-form" data-dlform><label class="pulse-search">${ic('chain')}<input id="dlUrl" type="url" inputmode="url" placeholder="Paste a link (TikTok, Instagram, YouTube, X, .mp4 …)" value="${esc(DL.url)}" autocomplete="off" enterkeyhint="go" aria-label="Link"></label>
+  return `<div class="page-head app-head"><div class="eyebrow">${ic('dl')} THP OS · Downloader</div><h1 class="h1">Downloader</h1></div>
+    <div class="dl-legal">${ic('info')}<span>Alleen eigen content of met toestemming.</span></div>
+    <form class="dl-form" data-dlform><label class="pulse-search">${ic('chain')}<input id="dlUrl" type="url" inputmode="url" placeholder="Link" value="${esc(DL.url)}" autocomplete="off" enterkeyhint="go" aria-label="Link"></label>
       <div class="btn-row"><button type="submit" class="btn-primary"${DL.busy ? ' disabled' : ''}>${ic('search')} ${DL.busy ? 'Checking…' : 'Check link'}</button>${navigator.clipboard && navigator.clipboard.readText ? `<button type="button" class="btn-outline" data-dl="paste">Paste</button>` : ''}</div></form>
     ${DL.err ? `<div class="card card-pad dl-err">⚠ ${esc(DL.err)}</div>` : ''}
     ${r ? dlResultCard(r) : ''}
-    ${rec.length && !r ? `<section class="card card-pad"><div class="ns-h">${ic('history')} Recent links</div><div class="kb-recent">${rec.map(x => `<button type="button" class="chip" data-dl="recent" data-url="${esc(x.url)}">${esc(x.platform || '')} · ${esc(String(x.title).slice(0, 40))}</button>`).join('')}</div></section>` : ''}
-    <section class="card card-pad"><details class="dl-what"${r ? '' : ' open'}><summary>${ic('layers')} What works per platform</summary>
-      <div class="dl-table">${DL_PLATFORMS.map(([p, i, m]) => `<div class="dl-tr"><b>${p}</b><span><small>Info</small>${i}</span><span><small>Media file</small>${m}</span></div>`).join('')}</div>
-      <p class="hint">Info comes from each platform’s official public embed data (oEmbed) and public preview tags, via a small free helper in your own Supabase project. Nothing is logged or stored there.</p></details></section>`;
+    ${rec.length && !r ? `<section class="card card-pad"><div class="ns-h">${ic('history')} Recent links</div><div class="kb-recent">${rec.map(x => `<button type="button" class="chip" data-dl="recent" data-url="${esc(x.url)}">${esc(x.platform || '')} · ${esc(String(x.title).slice(0, 40))}</button>`).join('')}</div></section>` : ''}`;
 }
 function dlResultCard(r) {
   const media = r.media || [];
@@ -42,7 +39,7 @@ function dlResultCard(r) {
     <div class="dl-meta"><span class="badge badge-accent">${esc(r.platformName || 'Link')}</span><b class="dl-title">${esc(r.title || r.url)}</b>${r.author ? `<span class="hint">${esc(r.author)}</span>` : ''}</div></div>
     ${r.text || r.description ? `<p class="dl-desc">${esc(String(r.text || r.description).slice(0, 400))}</p>` : ''}
     ${media.length ? `<div class="dl-media">${media.map((m, i) => `<div class="dl-m"><span>${ic(/^audio/.test(m.type) ? 'cc' : /^image/.test(m.type) ? 'image' : 'dl')} ${esc(m.label)} · ${esc(m.type)}${m.size ? ' · ' + fmtSize(m.size) : ''}</span><div class="btn-row"><button type="button" class="btn-primary btn-sm" data-dl="get" data-i="${i}">${ic('down')} Download</button><button type="button" class="btn-outline btn-sm" data-dl="save" data-i="${i}">${ic('files')} Save to Files</button></div></div>`).join('')}</div>` : ''}
-    <div class="dl-note">${ic('info')}<span>${esc(r.note || (media.length ? 'Direct media found.' : 'No downloadable media file is publicly exposed for this link.'))}</span></div>
+    ${media.length ? '' : `<div class="dl-note">${ic('x')}<span>No media file</span></div>`}
     ${DL.msg ? `<div class="dl-msg">${esc(DL.msg)}</div>` : ''}
     <div class="btn-row wrap"><button type="button" class="btn-primary" data-dl="library">${ic('doc')} Save to Content Library</button>${r.thumbnail ? `<button type="button" class="btn-outline" data-dl="thumb">${ic('image')} Save thumbnail</button>` : ''}<a class="btn-outline" href="${esc(r.url)}" target="_blank" rel="noopener">${ic('ext')} Open original</a><button type="button" class="btn-ghost" data-dl="clear">New link</button></div></section>`;
 }

@@ -1,5 +1,5 @@
-const CACHE = 'thp-cc-v29';
-const SHELL = ['./', 'index.html', 'styles.css?v=29b', 'app.js?v=29b', 'theme.js?v=29b', 'notes.js?v=29b', 'kb.js?v=29b', 'widget.js?v=29b', 'apps.js?v=29b', 'os.js?v=29b', 'docs.js?v=29b', 'convert.js?v=29b', 'dl.js?v=29b', 'preview.js?v=29b', 'fileedit.js?v=29b', 'native.js?v=29b', 'widget/THP-Widget.js?v=29b', 'widget/quote.html', 'widget/THP-Quote.js', 'manifest.webmanifest?v=29b',
+const CACHE = 'thp-cc-v30';
+const SHELL = ['./', 'index.html', 'styles.css?v=30', 'app.js?v=30', 'theme.js?v=30', 'notes.js?v=30', 'kb.js?v=30', 'widget.js?v=30', 'apps.js?v=30', 'os.js?v=30', 'docs.js?v=30', 'convert.js?v=30', 'dl.js?v=30', 'preview.js?v=30', 'fileedit.js?v=30', 'werkwijze.js?v=30', 'native.js?v=30', 'widget/THP-Widget.js?v=30', 'widget/quote.html', 'widget/THP-Quote.js', 'manifest.webmanifest?v=30',
   'icons/icon-192-v4.png', 'icons/icon-512-v4.png', 'icons/icon-maskable-512-v4.png', 'icons/apple-touch-icon-v4.png', 'icons/apple-touch-icon-167-v4.png', 'icons/apple-touch-icon-152-v4.png', 'icons/favicon-32-v4.png',
   'assets/brand/thp-mark.svg', 'assets/brand/the-heart-pulse-wordmark.svg', 'assets/brand/the-heart-pulse-3line.svg', 'assets/brand/logo-stacked.svg',
   'vendor/lame.min.js', 'vendor/ffmpeg/index.js', 'vendor/ffmpeg/classes.js', 'vendor/ffmpeg/const.js', 'vendor/ffmpeg/errors.js', 'vendor/ffmpeg/types.js', 'vendor/ffmpeg/utils.js', 'vendor/ffmpeg/worker.js'];

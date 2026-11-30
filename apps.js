@@ -16,10 +16,10 @@ const THP_APPS = [
     line: () => { const o = _open(), p = o.filter(t => t.status === 'In Progress').length; return `${o.length} open${p ? ` · ${p} in progress` : ''}`; } },
   { id: 'files', name: 'Files', icon: 'files', route: '#/m/11', desc: 'All files, edit & organise',
     line: () => _n((typeof NFILES !== 'undefined' ? NFILES.length : 0) + state.files.length, 'file', 'files') },
-  { id: 'convert', name: 'Converter', icon: 'convert', route: '#/convert', entry: 'viewConvert', match: /^#\/convert(\/|$)/, desc: 'Images, PDF, MP3/MP4, docs', line: () => 'Images · PDF · audio · video' },
-  { id: 'dl', name: 'Downloader', icon: 'dl', route: '#/dl', entry: 'viewDownloader', match: /^#\/dl(\/|$)/, desc: 'Links: info, thumbnails & files', line: () => 'Paste a link' },
-  { id: 'kb', name: 'Pulse AI', icon: 'search', route: '#/kb', desc: 'Search everything', line: () => 'Search all THP data' },
+  { id: 'convert', name: 'Converter', icon: 'convert', route: '#/convert', entry: 'viewConvert', match: /^#\/convert(\/|$)/, desc: 'Images, PDF, MP3/MP4, docs' },
+  { id: 'dl', name: 'Downloader', icon: 'dl', route: '#/dl', entry: 'viewDownloader', match: /^#\/dl(\/|$)/, desc: 'Links: info, thumbnails & files' },
+  { id: 'kb', name: 'Pulse AI', icon: 'search', route: '#/kb', desc: 'Search everything' },
   { id: 'widget', name: 'Widget', icon: 'phone', route: '#/widget', desc: 'iPhone home-screen widget',
-    line: () => { try { return JSON.parse(localStorage.getItem('thp-widget-v1') || '{}').on ? 'Sync on' : 'Set up'; } catch (e) { return 'Set up'; } } },
-  { id: 'settings', name: 'Settings', icon: 'settings', route: '#/m/14', desc: 'Theme, backup & archive', line: () => 'Theme · backup · archive' }
+    line: () => { try { return JSON.parse(localStorage.getItem('thp-widget-v1') || '{}').on ? 'Sync on' : ''; } catch (e) { return ''; } } },
+  { id: 'settings', name: 'Settings', icon: 'settings', route: '#/m/14', desc: 'Theme, backup & archive' }
 ];

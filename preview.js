@@ -66,11 +66,10 @@ function viewPreview() {
       <div class="pv-kicker">${ic(isDoc ? 'doc' : 'note')}<span>${kicker}</span></div>
       <h1 class="pv-title">${it.pinned ? `<span class="nr-pin">${ic('pin')}</span>` : ''}${esc(it.title || (isDoc ? 'Untitled document' : 'Untitled note'))}</h1>
       <div class="pv-meta"><span>Updated ${esc(pvDate(it.updated))}</span>${it.status ? statusChip(it.status) : ''}${pillarChip(it.pillar)}${att.length ? `<span class="nr-fc">${ic('clip')}${att.length}</span>` : ''}</div>
-      <div class="pv-body doc-body">${body || `<p class="pv-empty">No text yet.</p>`}</div>
+      <div class="pv-body doc-body">${body || `<p class="pv-empty">No text</p>`}</div>
       ${att.length ? `<section class="pv-att"><h2 class="pv-h">${ic('clip')} Attachments <small>${att.length}</small></h2>${att.map(pvAttHtml).join('')}</section>` : ''}
       ${tasks.length ? `<section class="pv-att"><h2 class="pv-h">${ic('tasks')} Linked tasks</h2><div class="pv-tasks">${tasks.map(t => `<button type="button" class="chip" data-pv="task" data-id="${t.id}">${esc(t.title)}</button>`).join('')}</div></section>` : ''}
     </article>
-    ${seq.length > 1 ? `<p class="pv-hint">Swipe or use ← → for the ${i < seq.length - 1 ? 'next' : 'previous'} ${isDoc ? 'document' : 'note'}</p>` : ''}
   </div>`;
 }
 const PV_TEXT = /^(text\/|application\/(json|xml|javascript|x-sh|x-yaml))/;

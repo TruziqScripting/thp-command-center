@@ -56,7 +56,7 @@ async function wgDisable() {
 }
 function wgFetchScript() {
   if (WG.script) return Promise.resolve(WG.script);
-  return fetch(WG.SCRIPT_URL + '?v=29b', { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(t => (WG.script = t));
+  return fetch(WG.SCRIPT_URL + '?v=30', { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(t => (WG.script = t));
 }
 const wgFill = (src, key) => src.replace(/const DEVICE_KEY = "[^"]*";/, `const DEVICE_KEY = "${key}";`);
 async function wgCopy(btn) {
@@ -78,7 +78,7 @@ async function wgCopy(btn) {
 const wgAgo = t => { if (!t) return 'never'; const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); };
 function wgStatusHtml() {
   const s = wgLoad();
-  if (!s.on) return `<span class="wg-dot off"></span><span>Sync off — the widget has no data yet</span>`;
+  if (!s.on) return `<span class="wg-dot off"></span><span>Sync off</span>`;
   return `<span class="wg-dot${s.err ? ' err' : ''}"></span><span>${s.err ? esc(s.err) : 'Synced ' + wgAgo(s.last)}</span>`;
 }
 function wgStatusPaint() { document.querySelectorAll('[data-wgstatus]').forEach(el => { el.innerHTML = wgStatusHtml(); }); }
@@ -86,7 +86,6 @@ function wgStatusPaint() { document.querySelectorAll('[data-wgstatus]').forEach(
 /* Settings card */
 function widgetSettingsCard() {
   return `<section class="card card-pad wg-card">${cardHead('iPhone widget', 'phone', `<a class="btn-outline btn-sm" href="#/widget">Set up ${ic('chev')}</a>`)}
-    <p class="hint">Open tasks and latest notes on your home & lock screen, via the free Scriptable app.</p>
     <div class="wg-status" data-wgstatus>${wgStatusHtml()}</div></section>`;
 }
 
@@ -130,11 +129,7 @@ document.addEventListener('click', e => {
     clearTimeout(b._t); b._t = setTimeout(() => { b.innerHTML = o; }, 2500);
   });
 });
-function viewWidget(mod) {
-  const s = wgLoad();
-  wgFetchScript().catch(() => {});
-  dpFetch().catch(() => {});
-  const steps = [
+const WG_STEPS = [
     ['Installeer Scriptable', 'Download de gratis app <b>Scriptable</b> uit de App Store.'],
     ['Kopieer het script', 'Tik hierboven op <b>Copy widget script</b>. Je persoonlijke sleutel zit er al in, en sync gaat automatisch aan.'],
     ['Nieuw script', 'Open Scriptable, tik op <b>+</b> (rechtsboven), tik op de titel en noem het <b>THP-Widget</b>.'],
@@ -145,26 +140,23 @@ function viewWidget(mod) {
     ['Bij tikken', 'Kies bij <b>When Interacting</b>: <b>Open URL</b> (opent THP in Safari) of <b>Run Script</b> (toont je takenlijst direct in Scriptable — aangeraden, zie tip).'],
     ['Toegangsscherm (optioneel)', 'Houd het toegangsscherm ingedrukt → <b>Pas aan</b> → <b>Toegangsscherm</b> → tik op het widgetvak → <b>Scriptable</b> → kies rond of rechthoekig → tik erop → <b>Script: THP-Widget</b>.']
   ];
-  return `<div class="page-head"><a class="back-link" href="#/m/14">${ic('left')} Settings & Archive</a><div class="eyebrow">${ic('phone')} Settings · Home & lock screen</div><h1 class="h1">iPhone widget</h1>
-    <p class="lead">${esc(mod.desc)}</p></div>
+function viewWidget(mod) {
+  const s = wgLoad();
+  wgFetchScript().catch(() => {});
+  dpFetch().catch(() => {});
+  return `<div class="page-head"><h1 class="h1">iPhone widget</h1></div>
     <section class="card card-pad">${wgPreview()}
       <div class="btn-row wrap wg-actions"><button type="button" class="btn-primary" data-wgact="copy">${ic('copy')} Copy widget script</button>
       <a class="btn-outline" href="${WG.SCRIPT_URL}" target="_blank" rel="noopener">${ic('down')} View script</a></div>
-      <details class="wg-manual"><summary>Copy didn't work? Copy by hand</summary><textarea id="wgScriptText" readonly rows="6" aria-label="Widget script"></textarea></details></section>
+      <details class="wg-manual"><summary>Copy by hand</summary><textarea id="wgScriptText" readonly rows="6" aria-label="Widget script"></textarea></details></section>
     <section class="card card-pad">${cardHead('Daily Pulse — quote widget', 'phone')}
-      <p class="hint">Elke dag een nieuwe THP-quote (60 stuks, Engels of Nederlands), ook offline. Geen sync of sleutel nodig.</p>
       <div class="btn-row wrap"><a class="btn-primary" href="widget/quote.html" target="_blank" rel="noopener">Open Daily Pulse ${ic('chev')}</a>
       <button type="button" class="btn-outline" data-dpcopy>${ic('copy')} Copy script</button>
-      <a class="btn-outline" href="widget/THP-Quote.js" target="_blank" rel="noopener">${ic('down')} View script</a></div>
-      <p class="hint">iPhone: maak in Scriptable een nieuw script <b>THP-Quote</b>, plak het script en kies het bij <b>Wijzig widget</b>. Bij <b>Parameter</b> kun je kleur en taal zetten, bv. <b>nl</b>, <b>dark,nl</b> of <b>offwhite nl</b>.</p></section>
+      <a class="btn-outline" href="widget/THP-Quote.js" target="_blank" rel="noopener">${ic('down')} View script</a></div></section>
     <section class="card card-pad">${cardHead('Widget sync', 'sync', s.on ? `<button type="button" class="btn-ghost btn-sm" data-wgact="sync">${ic('refresh')} Sync now</button>` : '')}
       <div class="wg-status big" data-wgstatus>${wgStatusHtml()}</div>
-      <p class="hint">While the THP app is open, every change is sent within a few seconds — no buttons needed. Only what the widget shows is sent: task titles, status and deadline, and your 5 latest note titles. No descriptions, note text or files. It's stored in your own free Supabase project under a random private key that only this app and your widget script know.</p>
       <div class="btn-row wrap">${s.on ? `<button type="button" class="btn-outline danger" data-wgact="off">${ic('x')} Turn off & delete synced data</button>` : `<button type="button" class="btn-primary" data-wgact="on">${ic('sync')} Turn on sync</button>`}</div></section>
-    <section class="card card-pad">${cardHead('Installeren op je iPhone', 'list')}
-      <ol class="wg-steps">${steps.map(([t, d]) => `<li><b class="wg-st">${t}</b><span>${d}</span></li>`).join('')}</ol>
-      <div class="wg-tip"><b>Tip:</b> iOS bewaart de gegevens van de THP-app op je beginscherm los van Safari. Met <b>Open URL</b> opent de widget Safari, waar je eigen data niet staat. Kies daarom <b>Run Script</b> voor je lijst, en open THP zelf via het app-icoon.</div>
-      <p class="hint">iOS bepaalt zelf wanneer widgets verversen (meestal elke 15–30 minuten). De widget toont de laatste data, ook offline.</p></section>`;
+    <a class="btn-outline" href="#/werkwijze/widget">${ic('info')} Werkwijze</a>`;
 }
 
 /* Auto sync: check for changes every few seconds while the app is open, and when it is hidden */

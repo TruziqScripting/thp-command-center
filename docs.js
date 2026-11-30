@@ -76,7 +76,7 @@ function docRow(d) {
 function viewDocs() {
   const m = location.hash.match(/^#\/doc\/([\w-]+)/);
   if (m) return viewDocEditor(m[1]);
-  const head = `<div class="page-head app-head"><div class="eyebrow">${ic('doc')} THP OS · Docs</div><h1 class="h1">Docs</h1><p class="lead">Documents for everything official: THP Knowledge, guides, briefs and your content library.</p></div>`;
+  const head = `<div class="page-head app-head"><div class="eyebrow">${ic('doc')} THP OS · Docs</div><h1 class="h1">Docs</h1></div>`;
   if (!docsReady) return head + `<div class="card card-pad empty">Loading documents…</div>`;
   const q = ui.dq.trim().toLowerCase();
   const list = DOCS.filter(d => (ui.dFolder === 'All' || (d.folder || 'General') === ui.dFolder) && (ui.dStatus === 'All' || d.status === ui.dStatus) && (!q || (d.title + ' ' + textOf(d.html)).toLowerCase().includes(q)))
@@ -87,7 +87,7 @@ function viewDocs() {
     `<div class="notes-filters"><label class="field">${ic('search')}<input id="dSearch" type="search" placeholder="Search documents" value="${esc(ui.dq)}" autocomplete="off" aria-label="Search documents"></label>
     <select id="dStatus" class="nsel" aria-label="Filter by status">${['All', ...INFO_STATUSES].map(s => `<option value="${s}" ${ui.dStatus === s ? 'selected' : ''}>${s === 'All' ? 'All statuses' : s}</option>`).join('')}</select>${typeof pvToggle === 'function' ? pvToggle('docs') : ''}</div>
     <div class="chips" role="tablist">${['All', ...folders].map(f => `<button type="button" class="chip" role="tab" aria-selected="${ui.dFolder === f}" data-dact="folder" data-v="${esc(f)}">${f === 'All' ? '' : ic('folder')}${esc(f)} <small>${cnt(f)}</small></button>`).join('')}</div>
-    ${groups || `<div class="card card-pad empty">${DOCS.length ? 'No documents match.' : 'No documents yet. Tap “New doc”.'}</div>`}`;
+    ${groups || `<div class="card card-pad empty">${DOCS.length ? 'No results' : 'No documents'}</div>`}`;
 }
 
 /* ---------- Editor ---------- */
@@ -123,7 +123,7 @@ function viewDocEditor(id) {
       ${sel('dPillar', pillarOpts, d.pillar, 'Pillar')}
     </div></section>
     <section class="card card-pad de-sec"><div class="ns-h">${ic('clip')} Attachments <small>${files.length || ''}</small><span class="ns-sp"></span><label class="btn-outline btn-sm">${ic('plus')} Add<input type="file" id="dFile" multiple hidden></label></div>
-      ${files.length ? `<div class="fchips">${files.map(fileChip).join('')}</div>` : '<div class="empty sm">No attachments.</div>'}</section>
+      ${files.length ? `<div class="fchips">${files.map(fileChip).join('')}</div>` : '<div class="empty sm">No attachments</div>'}</section>
     <section class="card card-pad de-sec"><div class="ns-h">${ic('tasks')} Linked tasks & notes</div>
       ${linkedTasks.length || linkedNotes.length ? `<div class="ltasks">${linkedTasks.map(t => `<div class="ltask"><button type="button" class="lt-main" data-dact="topen" data-id="${t.id}">${ic('tasks')}<span class="lt-t">${esc(t.title)}</span>${statusChip(t.status)}</button><button type="button" class="icon-btn sm" data-dact="tunlink" data-id="${t.id}" aria-label="Unlink">${ic('x')}</button></div>`).join('')}
         ${linkedNotes.map(n => `<div class="ltask"><a class="lt-main" href="#/note/${n.id}">${ic('note')}<span class="lt-t">${esc(n.title || 'Untitled note')}</span></a><button type="button" class="icon-btn sm" data-dact="nunlink" data-id="${n.id}" aria-label="Unlink">${ic('x')}</button></div>`).join('')}</div>` : ''}
@@ -293,7 +293,7 @@ function printHtml(title, html) {
 function openSheetMenu(title, opts, eyebrow = 'Docs') {
   const form = $('#modalForm');
   form.innerHTML = `<div class="modal-head"><div><div class="eyebrow-accent">${esc(eyebrow)}</div><h3 class="h2">${esc(title)}</h3></div><button type="button" class="icon-btn" id="xBtn" aria-label="Close">${ic('x')}</button></div>
-    <div class="status-pick">${opts.map((o, i) => `<button type="button" class="sp-opt${o.danger ? ' danger' : ''}" data-i="${i}"><span class="tg-ic">${ic(o.icon)}</span><span>${esc(o.label)}</span>${o.hint ? `<span class="sp-cur">${esc(o.hint)}</span>` : ''}</button>`).join('')}</div>`;
+    <div class="status-pick">${opts.map((o, i) => `<button type="button" class="sp-opt${o.danger ? ' danger' : ''}" data-i="${i}"><span class="tg-ic">${ic(o.icon)}</span><span>${esc(o.label)}</span>${false && o.hint ? `<span class="sp-cur">${esc(o.hint)}</span>` : ''}</button>`).join('')}</div>`;
   form.onsubmit = e => e.preventDefault(); $('#xBtn').onclick = () => $('#modal').close();
   form.querySelectorAll('[data-i]').forEach(b => { b.onclick = () => { $('#modal').close(); opts[+b.dataset.i].run(); }; });
   $('#modal').showModal();

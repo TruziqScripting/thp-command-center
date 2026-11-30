@@ -20,11 +20,10 @@ function feSection(cat) {
   const n = FE.picked.size;
   const acts = `${list.length ? `<button type="button" class="btn-ghost btn-sm" data-fe="${FE.sel ? 'selcancel' : 'select'}">${FE.sel ? 'Cancel' : `${ic('check')} Select`}</button>` : ''}<label class="btn-outline btn-sm">${ic('plus')} Add files<input type="file" id="libFile" multiple hidden></label>`;
   return `<section class="card card-pad note-files">${cardHead('Files', 'clip', acts)}
-    <p class="hint">${list.length} files from notes, docs, the Converter and the Downloader — stored on this device. Tap ✎ to rename, re-categorise, tag or replace a file.</p>
     ${FE.sel ? `<div class="fe-bulk"><label class="fe-all"><input type="checkbox" data-fe="all" ${n && n === list.length ? 'checked' : ''}> <span><b>${n}</b> selected</span></label><span class="ns-sp"></span>
       <select class="nsel sm" data-fe="move" aria-label="Move selected to category" ${n ? '' : 'disabled'}><option value="">Move to…</option>${FILE_CATS.map(c => `<option>${c}</option>`).join('')}</select>
       <button type="button" class="btn-outline btn-sm danger" data-fe="bulkdel" ${n ? '' : 'disabled'}>${ic('trash')} Delete</button></div>` : ''}
-    ${list.length ? `<div class="nf-list">${list.map(feRow).join('')}</div>` : `<div class="empty">No stored files${cat === 'All' ? '' : ' in ' + esc(cat)}</div>`}</section>`;
+    ${list.length ? `<div class="nf-list">${list.map(feRow).join('')}</div>` : `<div class="empty">No files</div>`}</section>`;
 }
 /* simple confirm dialog in the app style */
 function feConfirm(title, body, okLabel) {
@@ -62,9 +61,9 @@ function feEdit(f) {
     <div class="fields">
       <label>File name<input name="name" value="${esc(f.name)}" required autocomplete="off"></label>
       <label>Category<select name="cat">${FILE_CATS.map(c => `<option ${c === (f.cat || 'Documents') ? 'selected' : ''}>${c}</option>`).join('')}</select></label>
-      <label>Tags <small class="hint">comma separated</small><input name="tags" value="${esc((f.tags || []).join(', '))}" placeholder="e.g. lookbook, 2026" autocomplete="off"></label>
+      <label>Tags<input name="tags" value="${esc((f.tags || []).join(', '))}" placeholder="e.g. lookbook, 2026" autocomplete="off"></label>
       <label>Description<textarea name="desc" rows="3">${esc(f.desc || '')}</textarea></label>
-      <label>Replace file <small class="hint">optional — keeps name, tags and links</small><input type="file" name="rep" id="feRep"></label>
+      <label>Replace file<input type="file" name="rep" id="feRep"></label>
     </div>
     <div class="form-acts"><button type="button" class="btn-outline danger" id="feDel">${ic('trash')} Delete</button><span class="spacer"></span><button type="button" class="btn-ghost" id="cancelBtn">Cancel</button><button type="submit" class="btn-primary">Save</button></div>`;
   const nameIn = form.querySelector('[name=name]');
