@@ -223,7 +223,7 @@ function viewDashboard() {
   return `<div class="page-head"><div class="eyebrow">${ic('grid')} Dashboard</div><h1 class="h1">Welcome back, <span class="accent">Omar</span>.</h1></div>
   <section class="card alert-card hero"><div class="alert-row"><div class="icon-box">${ic('bolt')}</div><div class="alert-body">
     <div class="eyebrow-accent">Project THP · Command & Control Center · V3</div>
-    <h2 class="sr-only">THP – The Heart Pulse</h2><span class="logo logo-wordmark hero-word" aria-hidden="true"></span>
+    <h2 class="sr-only">THP – The Heart Pulse</h2>
     <div class="btn-row"><a class="btn-primary" href="#/m/09">${ic('tasks')} Open board</a><button class="btn-outline" data-act="add" data-col="tasks">${ic('plus')} New task</button></div>
   </div></div></section>
   <div class="stats">
