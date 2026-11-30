@@ -71,6 +71,7 @@ const SCHEMAS = {
     { k: 'title', label: 'Title', type: 'text', req: true },
     { k: 'notes', label: 'Notes', type: 'textarea' },
     { k: 'status', label: 'Status', type: 'select', options: ITEM_STATUSES },
+    { k: 'link', label: 'Link', type: 'text' },
     { k: 'pillar', label: 'Pillar', type: 'select', options: pillarOpts }] }
 };
 const schemaFor = col => SCHEMAS[col] || SCHEMAS.item;
@@ -326,10 +327,11 @@ function viewProjects(mod) {
       <div class="prog"><span class="hint">Progress</span><b>${pr}%</b></div><div class="track"><i style="width:${pr}%"></i></div>
       ${p.notes ? `<div class="hint">${esc(p.notes)}</div>` : ''}</section>`; }).join('') || '<div class="card card-pad empty">No projects</div>'}</div>`;
 }
+const itemLink = l => !l ? '' : /^#\//.test(l) ? `<a class="link" href="${esc(l)}">Openen</a>` : /^https:\/\//.test(l) ? `<a class="link" href="${esc(l)}" target="_blank" rel="noopener">Openen</a>` : '';
 function itemList(col, mod) {
   const items = getCol(col);
   return `<section class="card card-pad">${cardHead(`${mod.name} items`, MOD_ICON[mod.id], `<button class="btn-primary btn-sm" data-act="add" data-col="${col}" data-preset-pillar="${mod.pillar || ''}">${ic('plus')} Add</button>`)}
-  <div class="rows">${items.map(it => listRow(col, it, `${it.notes ? `<div class="hint pre">${esc(it.notes)}</div>` : ''}<div class="badges">${statusChip(it.status)}${pillarChip(it.pillar)}</div>`)).join('') || '<div class="empty">No items</div>'}</div></section>`;
+  <div class="rows">${items.map(it => listRow(col, it, `${it.notes ? `<div class="hint pre">${esc(it.notes)}</div>` : ''}<div class="badges">${statusChip(it.status)}${pillarChip(it.pillar)}${itemLink(it.link)}</div>`)).join('') || '<div class="empty">No items</div>'}</div></section>`;
 }
 function viewGeneric(mod) {
   return header(mod) + itemList('m' + mod.id, mod);

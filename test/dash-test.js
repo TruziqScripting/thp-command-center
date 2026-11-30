@@ -5,8 +5,11 @@ const { chromium } = require('playwright'), fs = require('fs'), path = require('
 const APP = path.resolve(process.argv[2] || path.join(__dirname, '..')), OUT = process.argv[3] || '', PORT = +(process.env.PORT || 8993);
 const FIX = process.env.DASH_JSON ? JSON.parse(fs.readFileSync(process.env.DASH_JSON, 'utf8')) : {
   tasks: [{ title: 'Ledenapp compact maken', priority: 'P1', status: 'Planned', owner: 'THP OS & CC' }, { title: 'Ja/nee: voorstel A', priority: 'P1', status: 'Wacht op Omar', owner: 'Omar' },
-    { title: 'Push aanzetten', priority: 'P2', status: 'Planned', owner: 'THP Database' }, { title: 'Prijzen aanleveren', priority: 'P2', status: 'Wacht op Omar', owner: 'Omar' }],
-  news: [{ date: '2026-11-30 21:20', title: 'Logo\'s live' }, { date: '2026-11-30 21:47', title: 'Website compact' }] };
+    { title: 'Push aanzetten (na v46)', priority: 'P2', status: 'Planned', owner: 'THP Database' }, { title: 'Prijzen aanleveren', priority: 'P2', status: 'Wacht op Omar', owner: 'Omar' }],
+  news: [{ date: '2026-11-30 21:20', title: 'Logo\'s live in CC v44' }, { date: '2026-11-30 21:47', title: 'Website compact' }],
+  modules: { '01': [{ title: 'Logo test', notes: 'bron' }, { title: 'Huisstijl', notes: 'zwart-wit' }], '03': [{ title: 'Cursus A', notes: 'concept', status: 'Draft' }], '08': [{ title: 'Project A', status: 'Active' }],
+    '10': [{ title: 'Kennis A', body: 'b', status: 'Final' }], '11': [{ title: 'Bestand A', category: 'Designs' }], '13': [{ title: 'Check A', notes: 'ok' }] } };
+const NMOD = Object.values(FIX.modules || {}).reduce((n, a) => n + a.length, 0);
 const TH = { light: { accent: '#000000', bg: '#ffffff', surface: '#f2f2f2', text: '#000000' }, dark: { accent: '#ffffff', bg: '#000000', surface: '#1c1c1c', text: '#ffffff' } };
 const UID = 'u-admin', ago = m => new Date(Date.now() - m * 60000).toISOString();
 let fails = 0; const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) fails++; };
@@ -72,19 +75,39 @@ function db() { return {
         const n = await p.evaluate(() => ({ imp: !!document.querySelector('[data-dash="import"]'), first: (document.querySelector('.dn-task b') || {}).textContent, pill: !!document.querySelector('.dn-task .dn-pill'),
           news: [...document.querySelectorAll('.dn-news b')].map(x => x.textContent), eco: [...document.querySelectorAll('#dashNu a.dn-row')].map(a => a.getAttribute('href')), badge: (document.querySelector('#dashNu a[href="#/chat"] .dn-badge') || {}).textContent }));
         ok(n.imp, '"Importeren" zichtbaar bij nieuwe taken');
-        ok(n.news.includes('Welkom bij THP') && n.news.length >= 2, 'Nieuws: bron + Feed-posts');
+        ok((process.env.DASH_JSON || n.news.includes('Welkom bij THP')) && n.news.length >= 2, 'Nieuws: bron + Feed-posts');
         ok(['#/chat', '#/leden/feed', 'https://truziqscripting.github.io/thp-members/', '#/ecosystem/widgets', '#/website', 'https://truziqscripting.github.io/thp-website/'].every(h => n.eco.includes(h)), 'Ecosysteem-rijen: chat, feed, ledenapp, widgets, website manager, site, Notion');
         ok(n.badge === '2', 'Chat: 2 ongelezen');
         await shot(p, 'dash-after-light.png');
-        const before = await p.evaluate(() => state.tasks.length);
+        const own = (FIX.modules && FIX.modules['01'] || [])[0];
+        if (own) await p.evaluate(t => { getCol('m01').push({ id: 'own1', title: t, notes: 'van Omar', status: 'Active', created: 1 }); save(); }, own.title);
+        const OSC = ['m01', 'm02', 'm03', 'm04', 'm05', 'm06', 'm07', 'projects', 'knowledge', 'files', 'm12', 'm13', 'm14'];
+        const cnt = () => p.evaluate(c => c.reduce((n, k) => n + getCol(k).length, 0), OSC);
+        const before = await p.evaluate(() => state.tasks.length), mb = await cnt();
         await p.click('[data-dash="import"]'); await p.waitForTimeout(300);
         const a1 = await p.evaluate(() => ({ n: state.tasks.length, first: document.querySelector('.dn-task b').textContent, pill: !!document.querySelector('.dn-task .dn-pill'), imp: !!document.querySelector('[data-dash="import"]') }));
         ok(a1.n === before + FIX.tasks.length && !a1.imp, `import: ${FIX.tasks.length} taken toegevoegd, rij verdwijnt`);
-        ok(a1.pill && /Ja\/nee|Prijzen|Wacht|Resend|Bucket|Lokale/.test(a1.first), 'wacht-op-Omar-taken bovenaan');
+        const ma = await cnt();
+        ok(ma === mb + NMOD - (own ? 1 : 0), `onderdelen: ${ma - mb} rijen toegevoegd in ${Object.keys(FIX.modules || {}).length} onderdelen`);
+        if (own) ok(await p.evaluate(t => getCol('m01').filter(r => r.title === t).length === 1 && getCol('m01').find(r => r.id === 'own1').notes === 'van Omar', own.title), 'rij van Omar met dezelfde titel: niet dubbel, niet overschreven');
+        ok(await p.evaluate(() => { const all = [...state.tasks, ...Object.values(state.items).flat(), ...state.knowledge, ...state.files, ...state.projects].filter(r => r.source === 'os-update');
+          return all.every(r => !/\bv\d{1,3}\b/.test([r.title, r.desc, r.notes, r.body].join(' '))); }), 'geïmporteerde rijen zonder versienummers');
+        if (!process.env.DASH_JSON) {
+          const upd = await p.evaluate(F => { const f = JSON.parse(JSON.stringify(F)); f.modules['01'][1].notes = 'zwart-wit, nieuw'; f.modules['03'][0].notes = 'concept 2';
+            getCol('m03').find(r => r.title === 'Cursus A').notes = 'aangepast door Omar'; THP_DASH.set(f, 'file'); const pl = THP_DASH.plan(); THP_DASH.import();
+            return { pl: pl.map(x => x.op + ':' + x.row.title), h: getCol('m01').find(r => r.title === 'Huisstijl').notes, c: getCol('m03').find(r => r.title === 'Cursus A').notes }; }, FIX);
+          ok(upd.pl.join() === 'upd:Huisstijl' && upd.h === 'zwart-wit, nieuw', 'bronwijziging werkt eigen, onaangepaste rij bij' + (upd.pl.join() === 'upd:Huisstijl' ? '' : ' ' + JSON.stringify(upd)));
+          ok(upd.c === 'aangepast door Omar', 'eigen rij die Omar aanpaste blijft staan');
+          await p.evaluate(F => THP_DASH.set(F, 'kb'), FIX);
+        }
+        ok(a1.pill && await p.evaluate(t => !!state.tasks.find(x => x.title === t && x.waiting), a1.first), 'wacht-op-Omar-taken bovenaan');
         await p.evaluate(() => { state.tasks.find(t => t.id.startsWith('nd-')).status = 'Completed'; THP_DASH.import(); }); await p.waitForTimeout(200);
         ok(await p.evaluate(n => state.tasks.length === n, a1.n), 'opnieuw importeren: niets dubbel');
         ok(await p.evaluate(() => state.tasks.some(t => t.id.startsWith('nd-') && t.status === 'Completed')), 'eigen wijziging (afgerond) blijft staan');
         await shot(p, 'dash-after-import-light.png');
+        if (process.env.OS_SHOTS) { const per = await p.evaluate(() => Object.entries(THP_DASH.cols).map(([m, c]) => [m, getCol(c).filter(r => r.source === 'os-update' || r.source === 'notion-dashboard').length]));
+          console.log('  per onderdeel: ' + per.map(x => x.join(':')).join(' '));
+          for (const [m] of per) { await go(p, '#/m/' + m, '#app'); await p.waitForTimeout(250); await shot(p, `os-${m}.png`); } }
         await go(p, '#/home', '.dn-home'); await shot(p, 'dash-home-light.png', false);
         ok(await p.evaluate(() => !!document.querySelector('.dn-home a[href="#/chat"]') && !/Due today|Overdue|Notes<|Edit\b/.test(document.querySelector('#app').innerText)), 'Home: Nu/Chat-regels, Nederlands');
         await go(p, '#/ecosystem', '.eco-grid'); await shot(p, 'dash-eco-light.png', false);

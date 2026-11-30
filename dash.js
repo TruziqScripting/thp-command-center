@@ -24,10 +24,37 @@ const dPrio = t => ({ P1: 1, P2: 2, P3: 3 })[t.priority] || 4;
 const dTime = s => { const d = new Date(String(s).replace(' ', 'T')); if (isNaN(d)) return ''; const t = new Date(); return d.toDateString() === t.toDateString() ? d.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' }) : d.toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' }); };
 const dFirst = b => { const p = String(b || '').trim().split(/\n{2,}/); return (p.length > 1 && p[0].length <= 90 && !p[0].includes('\n') ? p[0] : p[0].split('\n')[0]).slice(0, 90); };
 
-/* ---- bron + import ---- */
+/* ---- bron + import ----
+   Bron: admin-only kb_docs-rij of een gekozen JSON-bestand { tasks, news, notion, modules: { '01': [rij, …], … } }.
+   Idempotent: vaste id per kolom + titel. Nieuw = toevoegen; een eigen rij (source) die sinds de import niet is aangepast
+   wordt bijgewerkt; rijen van Omar en aangepaste eigen rijen blijven onaangeroerd. Er wordt nooit iets verwijderd. */
+const OS_COL = { '01': 'm01', '02': 'm02', '03': 'm03', '04': 'm04', '05': 'm05', '06': 'm06', '07': 'm07', '08': 'projects', '09': 'tasks', '10': 'knowledge', '11': 'files', '12': 'm12', '13': 'm13', '14': 'm14' };
+const OS_SRC = ['notion-dashboard', 'os-update'];
+const OS_KEYS = { tasks: ['title', 'status', 'deadline', 'pillar', 'desc', 'priority', 'owner', 'waiting', 'notion_url'], knowledge: ['title', 'body', 'status', 'pillar'],
+  files: ['title', 'category', 'link', 'pillar', 'notes'], projects: ['title', 'pillar', 'status', 'progress', 'deadline', 'notes'], item: ['title', 'notes', 'status', 'pillar', 'link'] };
+const osKeys = col => OS_KEYS[col] || OS_KEYS.item;
+const osSum = (col, r) => dHash(JSON.stringify(osKeys(col).map(k => r[k] ?? '')));
+const pick = (v, list, d) => list.includes(v) ? v : d;
+/* geen versienummers in beeld: 'CC v45 / leden v15: …', '(na v46)', 'in CC v44' worden opgeschoond */
+const noVer = (s, cap) => { s = String(s || '').replace(/\s*\((?:na|in|vanaf|met)\s+v\d+\)/gi, '').replace(/^(?:(?:CC|leden|members)\s+v\d+\s*(?:\/\s*)?)+:?\s*/i, '')
+  .replace(/\bleden\s+v\d+\b/gi, 'ledenapp').replace(/\b(CC|ledenapp|members)\s+v\d+\b/gi, '$1').replace(/\s+v\d+(?:\.\d+)?\b/gi, '').replace(/\s{2,}/g, ' ').trim(); return cap ? s.charAt(0).toUpperCase() + s.slice(1) : s; };
+const TASK_MAP = { Done: 'Completed', Klaar: 'Completed', Gedaan: 'Completed', Bezig: 'In Progress' };
+function osRow(col, t, mod) {
+  const S = String, base = { title: noVer(t.title, 1), pillar: t.pillar || (mod && mod.pillar) || '' };
+  if (col === 'tasks') { const wait = /wacht op omar/i.test(t.status || '') || t.owner === 'Omar';
+    return { ...base, status: pick(TASK_MAP[t.status] || t.status, TASK_STATUSES, 'Planned'), deadline: t.deadline || '',
+      desc: [[t.priority, t.owner && 'Eigenaar: ' + t.owner, wait && 'Wacht op Omar'].filter(Boolean).join(' · '), noVer(t.desc), t.notion && 'Notion: ' + t.notion].filter(Boolean).join('\n'),
+      priority: t.priority || '', owner: t.owner || '', waiting: wait, notion_url: t.notion || '' }; }
+  if (col === 'knowledge') return { ...base, body: noVer(t.body || t.notes || ''), status: pick(t.status, INFO_STATUSES, 'Draft') };
+  if (col === 'files') return { ...base, category: pick(t.category, FILE_CATS, 'Documents'), link: t.link || '', notes: noVer(t.notes) };
+  if (col === 'projects') return { ...base, status: pick(t.status, PROJECT_STATUSES, 'Planned'), progress: +t.progress || 0, deadline: t.deadline || '', notes: noVer(t.notes) };
+  return { ...base, notes: noVer(t.notes || t.body), status: pick(t.status, ITEM_STATUSES, 'Active'), link: /^(#\/|https:\/\/)/.test(t.link || '') ? t.link : '' };
+}
 function dashSet(data, from) {
-  if (!data || !Array.isArray(data.tasks || data.news ? (data.tasks || []) : null)) return false;
-  DASH.src = { tasks: data.tasks || [], news: data.news || [], notion: data.notion || '', from, at: Date.now() }; dWr(DASH_KEY, DASH.src); return true;
+  if (!data || typeof data !== 'object') return false;
+  const ok = Array.isArray(data.tasks) || Array.isArray(data.news) || (data.modules && typeof data.modules === 'object');
+  if (!ok) return false;
+  DASH.src = { tasks: data.tasks || [], news: data.news || [], notion: data.notion || '', modules: data.modules || {}, from, at: Date.now() }; dWr(DASH_KEY, DASH.src); return true;
 }
 async function dashLoad(force) {
   if (DASH.busy || !dAdmin() || !navigator.onLine || (!force && Date.now() - DASH.at < 60000)) return;
@@ -36,27 +63,38 @@ async function dashLoad(force) {
   try { DASH.feed = await THP_SB.rest('feed_posts?select=id,body,created_at,announcement,pinned&hidden=eq.false&order=created_at.desc&limit=5'); } catch (e) { DASH.feed = DASH.feed || []; }
   DASH.busy = false; chLoad(); render();
 }
+/* plan: [{ op: 'add'|'upd', col, mod, id, row }] */
 function dashPlan() {
   const src = DASH.src; if (!src) return [];
-  const ids = new Set(state.tasks.map(t => t.id)), titles = new Set(state.tasks.map(t => dNorm(t.title))), seen = new Set();
-  return (src.tasks || []).filter(t => t && t.title).map(t => ({ t, id: 'nd-' + dHash(dNorm(t.title)), n: dNorm(t.title) }))
-    .filter(x => !ids.has(x.id) && !titles.has(x.n) && !seen.has(x.n) && seen.add(x.n))
-    .map(({ t, id }) => { const wait = /wacht op omar/i.test(t.status || '') || t.owner === 'Omar';
-      return { id, created: Date.now(), title: String(t.title).trim(), status: TASK_STATUSES.includes(t.status) ? t.status : 'Planned', deadline: t.deadline || '', pillar: '',
-        desc: [t.priority, t.owner && 'Eigenaar: ' + t.owner, wait && 'Wacht op Omar', t.notion && 'Notion: ' + t.notion].filter(Boolean).join('\n'),
-        priority: t.priority || '', owner: t.owner || '', waiting: wait, notion_url: t.notion || '', source: 'notion-dashboard' }; });
+  const want = []; const mods = src.modules || {};
+  (src.tasks || []).forEach(t => want.push(['09', t]));
+  Object.keys(OS_COL).forEach(m => (Array.isArray(mods[m]) ? mods[m] : []).forEach(t => want.push([m, t])));
+  const out = [], seen = new Set();
+  want.forEach(([m, t]) => {
+    if (!t || !t.title) return;
+    const col = OS_COL[m], mod = MODULES.find(x => x.id === m), row = osRow(col, t, mod), n = dNorm(row.title), k = dNorm(t.key || t.title), key = col + '|' + k;
+    if (seen.has(key)) return; seen.add(key);
+    const id = 'nd-' + dHash(col === 'tasks' ? k : col + '|' + k), list = getCol(col), sum = osSum(col, row);
+    const cur = list.find(r => r.id === id);
+    if (cur) { if (OS_SRC.includes(cur.source) && cur.osh && cur.osh === osSum(col, cur) && cur.osh !== sum) out.push({ op: 'upd', col, mod: m, id, row: { ...row, osh: sum } }); return; }
+    if (list.some(r => dNorm(r.title) === n)) return;
+    out.push({ op: 'add', col, mod: m, id, row: { id, created: Date.now(), ...row, source: 'os-update', osh: sum } });
+  });
+  return out;
 }
+const planText = p => { const a = p.filter(x => x.op === 'add').length, u = p.length - a; return [a && a + ' nieuw', u && u + ' bijgewerkt'].filter(Boolean).join(' · '); };
 function dashImport() {
-  const add = dashPlan(); if (!add.length) return THP.ui.toast('Alles staat er al in', { type: 'info' });
-  add.forEach(t => state.tasks.push(t)); save(); render();
+  const plan = dashPlan(); if (!plan.length) return THP.ui.toast('Alles staat er al in', { type: 'info' });
+  plan.forEach(x => { const list = getCol(x.col); if (x.op === 'add') list.push(x.row); else { const r = list.find(o => o.id === x.id); if (r) Object.assign(r, x.row, { updated: Date.now() }); } });
+  save(); render();
   if (window.THP_SYNC && THP_SYNC.enabled()) setTimeout(() => THP_SYNC.now(), 500);
-  THP.ui.toast(`${add.length} ${add.length === 1 ? 'taak' : 'taken'} geïmporteerd`, { type: 'ok' });
+  THP.ui.toast('Bijgewerkt: ' + planText(plan), { type: 'ok' });
 }
 async function dashFile(file) {
   let j; try { j = JSON.parse(await file.text()); } catch (e) { return THP.ui.alert({ title: 'Importeren', message: 'Geen geldig JSON-bestand.' }); }
-  if (!dashSet(j, 'file')) return THP.ui.alert({ title: 'Importeren', message: 'Geen taken of nieuws gevonden.' });
-  const n = dashPlan().length;
-  if (n && await THP.ui.confirm({ title: 'Importeren', message: `${n} nieuwe ${n === 1 ? 'taak' : 'taken'}`, confirm: 'Importeren' })) dashImport(); else render();
+  if (!dashSet(j, 'file')) return THP.ui.alert({ title: 'Importeren', message: 'Geen taken, nieuws of onderdelen gevonden.' });
+  const p = dashPlan();
+  if (p.length && await THP.ui.confirm({ title: 'Importeren', message: planText(p), confirm: 'Importeren' })) dashImport(); else render();
 }
 
 /* ---- weergave ---- */
@@ -68,7 +106,7 @@ function dashOpen() {
   return state.tasks.filter(t => t.status !== 'Completed').sort((a, b) => (dWait(b) - dWait(a)) || (dPrio(a) - dPrio(b)) || ((b.status === 'In Progress') - (a.status === 'In Progress')) || ((b.created || 0) - (a.created || 0)));
 }
 function dashNews() {
-  const n = ((DASH.src && DASH.src.news) || []).map(x => ({ title: x.title, at: String(x.date || '').replace(' ', 'T'), href: '' }));
+  const n = ((DASH.src && DASH.src.news) || []).map(x => ({ title: noVer(x.title, 1), at: String(x.date || '').replace(' ', 'T'), href: '' }));
   const f = (DASH.feed || []).map(p => ({ title: dFirst(p.body), at: p.created_at, href: '#/leden/feed', feed: true }));
   return n.concat(f).filter(x => x.title).sort((a, b) => new Date(b.at) - new Date(a.at)).slice(0, 5);
 }
@@ -78,8 +116,8 @@ function dashNu() {
   const plan = dashPlan(), open = dashOpen(), wait = open.filter(dWait).length, news = dashNews(), un = chUnread();
   const notion = dashNotion();
   return `<section class="card dn-card" id="dashNu"><div class="dn-h"><h2 class="h2">${ic('bolt')}Nu</h2></div>
-    ${plan.length ? dRow({ icon: ic('dl'), title: 'Importeren', sub: `${plan.length} nieuwe ${plan.length === 1 ? 'taak' : 'taken'}`, attrs: ' data-dash="import"', cls: 'dn-imp' }) : ''}
-    ${!DASH.src ? `<label class="dn-row dn-file"><span class="dn-ic">${ic('upload')}</span><span class="dn-tx"><b>Taken & nieuws</b><small>Bestand kiezen</small></span>${ic('chev', 'dn-go')}<input type="file" id="dashFile" accept=".json,application/json" hidden></label>` : ''}
+    ${plan.length ? dRow({ icon: ic('dl'), title: 'Importeren', sub: planText(plan), attrs: ' data-dash="import"', cls: 'dn-imp' }) : ''}
+    ${!plan.length ? `<label class="dn-row dn-file"><span class="dn-ic">${ic('upload')}</span><span class="dn-tx"><b>Bijwerken</b><small>Bestand kiezen</small></span>${ic('chev', 'dn-go')}<input type="file" id="dashFile" accept=".json,application/json" hidden></label>` : ''}
     <div class="dn-sec"><span>Taken</span>${wait ? `<small>${wait} wacht op jou</small>` : ''}</div>
     <div class="dn-list">${open.slice(0, 6).map(t => `<button type="button" class="dn-row dn-task" data-act="edit" data-col="tasks" data-id="${esc(t.id)}"><span class="dn-ic">${taskCircle(t.status)}</span><span class="dn-tx"><b>${esc(t.title)}</b></span>${dWait(t) ? '<span class="dn-pill">Omar</span>' : t.priority ? `<span class="dn-p">${esc(t.priority)}</span>` : ''}</button>`).join('') || '<div class="dn-empty">Geen open taken</div>'}
       ${dRow({ icon: ic('tasks'), title: 'Alle taken', href: '#/m/09', right: dCount(open.length), attrs: ' data-tf="All"' })}</div>
@@ -98,9 +136,9 @@ function dashNu() {
 /* compacte regels op Home */
 function dashHomeRows() {
   if (dAdmin()) dashLoad();
-  const open = dashOpen(), wait = open.filter(dWait).length, un = chUnread(), plan = dashPlan().length, news = dashNews()[0];
+  const open = dashOpen(), wait = open.filter(dWait).length, un = chUnread(), plan = planText(dashPlan()), news = dashNews()[0];
   return `<section class="card dn-card dn-home"><div class="dn-list">
-    ${dRow({ icon: ic('bolt'), title: 'Nu', href: '#/m/00', sub: [wait ? wait + ' wacht op jou' : open.length + ' open', plan ? plan + ' nieuw' : ''].filter(Boolean).join(' · ') })}
+    ${dRow({ icon: ic('bolt'), title: 'Nu', href: '#/m/00', sub: [wait ? wait + ' wacht op jou' : open.length + ' open', plan].filter(Boolean).join(' · ') })}
     ${dRow({ icon: ic('chat'), title: 'Chat', href: '#/chat', right: un ? `<span class="dn-badge">${un}</span>` : '' })}
     ${news ? dRow({ icon: ic('feed'), title: news.title, href: '#/m/00', sub: dTime(news.at) }) : ''}</div></section>`;
 }
@@ -168,4 +206,4 @@ document.addEventListener('submit', async e => {
 window.addEventListener('hashchange', () => { if (chAlias()) return; clearInterval(chPoll); chPoll = null; const m = location.hash.match(/^#\/chat\/([\w-]+)/); if (m) chPoll = setInterval(() => { if (document.visibilityState === 'visible') chThread(m[1], true); }, 15000); });
 if (window.THP_SB) THP_SB.onChange(() => { DASH.at = 0; DASH.chAt = 0; DASH.chats = null; DASH.th = null; });
 THP_APPS.push({ id: 'chat', category: 'core', parent: 'ecosystem', name: 'Chat', icon: 'chat', route: '#/chat', entry: 'viewChats', match: /^#\/chat(\/|$)/, desc: 'Leden ↔ leader' });
-window.THP_DASH = { load: dashLoad, plan: dashPlan, import: dashImport, set: dashSet, chats: chLoad };
+window.THP_DASH = { cols: OS_COL, load: dashLoad, plan: dashPlan, import: dashImport, set: dashSet, chats: chLoad };
