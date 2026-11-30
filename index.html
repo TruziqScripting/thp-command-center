@@ -6,9 +6,9 @@
 <title>THP Command Center</title>
 <meta name="description" content="THP – The Heart Pulse · Project THP V3 Command & Control Center">
 <meta name="theme-color" content="#ffffff">
-<link rel="manifest" href="manifest.webmanifest?v=15">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=15">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=15">
+<link rel="manifest" href="manifest.webmanifest?v=16">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=16">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=16">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -17,8 +17,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="styles.css?v=15">
-<script src="theme.js?v=15"></script>
+<link rel="stylesheet" href="styles.css?v=16">
+<script src="theme.js?v=16"></script>
 </head>
 <body>
 <aside class="drawer" id="drawer" aria-hidden="true">
@@ -52,6 +52,6 @@
 function thpHardReload(){var done=function(){location.reload()};try{Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}):0,window.caches?caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}):0]).then(done,done)}catch(e){done()}}
 window.addEventListener('error',function(e){var a=document.getElementById('app');if(a&&a.querySelector('.boot')){a.innerHTML='<div class="boot"><b>Could not start the app.</b><p class="hint">'+String(e.message||'Unknown error').replace(/</g,'&lt;')+'</p><button type="button" class="btn-primary btn-sm" onclick="thpHardReload()">↻ Refresh app</button></div>'}});
 </script>
-<script src="app.js?v=15"></script>
+<script src="app.js?v=16"></script>
 </body>
 </html>
