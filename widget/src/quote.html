@@ -121,13 +121,13 @@ html.bare body,html.bare .cf,html.bare .cf-stage{background:none!important;paddi
 <script>
 (function () {
   'use strict';
-  /* 60 original THP quotes: [theme, English, Nederlands]. Themes follow THP's Moment · Shock · Pulse and core values. */
+  /* PROJECT THP — 50 Official Quotes v1.0: [chapter, English, Nederlands]. English is verbatim; chapters are the themes. */
   var QUOTES = /*QUOTES*/;
   /* "Daily Pulse", the tagline and the brand terms Moment/Shock/Pulse stay English on purpose. */
   var L10N = {
     en: { months: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], days: ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], no: 'No.', themes: {} },
     nl: { months: ['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'], days: ['zo','ma','di','wo','do','vr','za'], no: 'Nr.',
-          themes: { Awareness: 'Bewustzijn', Growth: 'Groei', Authenticity: 'Echtheid', Connection: 'Verbinding', Legacy: 'Nalatenschap' } }
+          themes: { 'The Pulse': 'De Pulse', 'The Shock': 'De Shock', 'The Movement': 'De Beweging', 'The Inner War': 'De Innerlijke Strijd', 'The Evolution': 'De Evolutie' } }
   };
   /* Page texts, in the chosen language */
   var UI = {
@@ -150,7 +150,7 @@ html.bare body,html.bare .cf,html.bare .cf-stage{background:none!important;paddi
                   'Draai het één keer om de preview te zien.',
                   'Houd je beginscherm ingedrukt → <b>+</b> → <b>Scriptable</b> → kies een formaat → <b>Wijzig widget</b> → Script: <b>THP-Quote</b>.'] }
   };
-  var STEP = 37; /* coprime with 60 → every quote shows exactly once per 60-day cycle, neighbours differ */
+  var STEP = 37; /* coprime with 50 → every quote shows exactly once per 50-day cycle, neighbours differ */
   var OPTS = { lang: ['en', 'nl'], theme: ['auto', 'dark', 'light', 'offwhite'], size: ['small', 'medium', 'large'] };
   var DEFAULTS = { lang: 'en', theme: 'dark', size: 'large' };
   var STORE = 'thp-dailypulse-v1';
@@ -191,6 +191,8 @@ html.bare body,html.bare .cf,html.bare .cf-stage{background:none!important;paddi
     var max = { small: 58, medium: 92, large: 120 }[state.size];
     t.style.fontSize = '';
     if (text.length > max) t.style.fontSize = (parseFloat(getComputedStyle(t).fontSize) * Math.max(0.72, max / text.length)).toFixed(1) + 'px';
+    /* long words ("unconsciousness") on the small widget: step down until nothing sticks out */
+    for (var k = 0, bd = el.querySelector('.tq-body'); k < 8 && (t.scrollWidth > t.clientWidth + 1 || bd.scrollHeight > bd.clientHeight + 1); k++) t.style.fontSize = (parseFloat(getComputedStyle(t).fontSize) * 0.94).toFixed(1) + 'px';
     document.getElementById('tqTheme').textContent = L.themes[q[0]] || q[0];
     document.getElementById('tqNo').textContent = L.no + ' ' + String(i + 1).padStart(2, '0') + ' / ' + QUOTES.length;
     var de = document.getElementById('tqDate');
