@@ -41,7 +41,7 @@ function osHide(id, hide) { const s = osLoad(), h = new Set(s.hidden || []); hid
 
 /* Lazy add-on code: heavy add-ons load on first open (all are precached by the SW for offline). */
 const THP_V = ((document.currentScript && /[?&]v=(\w+)/.exec(document.currentScript.src)) || [])[1] || '';
-const LAZY = { convert: ['convert.js'], dl: ['convert.js', 'dl.js'], kb: ['kb.js'], werkwijze: ['convert.js', 'dl.js', 'werkwijze.js'], leden: ['leden.js'] };
+const LAZY = { convert: ['convert.js'], dl: ['convert.js', 'dl.js'], kb: ['kb.js'], werkwijze: ['convert.js', 'dl.js', 'werkwijze.js'], leden: ['leden.js'], cloud: ['cloud.js'], brand: ['brandkit.js'] };
 const _lz = {}, LZ = {};
 function thpLoad(src) {
   return _lz[src] || (_lz[src] = new Promise((ok, no) => { const s = document.createElement('script'); s.src = src + (THP_V ? '?v=' + THP_V : ''); s.async = false;
@@ -72,6 +72,8 @@ function osParent(mod, h) {
   if (/^#\/convert\/\w/.test(h)) return { href: '#/convert', label: 'Converter' };
   if (/^#\/leden\/m\//.test(h)) return { href: '#/leden', label: 'Leden' };
   if (/^#\/cloud\/./.test(h)) return { href: '#/cloud', label: 'Cloud' };
+  if (/^#\/brand\/./.test(h)) return { href: '#/brand', label: 'Brand Kit' };
+  if (/^#\/m\/14\/./.test(h)) return { href: '#/m/14', label: 'Settings' };
   if (mod.id === 'widget') return { href: '#/m/14', label: 'Settings' };
   if (/^#\/werkwijze\/widget/.test(h)) return { href: '#/widget', label: 'Widget' };
   if (mod.id === 'werkwijze') return { href: '#/m/14', label: 'Settings' };
@@ -104,8 +106,8 @@ function viewHome() {
         <a href="#/notes"><b>${typeof NOTES !== 'undefined' ? NOTES.length : 0}</b><span>Notes</span></a>
         <a href="#/docs"><b>${typeof DOCS !== 'undefined' ? DOCS.length : 0}</b><span>Docs</span></a>
       </div></section>
-    ${OS_CATS.map(cat => { const l = list.filter(a => appCat(a) === cat.id); return l.length ? `<div class="hub-sec"><span>${cat.name}</span></div><div class="hub-grid" data-cat="${cat.id}">${l.map(a => `<a class="hub-tile${a.wide ? ' wide' : ''}" href="${a.route}" data-app="${a.id}">
-      <span class="ht-ic">${ic(a.icon)}</span><span class="ht-tx"><b>${esc(a.name)}</b>${appLine(a) ? `<small>${esc(appLine(a))}</small>` : ''}</span><span class="ht-go">${ic('chev')}</span></a>`).join('')}</div>` : ''; }).join('')}
+    ${OS_CATS.map(cat => { const l = list.filter(a => appCat(a) === cat.id); return l.length ? `<div class="hub-sec"><span>${cat.name}</span></div><div class="thp-grid hub-grid" data-cat="${cat.id}">${l.map(a => `<a class="thp-tile hub-tile${a.wide ? ' thp-tile--wide' : ''}" href="${a.route}" data-app="${a.id}">
+      <span class="thp-tile__icon">${ic(a.icon)}</span><span class="thp-tile__label">${esc(a.name)}</span>${appLine(a) ? `<span class="thp-tile__sub">${esc(appLine(a))}</span>` : ''}${a.wide ? `<span class="ht-go">${ic('chev')}</span>` : ''}</a>`).join('')}</div>` : ''; }).join('')}
     ${hidden.length ? `<p class="hint hub-hidden">${hidden.length} hidden</p>` : ''}`;
 }
 

@@ -117,6 +117,14 @@ The app is now a small **OS / launcher** (`#/home`): status bar, glance card, ap
   - YouTube, TikTok, Instagram, Facebook, Vimeo, SoundCloud → "Video niet beschikbaar" + thumbnail/cover saved as JPG. No protection circumvention.
 - `supabase/functions/thp-media` v3: returns `media` (real files), `images` (thumbnails/covers) and `videoBlocked`.
 
+## v38 — Account, Cloud, Meldingen, Brand Kit, platform hardening
+- Login gate (admin) after the first sign-in; magic-link/recovery redirect back to the CC; HIBP + 10-char password rule.
+- Sync of tasks/notes/docs/files to `admin_items` (LWW, soft-delete, never overwrites local on first sync); Cloud app on the private `admin-cloud` bucket.
+- Settings as an iOS grouped list; Meldingen (Web Push via `push_subscriptions` + `notification_settings`, local reminders); THP.ui dialogs (no native confirm/alert/prompt).
+- Shared tile component (`tiles.css`), black iOS status bar, self-hosted brand fonts (`assets/fonts`, licenses included), brand tokens.
+- Brand Kit viewer/editor on `kb_docs` (sanitized markdown, versioned saves).
+- Strict CSP (no inline scripts/handlers), release gate `test/gate.sh` (smoke + suites + RLS when `SUPABASE_DB_URL` is set).
+
 ## v37 — Leden (admin) + THP Academy structure
 
 - New core app **Leden** (`leden.js`, lazy): admin-only members dashboard on the THP member database. KPIs from `rpc('admin_stats')`, member list from `rpc('admin_members')` (search; filter by role, pillar, plan), member detail with `rpc('admin_member_progress')` (THP Tools counts per tool, habit streaks and checks, to-do/note counts — never content), role/membership/membership_until via `PATCH profiles`, feed composer (`feed_posts`, whole community or one pillar, announcement/pinned), moderation (hide/unhide/delete posts and comments, delete chat messages) and the deletion-request queue.

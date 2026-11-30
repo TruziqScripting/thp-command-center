@@ -97,7 +97,7 @@ let state;
 try { state = JSON.parse(localStorage.getItem(KEY)) || seed(); } catch { state = seed(); }
 state.items = state.items || {};
 ['tasks', 'knowledge', 'files', 'projects'].forEach(k => { state[k] = state[k] || []; });
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { alert('Could not save: ' + e.message); } };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { THP.ui.toast('Opslaan mislukt: ' + e.message, { type: 'err' }); } };
 save();
 function getCol(col) {
   if (col.startsWith('m')) { return state.items[col] = state.items[col] || []; }
@@ -244,7 +244,7 @@ function viewDashboard() {
   return `<div class="page-head dash-head"><h1 class="h1">Dashboard</h1></div>
   ${todayCard().replace('<div class="tc-actions">', status + '<div class="tc-actions">')}
   <section class="card card-pad dash-sec">${cardHead('Modules', 'grid', badge('15'))}
-    <div class="mod-grid">${MODULES.filter(m => m.id !== '00').map(m => { const n = pn(m.id); return `<a class="mod-t" href="#/m/${m.id}"><span class="mt-top"><span class="mt-ic">${ic(MOD_ICON[m.id])}</span><span class="mt-n">${n ? `<i class="mt-c" aria-label="${n} linked">${n}</i>` : ''}${m.id}</span></span><b>${esc(m.name.replace(/ Center$/, ''))}</b></a>`; }).join('')}</div></section>
+    <div class="thp-grid thp-grid--sm">${MODULES.filter(m => m.id !== '00').map(m => { const n = pn(m.id); return `<a class="thp-tile mod-t" href="#/m/${m.id}"><span class="thp-tile__icon">${ic(MOD_ICON[m.id])}</span><span class="mt-n">${n ? `<i class="mt-c" aria-label="${n} linked">${n}</i>` : ''}${m.id}</span><span class="thp-tile__label">${esc(m.name.replace(/ Center$/, ''))}</span></a>`; }).join('')}</div></section>
   ${recentNotesCard()}
   <details class="card dash-sys"><summary>${ic('db')}<span><b>System</b><small>15 modules · 9 databases · ${records} records · 4 pillars</small></span>${ic('chev')}</summary>
     <div class="rows">${DATABASES.map(d => `<div class="row-item"><span class="ri-ic">${ic('db')}</span><div class="ri-main"><div class="ri-t">${esc(d.name)}</div></div>${badge(String(dbCount(d)), dbCount(d) ? 'accent' : 'grey')}</div>`).join('')}</div></details>`;
@@ -335,8 +335,9 @@ function viewGeneric(mod) {
   return header(mod) + itemList('m' + mod.id, mod);
 }
 function viewSettings(mod) {
+  if (typeof viewSettingsList === 'function') return viewSettingsList(mod);
   const total = DATABASES.reduce((n, d) => n + dbCount(d), 0);
-  return header(mod) + themeSection() + (typeof widgetSettingsCard === 'function' ? widgetSettingsCard() : '') + `<section class="card card-pad">${cardHead('Data & backup', 'db')}
+  return header(mod) + (typeof acctCard === 'function' ? acctCard() : '') + themeSection() + (typeof widgetSettingsCard === 'function' ? widgetSettingsCard() : '') + `<section class="card card-pad">${cardHead('Data & backup', 'db')}
     <div class="hint">${total} records · ${NOTES.length} notes · ${NFILES.length} files · <span id="storageUsed2"></span></div>
     <div class="btn-row wrap"><button class="btn-primary" data-act="export-all">${ic('down')} Export all data (ZIP)</button>
     <button class="btn-outline" data-act="export">${ic('down')} Export JSON (no files)</button>
@@ -408,8 +409,8 @@ function openForm(col, id, presets = {}) {
     save(); $('#modal').close(); render();
   };
   $('#cancelBtn').onclick = $('#xBtn').onclick = () => $('#modal').close();
-  if (rec) $('#delBtn').onclick = () => {
-    if (!confirm(`Delete “${rec.title}”?`)) return;
+  if (rec) $('#delBtn').onclick = async () => {
+    if (!await THP.ui.confirm({ title: `Delete “${rec.title}”?`, confirm: 'Delete', cancel: 'Cancel', danger: true })) return;
     list.splice(list.indexOf(rec), 1); save(); $('#modal').close(); render();
   };
   $('#modal').showModal();
@@ -443,24 +444,24 @@ document.addEventListener('click', e => {
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `thp-backup-${today()}.json`; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   } else if (act === 'export-all') {
-    b.disabled = true; exportAllZip().catch(err => alert('Export failed: ' + err.message)).finally(() => { b.disabled = false; });
+    b.disabled = true; exportAllZip().catch(err => THP.ui.alert({ title: 'Export failed', message: err.message })).finally(() => { b.disabled = false; });
   } else if (act === 'reset') {
-    if (confirm('Reset all data to the starter content? This cannot be undone.')) { state = seed(); save(); render(); }
+    THP.ui.confirm({ title: 'Reset all data?', message: 'Back to the starter content. This cannot be undone.', confirm: 'Reset', cancel: 'Cancel', danger: true }).then(ok => { if (ok) { state = seed(); save(); render(); } });
   }
 });
 document.addEventListener('change', e => {
   if (e.target.id !== 'importFile' || !e.target.files[0]) return;
   const file = e.target.files[0]; e.target.value = '';
   if (/\.zip$/i.test(file.name) || /zip/.test(file.type)) {
-    importZip(file).then(ok => { if (ok) { render(); alert('Backup imported.'); } }).catch(err => alert('Import failed: ' + err.message));
+    importZip(file).then(ok => { if (ok) { render(); THP.ui.toast('Backup imported', { type: 'ok' }); } }).catch(err => THP.ui.alert({ title: 'Import failed', message: err.message }));
     return;
   }
   file.text().then(async txt => {
     const d = JSON.parse(txt);
     if (!d || !Array.isArray(d.tasks)) throw new Error('Not a THP backup file');
-    if (!confirm('Replace all current data with this backup?')) return;
-    const { theme, notes, ...rest } = d; state = { ...seed(), ...rest, items: d.items || {} }; save(); if (Array.isArray(notes)) await importNotesFromJson(notes); if (theme) { THPTheme.save(THPTheme.apply(theme)); } render(); alert('Backup imported.');
-  }).catch(err => alert('Import failed: ' + err.message));
+    if (!await THP.ui.confirm({ title: 'Replace all current data?', message: 'With the data in this backup.', confirm: 'Replace', cancel: 'Cancel', danger: true })) return;
+    const { theme, notes, ...rest } = d; state = { ...seed(), ...rest, items: d.items || {} }; save(); if (Array.isArray(notes)) await importNotesFromJson(notes); if (theme) { THPTheme.save(THPTheme.apply(theme)); } render(); THP.ui.toast('Backup imported', { type: 'ok' });
+  }).catch(err => THP.ui.alert({ title: 'Import failed', message: err.message }));
 });
 document.addEventListener('input', e => {
   if (e.target.dataset && e.target.dataset.color) { setTheme({ ...THPTheme.load(), [e.target.dataset.color]: e.target.value }, false); return; }

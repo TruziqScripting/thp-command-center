@@ -1,4 +1,4 @@
-/* THP Tools (onder THP Academy): 01 Pulse Mapping · 02 Challenges · 03 Moment Timeline · 04 Pulse Trigger Journal · 05 Story Reflection · 06 Daily Reflection.
+/* THP Tools (onder THP Academy): 01 Pulse Mapping · 02 Challenges · 03 Moment Timeline · 04 Pulse Trigger Journal · 05 Story Reflection Page · 06 Daily Reflection.
    Self-contained: gebruikt alleen window.ACADEMY_HOST (opslag, render, modal, iconen/escape) en ACADEMY_DATA. Exporteert window.ACADEMY. */
 (() => {
 'use strict';
@@ -53,6 +53,11 @@ const SHORT = { day: 'numeric', month: 'short', year: 'numeric' };
 const shift = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return today(d); };
 const seg = i => location.hash.split('?')[0].split('/')[i] || '';
 const snip = (s, n = 120) => { s = String(s || '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
+/* Dialogen via de host (ACADEMY_HOST.ui, THPM.ui of THP.ui: confirm/alert/prompt/toast, Promise); anders een eigen sheet. Nooit native. */
+const ui = () => H.ui || (window.THPM && THPM.ui) || (window.THP && THP.ui) || thpUiFallback();
+const ask = (title, message) => ui().confirm({ title, message, confirm: 'Verwijderen', cancel: 'Annuleren', danger: true });
+const stName = s => label(s.title, ...Object.values(s.steps || {}), fdate(s.date));
+const label = (...a) => a.map(x => snip(x, 40)).find(Boolean) || 'dit item';   // naam zonder titel: eerste woorden of de datum
 const filled = v => String(v || '').trim() !== '';
 const tally = (arr, key) => { const m = {}; arr.forEach(x => [].concat(x[key]).forEach(v => { v = String(v || '').trim(); if (v) m[v] = (m[v] || 0) + 1; })); return Object.entries(m).sort((a, b) => b[1] - a[1]); };
 const rm = (arr, x) => { const i = arr.indexOf(x); if (i >= 0) arr.splice(i, 1); };
@@ -71,13 +76,13 @@ const notFound = (icon, nr, title, what, back) => `${head(icon, nr, title)}${emp
 
 /* Formulier in de host-modal */
 function form({ eb, title, fields, rec = {}, save, del, delLabel = 'Verwijderen', extra = '' }) {
-  const dlg = H.modal(), f = dlg.querySelector('form');
+  const dlg = H.modal(), f = dlg.querySelector('form'); f.classList.add('ac-form'); dlg.addEventListener('close', () => f.classList.remove('ac-form'), { once: true });
   const fld = x => {
     const v = rec[x.k] ?? x.def ?? '', lab = esc(x.label) + (x.hint ? ` <small class="ac-fh">${esc(x.hint)}</small>` : ''), ph = `placeholder="${esc(x.ph || '')}"`;
     switch (x.type) {
       case 'textarea': return `<label>${lab}<textarea name="${x.k}" ${ph}>${esc(v)}</textarea></label>`;
       case 'select': return `<label>${lab}<select name="${x.k}">${x.options.map(o => { const [ov, ol] = [].concat(o, o); return `<option value="${esc(ov)}"${String(ov) === String(v) ? ' selected' : ''}>${esc(ol)}</option>`; }).join('')}</select></label>`;
-      case 'range': return `<label>${lab} <output class="ac-out">${esc(v)}</output><input name="${x.k}" type="range" min="${x.min}" max="${x.max}" value="${esc(v)}" oninput="this.previousElementSibling.value=this.value"></label>`;
+      case 'range': return `<label>${lab} <output class="ac-out">${esc(v)}</output><input name="${x.k}" type="range" min="${x.min}" max="${x.max}" value="${esc(v)}" data-ac-range></label>`;
       case 'chips': return `<fieldset class="ac-chipset"><legend>${lab}</legend><div class="ac-chips">${x.options.map(o => `<label class="ac-ck"><input type="checkbox" name="${x.k}" value="${esc(o)}"${[].concat(v).includes(o) ? ' checked' : ''}><span>${esc(o)}</span></label>`).join('')}</div></fieldset>`;
       default: return `<label>${lab}<input name="${x.k}" type="${x.type || 'text'}" value="${esc(v)}" ${ph}${x.req ? ' required' : ''}${x.list ? ` list="dl-${x.k}"` : ''} autocomplete="off">${x.list ? `<datalist id="dl-${x.k}">${x.list.map(o => `<option value="${esc(o)}">`).join('')}</datalist>` : ''}</label>`;
     }
@@ -92,13 +97,13 @@ function form({ eb, title, fields, rec = {}, save, del, delLabel = 'Verwijderen'
     if (!fields.some(x => x.req && !d[x.k])) done(save(d));
   };
   f.querySelector('#acCancel').onclick = () => dlg.close();
-  if (del) f.querySelector('#acDel').onclick = () => done(del());
+  if (del) f.querySelector('#acDel').onclick = async () => { dlg.close(); const r = await del(); if (r === false) dlg.showModal(); else done(r); };
   dlg.showModal();
 }
 /* Standaard nieuw/bewerk/verwijder op een lijst */
 const crud = (list, rec, { title, fields, def, name = r => r.title, onAdd, onDel, extra }) => form({ eb: rec ? 'Bewerken' : 'Nieuw', title, fields, extra, rec: rec || def,
   save: d => { if (rec) Object.assign(rec, d, { updated: Date.now() }); else { const r = { id: uid(), created: Date.now(), ...d }; list.push(r); onAdd && onAdd(r); } },
-  del: rec && (() => { if (!confirm(`${title} “${snip(name(rec), 40)}” verwijderen?`)) return false; rm(list, rec); onDel && onDel(rec); }) });
+  del: rec && (async () => { if (!(await ask(`${title} verwijderen?`, `“${label(name(rec), rec.text, rec.desc, fdate(rec.date))}” wordt verwijderd. Dit kun je niet ongedaan maken.`))) return false; rm(list, rec); onDel && onDel(rec); }) });
 /* Autosave voor tekstvelden (Story, Daily) met "Opgeslagen"-flits */
 const autosave = (sel, flashId, fn) => { let t; document.addEventListener('input', e => {
   const el = e.target.closest && e.target.closest(sel); if (!el || fn(el) === false) return;
@@ -215,7 +220,7 @@ function chOpen(c) {
     fields: [...(c.custom ? chDefFields() : []), { k: 's', label: 'Status', type: 'select', options: CH_ST }, chNote(c)],
     save: d => { if (c.custom) Object.assign(ch.custom.find(y => y.id === c.id), { title: d.title, text: d.text, cat: d.cat || 'Eigen', level: +d.level || 1 }); chSet(c.id, d.s, d.note); },
     delLabel: c.custom ? 'Verwijderen' : 'Verbergen',
-    del: () => { if (!c.custom) return void ch.hidden.push(c.id); if (!confirm(`Challenge “${c.title}” verwijderen?`)) return false; ch.custom = ch.custom.filter(x => x.id !== c.id); delete ch.status[c.id]; } });
+    del: async () => { if (!c.custom) return void ch.hidden.push(c.id); if (!(await ask('Challenge verwijderen?', `“${label(c.title, c.text)}” wordt verwijderd. Dit kun je niet ongedaan maken.`))) return false; ch.custom = ch.custom.filter(x => x.id !== c.id); delete ch.status[c.id]; } });
 }
 const chNew = () => form({ eb: 'Nieuw', title: 'Eigen challenge', rec: { level: '1', cat: AC.chCat !== 'Alle' ? AC.chCat : '' }, fields: [...chDefFields(), { k: 'vraag', label: 'Reflectievraag' }],
   save: d => { D().chall.custom.push({ id: 'u' + uid(), title: d.title, text: d.text, cat: d.cat || 'Eigen', level: +d.level || 1, vraag: d.vraag }); } });
@@ -280,7 +285,7 @@ const stOf = () => D().stories.find(s => s.id === seg(3));
 const stBadge = s => badge(s.status || 'Concept', s.status === 'Afgerond' ? 'accent' : 'grey');
 function vStory() {
   if (seg(3)) {
-    const s = stOf(); if (!s) return notFound('acstory', '05', 'Story Reflection', 'Reflectie', '#/academy/story');
+    const s = stOf(); if (!s) return notFound('acstory', '05', 'Story Reflection Page', 'Reflectie', '#/academy/story');
     const mo = D().moments.find(m => m.id === s.momentId);
     return `<div class="page-head app-head"><div class="eyebrow">${ic('acstory')} THP Tools · 05</div><textarea class="st-title" id="stTitle" data-st="title" rows="1" placeholder="Titel" aria-label="Titel">${esc(s.title)}</textarea></div>
       <div class="st-meta"><label class="st-ml">Datum <input type="date" data-st="date" value="${esc(s.date)}"></label>
@@ -291,10 +296,10 @@ function vStory() {
       <div class="btn-row wrap">${btn('st-status', s.status === 'Afgerond' ? 'Terug naar concept' : 'Afronden', { cls: 'btn-primary', attrs: `data-id="${s.id}"` })}<a class="btn-outline" href="#/academy/story">Alle reflecties</a><span class="spacer"></span>${btn('st-del', 'Verwijderen', { cls: 'btn-outline danger', icon: 'trash', attrs: `data-id="${s.id}"` })}</div>`;
   }
   const list = D().stories.slice().sort((x, y) => (y.date || '').localeCompare(x.date || '') || y.created - x.created), les = list.filter(s => filled((s.steps || {}).les));
-  return `${head('acstory', '05', 'Story Reflection')}${bar(btn('st-new', 'Nieuwe reflectie', { cls: 'btn-primary', icon: 'plus' }))}
+  return `${head('acstory', '05', 'Story Reflection Page')}${bar(btn('st-new', 'Nieuwe reflectie', { cls: 'btn-primary', icon: 'plus' }))}
     ${list.length ? `<div class="ac-grid">${list.map(s => `<a class="card card-pad ac-card" href="#/academy/story/${s.id}"><div class="ch-top"><span class="eyebrow">${esc(fdate(s.date))}</span><span class="spacer"></span>${stBadge(s)}</div>
-      <b class="ac-ct">${esc(s.title || 'Zonder titel')}</b><p class="ac-tx">${esc(snip((s.steps || {}).ervaring, 110))}</p>${meter(stP(s), 'sm')}<small class="hint">${stN(s)}/${STEPS.length} stappen</small></a>`).join('')}</div>` : empty('Nog geen reflecties.')}
-    ${les.length ? `<section class="card card-pad"><div class="ns-h">${ic('acstar')} Mijn lessen <small>${les.length}</small></div>${les.map(s => `<a class="st-lesson" href="#/academy/story/${s.id}">${quote(s.steps.les)}<small class="hint">${esc(s.title || 'Zonder titel')} · ${esc(fdate(s.date, SHORT))}</small></a>`).join('')}</section>` : ''}`;
+      <b class="ac-ct">${esc(stName(s))}</b><p class="ac-tx">${esc(snip((s.steps || {}).ervaring, 110))}</p>${meter(stP(s), 'sm')}<small class="hint">${stN(s)}/${STEPS.length} stappen</small></a>`).join('')}</div>` : empty('Nog geen reflecties.')}
+    ${les.length ? `<section class="card card-pad"><div class="ns-h">${ic('acstar')} Mijn lessen <small>${les.length}</small></div>${les.map(s => `<a class="st-lesson" href="#/academy/story/${s.id}">${quote(s.steps.les)}<small class="hint">${esc(stName(s))} · ${esc(fdate(s.date, SHORT))}</small></a>`).join('')}</section>` : ''}`;
 }
 function stNew(m) {
   const s = { id: uid(), created: Date.now(), title: m ? m.title : '', date: m ? m.date : today(), momentId: m ? m.id : '', status: 'Concept', steps: m ? { ervaring: m.desc || '', les: m.lesson || '' } : {} };
@@ -337,12 +342,12 @@ const TOOLS = [
   ['map', '01', 'Pulse Mapping', 'acmap', vMap, () => { const n = D().maps.length; return n ? plural(n, 'map', 'maps') : ''; }],
   ['challenges', '02', 'Challenges', 'acchal', vChallenges, () => { const a = chAll(); return `${a.filter(c => chSt(c.id).s === 'Voltooid').length}/${a.length} voltooid`; }],
   ['timeline', '03', 'Moment Timeline', 'actime', vTimeline, () => { const n = D().moments.length; return n ? plural(n, 'moment', 'momenten') : ''; }],
-  ['triggers', '04', 'Trigger Journal', 'actrig', vTriggers, () => { const t = D().triggers, wk = shift(today(), -6); return t.length ? `${t.filter(x => x.date >= wk).length} deze week` : ''; }],
-  ['story', '05', 'Story Reflection', 'acstory', vStory, () => { const s = D().stories; return s.length ? `${s.filter(x => x.status === 'Afgerond').length}/${s.length} afgerond` : ''; }],
+  ['triggers', '04', 'Pulse Trigger Journal', 'actrig', vTriggers, () => { const t = D().triggers, wk = shift(today(), -6); return t.length ? `${t.filter(x => x.date >= wk).length} deze week` : ''; }],
+  ['story', '05', 'Story Reflection Page', 'acstory', vStory, () => { const s = D().stories; return s.length ? `${s.filter(x => x.status === 'Afgerond').length}/${s.length} afgerond` : ''; }],
   ['daily', '06', 'Daily Reflection', 'acday', vDaily, () => DAILY[dlyIndex(today())].titel + (answered(D().daily[today()]) ? ' ✓' : '')]
 ].map(([k, nr, name, icon, view, line]) => ({ k, nr, name, icon, view, line }));
-const vHub = () => `<div class="page-head app-head"><h1 class="h1">THP Academy</h1></div><div class="hub-sec"><span>Courses</span><small>0</small></div><section class="card ac-courses"><div class="empty">—</div></section><div class="hub-sec"><span>THP Tools</span></div><div class="hub-grid ac-hub">${TOOLS.map(t => { let l = ''; try { l = t.line(); } catch (e) {}
-  return `<a class="hub-tile" href="#/academy/${t.k}" data-app="ac-${t.k}"><span class="ht-ic">${ic(t.icon)}</span><span class="ht-tx"><b>${esc(t.name)}</b>${l ? `<small>${esc(l)}</small>` : ''}</span><span class="ht-go">${ic('chev')}</span></a>`; }).join('')}</div>`;
+const vHub = () => `<div class="page-head app-head"><h1 class="h1">THP Academy</h1></div><div class="hub-sec"><span>Courses</span><small>0</small></div><section class="card ac-courses"><div class="empty">—</div></section><div class="hub-sec"><span>THP Tools</span></div><div class="thp-grid ac-hub">${TOOLS.map(t => { let l = ''; try { l = t.line(); } catch (e) {}
+  return `<a class="thp-tile hub-tile" href="#/academy/${t.k}" data-app="ac-${t.k}"><span class="thp-tile__icon">${ic(t.icon)}</span><span class="thp-tile__label">${esc(t.name)}</span>${l ? `<span class="thp-tile__sub">${esc(l)}</span>` : ''}</a>`; }).join('')}</div>`;
 
 const FILTER = { 'ch-tab': 'chTab', 'ch-cat': 'chCat', 'tl-tab': 'tlType', 'tr-emo': 'trEmo' };
 const byId = (list, id) => list.find(x => x.id === id);
@@ -351,12 +356,12 @@ const ACT = {
   'pm-node': (b, id) => { const m = pmMap(), n = m && byId(m.nodes, id); n && pmEditNode(m, n); }, 'pm-connect': () => { AC.connect = !AC.connect; AC.from = null; render(); },
   'ch-set': (b, id) => { chSet(id, b.dataset.s); S(); render(); }, 'ch-done': (b, id) => chDone(byId(chAll(), id)), 'ch-open': (b, id) => chOpen(byId(chAll(), id)), 'ch-new': chNew,
   'ch-unhide': () => { D().chall.hidden = []; S(); render(); },
-  'ch-random': () => { const p = chAll().filter(c => chSt(c.id).s === 'Nieuw' && (AC.chCat === 'Alle' || c.cat === AC.chCat)); p.length ? chOpen(p[Math.floor(Math.random() * p.length)]) : alert('Geen nieuwe challenges in deze selectie.'); },
+  'ch-random': () => { const p = chAll().filter(c => chSt(c.id).s === 'Nieuw' && (AC.chCat === 'Alle' || c.cat === AC.chCat)); p.length ? chOpen(p[Math.floor(Math.random() * p.length)]) : ui().alert({ title: 'Challenges', message: 'Geen nieuwe challenges in deze selectie.' }); },
   'tl-new': () => tlEdit(null), 'tl-edit': (b, id) => tlEdit(byId(D().moments, id)),
   'tl-story': (b, id) => { const m = byId(D().moments, id), ex = D().stories.find(s => s.momentId === id); if (ex) location.hash = '#/academy/story/' + ex.id; else if (m) stNew(m); },
   'tr-new': () => trEdit(null), 'tr-edit': (b, id) => trEdit(byId(D().triggers, id)), 'st-new': () => stNew(null),
   'st-status': (b, id) => { const s = byId(D().stories, id); s.status = s.status === 'Afgerond' ? 'Concept' : 'Afgerond'; s.updated = Date.now(); S(); render(); },
-  'st-del': (b, id) => { const s = byId(D().stories, id); if (s && confirm(`Reflectie “${s.title || 'Zonder titel'}” verwijderen?`)) { rm(D().stories, s); S(); location.hash = '#/academy/story'; } },
+  'st-del': async (b, id) => { const s = byId(D().stories, id); if (s && await ask('Reflectie verwijderen?', `“${stName(s)}” wordt verwijderd. Dit kun je niet ongedaan maken.`)) { rm(D().stories, s); S(); location.hash = '#/academy/story'; } },
   'dly-fav': b => { const k = b.dataset.d, en = dlyEntry(k); en.fav = !en.fav; dlyTidy(k); S(); render(); }
 };
 document.addEventListener('click', e => {
@@ -365,8 +370,51 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('input', e => { if (e.target.id === 'acTrQ') { AC.trQ = e.target.value; document.getElementById('acTrList').innerHTML = trList(); } });
 
+/* Fallback zolang THP.ui / THPM.ui er niet is: kleine themed sheet (Promise), focus-trap, Esc/achtergrond = annuleren, safe-area. Gedeeld via window.THP_UI_FB. */
+function thpUiFallback() {
+  if (window.THP_UI_FB) return window.THP_UI_FB;
+  const css = '.thp-dlg{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45);opacity:0;transition:opacity .15s}.thp-dlg.open{opacity:1}'
+    + '.thp-dlg>div{width:100%;max-width:480px;background:var(--bg,#fff);color:var(--text,#000);border-radius:20px 20px 0 0;padding:20px 16px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 30px rgba(0,0,0,.2);transform:translateY(24px);transition:transform .2s;font:15px/1.45 var(--body,system-ui,sans-serif)}.thp-dlg.open>div{transform:none}'
+    + '.thp-dlg h3{margin:0 0 6px;font:600 18px/1.25 var(--display,inherit)}.thp-dlg p{margin:0 0 16px;color:var(--sec,#333);white-space:pre-wrap}.thp-dlg p:empty{display:none}'
+    + '.thp-dlg input{display:block;width:100%;box-sizing:border-box;min-height:48px;margin:0 0 16px;padding:0 14px;border-radius:12px;border:1px solid var(--line,#ccc);background:var(--bg,#fff);color:inherit;font:inherit;font-size:16px}'
+    + '.thp-dlg footer{display:flex;gap:8px}.thp-dlg button{flex:1;min-height:48px;border-radius:12px;border:1px solid var(--line,#ccc);background:var(--panel,#f2f2f2);color:inherit;font:inherit;font-weight:700;cursor:pointer;touch-action:manipulation}'
+    + '.thp-dlg .ok{background:var(--accent,#000);border-color:transparent;color:var(--on-accent,#fff)}.thp-dlg .ok.danger{background:var(--danger,#c62828);color:#fff}.thp-dlg button:active{transform:scale(.98)}'
+    + '.thp-toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2147483001;padding:10px 16px;border-radius:99px;background:var(--text,#000);color:var(--bg,#fff);font-weight:700;pointer-events:none}'
+    + '@media (min-width:600px){.thp-dlg{align-items:center}.thp-dlg>div{border-radius:20px}}@media (prefers-reduced-motion:reduce){.thp-dlg,.thp-dlg>div{transition:none}}';
+  const style = () => { if (!document.getElementById('thp-dlg-css')) document.head.append(Object.assign(document.createElement('style'), { id: 'thp-dlg-css', textContent: css })); };
+  const open = ({ title = '', message = '', confirm = 'OK', cancel = 'Annuleren', danger = false, input = null }) => new Promise(res => {
+    style();
+    const prev = document.activeElement, w = document.createElement('div'), no = input != null ? null : false;
+    w.className = 'thp-dlg';
+    w.innerHTML = `<div role="alertdialog" aria-modal="true" aria-labelledby="thpDlgT" aria-describedby="thpDlgM"><h3 id="thpDlgT"></h3><p id="thpDlgM"></p>${input != null ? '<input>' : ''}<footer>${cancel ? '<button type="button" class="no"></button>' : ''}<button type="button" class="ok${danger ? ' danger' : ''}"></button></footer></div>`;
+    w.querySelector('h3').textContent = title; w.querySelector('p').textContent = message; w.querySelector('.ok').textContent = confirm;
+    if (cancel) w.querySelector('.no').textContent = cancel;
+    const inp = w.querySelector('input'); if (inp) inp.value = input;
+    (document.querySelector('dialog[open]') || document.body).append(w);   // binnen een open <dialog> blijft hij boven de top layer
+    const done = v => { document.removeEventListener('keydown', key, true); w.classList.remove('open'); setTimeout(() => w.remove(), 160); if (prev && prev.focus) prev.focus(); res(v); };
+    const ok = () => done(inp ? inp.value : true);
+    const key = e => {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); done(no); }
+      else if (e.key === 'Enter' && e.target === inp) { e.preventDefault(); ok(); }
+      else if (e.key === 'Tab') { const f = [...w.querySelectorAll('input,button')], i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus(); }
+    };
+    w.addEventListener('click', e => { if (e.target === w || e.target.closest('.no')) done(no); else if (e.target.closest('.ok')) ok(); });
+    document.addEventListener('keydown', key, true);
+    requestAnimationFrame(() => w.classList.add('open'));
+    (inp || (danger && w.querySelector('.no')) || w.querySelector('.ok')).focus();
+  });
+  const opt = o => typeof o === 'string' ? { message: o } : o || {};
+  return (window.THP_UI_FB = {
+    confirm: o => open(opt(o)),
+    alert: o => open({ confirm: 'OK', ...opt(o), cancel: '' }).then(() => undefined),
+    prompt: o => open({ ...opt(o), input: opt(o).value || '' }),
+    toast: m => { style(); const t = Object.assign(document.createElement('div'), { className: 'thp-toast', textContent: m }); t.setAttribute('role', 'status'); document.body.append(t); setTimeout(() => t.remove(), 2400); }
+  });
+}
 window.ACADEMY = {
   view: () => { const t = TOOLS.find(x => x.k === seg(2)); setTimeout(() => { const el = document.getElementById('stTitle'); if (el) el.style.height = el.scrollHeight + 'px'; }); return t ? t.view() : vHub(); },
   data: D, norm, toRows, fromRows, chAll, chSt, dlyIndex, shift, today, tools: TOOLS, daily: DAILY, challenges: CHALL
 };
 })();
+/* range value label (no inline handlers: CSP) */
+document.addEventListener('input', e => { const r = e.target.closest && e.target.closest('[data-ac-range]'); if (r && r.previousElementSibling) r.previousElementSibling.value = r.value; });

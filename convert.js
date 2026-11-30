@@ -26,7 +26,7 @@ const selF = (id, label, opts, v) => `<label class="ns-field"><span>${label}</sp
 function viewConvert() {
   const t = cvTool(), tool = CV_TOOLS.find(x => x.id === t);
   const head = `<div class="page-head app-head"><div class="eyebrow">${ic('convert')} THP OS · Converter</div><h1 class="h1">${tool ? esc(tool.name) : 'Converter'}</h1></div>`;
-  if (!tool) return head + `<div class="cv-grid">${CV_TOOLS.map(x => `<a class="cv-tool card" href="#/convert/${x.id}"><span class="cv-ic">${ic(x.icon)}</span><span class="cv-t">${esc(x.name)}</span></a>`).join('')}</div>`;
+  if (!tool) return head + `<div class="thp-grid">${CV_TOOLS.map(x => `<a class="thp-tile cv-tool" href="#/convert/${x.id}"><span class="thp-tile__icon">${ic(x.icon)}</span><span class="thp-tile__label">${esc(x.name)}</span></a>`).join('')}</div>`;
   return head + `<section class="card card-pad cv-panel" data-tool="${t}">${cvPanel(t)}</section>
     <section class="card card-pad cv-results" id="cvResults" ${CV.out.length ? '' : 'hidden'}><div class="ns-h">${ic('down')} Results</div><div id="cvOut">${CV.out.map(cvOutRow).join('')}</div></section>`;
 }

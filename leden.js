@@ -1,7 +1,7 @@
 /* THP OS · Leden: admin members dashboard on the THP member database (Supabase, via THP_SB; admin only via RLS/RPC).
    Private member content (notes, to-dos, Academy entries) is never read — only counts from admin RPCs. */
 'use strict';
-const LD = { tab: 'members', q: '', role: '', pillar: '', mem: '', members: null, stats: null, err: '', prog: {}, mod: 'posts', posts: null, comments: null, chats: null, dels: null, busy: false, draft: { body: '', pillar: '', announcement: false, pinned: false }, msg: '' };
+const LD = { tab: 'members', q: '', role: '', pillar: '', mem: '', members: null, stats: null, err: '', prog: {}, mod: 'posts', posts: null, comments: null, chats: null, dels: null, busy: false, draft: { body: '', pillar: '', announcement: false, pinned: false, push: true }, msg: '' };
 const LD_PILLARS = ['Academy', 'Lifestyle', 'Movement', 'Apparel'], LD_ROLES = ['lid', 'leader', 'admin'], LD_TOOLS = { map: 'Pulse Mapping', moment: 'Moment Timeline', trigger: 'Trigger Journal', story: 'Story Reflection', daily: 'Daily Reflection', challenge: 'Challenges' };
 const ldAgo = t => { if (!t) return '—'; const s = (Date.now() - new Date(t)) / 1000; return s < 3600 ? Math.max(1, Math.round(s / 60)) + 'm' : s < 86400 ? Math.round(s / 3600) + 'u' : s < 86400 * 60 ? Math.round(s / 86400) + 'd' : new Date(t).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: '2-digit' }); };
 const ldDate = t => t ? new Date(t).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
@@ -81,7 +81,8 @@ function ldFeed() {
   return `<form class="card card-pad ld-comp" data-ldpost><textarea name="body" rows="4" maxlength="5000" placeholder="Bericht" required>${esc(d.body)}</textarea>
     <div class="ld-cr">${ldSel2('pillar', [['', 'Hele community'], ...LD_PILLARS.map(p => [p, p])], d.pillar)}
     <label class="ld-sw"><span>Aankondiging</span><span class="switch"><input type="checkbox" name="announcement"${d.announcement ? ' checked' : ''}><i></i></span></label>
-    <label class="ld-sw"><span>Vastzetten</span><span class="switch"><input type="checkbox" name="pinned"${d.pinned ? ' checked' : ''}><i></i></span></label></div>
+    <label class="ld-sw"><span>Vastzetten</span><span class="switch"><input type="checkbox" name="pinned"${d.pinned ? ' checked' : ''}><i></i></span></label>
+    <label class="ld-sw"><span>Ook als pushmelding</span><span class="switch"><input type="checkbox" name="push"${d.push !== false ? ' checked' : ''}><i></i></span></label></div>
     <div class="form-acts"><span class="ld-msg">${esc(LD.msg)}</span><span class="spacer"></span><button class="btn-primary">${ic('share')} Plaatsen</button></div></form>
     <div class="hub-sec"><span>Recent</span></div><section class="card ld-mod">${LD.posts ? LD.posts.map(x => ldPostRow(x, 'posts')).join('') || '<div class="empty">Geen posts</div>' : '<div class="empty">Laden…</div>'}</section>`;
 }
@@ -110,18 +111,18 @@ function viewLeden() {
 document.addEventListener('input', e => { if (e.target.id === 'ldQ') { LD.q = e.target.value; const p = e.target.selectionStart; render(); const i = document.getElementById('ldQ'); if (i) { i.focus(); try { i.setSelectionRange(p, p); } catch (er) {} } } });
 document.addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.ldf; if (k) { LD[k] = e.target.value; render(); } });
 document.addEventListener('click', async e => {
-  if (e.target.closest('[data-ldout]')) { if (confirm('Uitloggen?')) { LD.members = LD.stats = null; THP_SB.signOut(); } return; }
+  if (e.target.closest('[data-ldout]')) { if (await THP.ui.confirm({ title: 'Uitloggen?', confirm: 'Uitloggen' })) { LD.members = LD.stats = null; THP_SB.signOut(); } return; }
   if (e.target.closest('[data-ldr]')) { LD.members = LD.posts = LD.comments = LD.chats = LD.dels = null; LD.prog = {}; ldLoad(true); return; }
   const sg = e.target.closest('[data-ldmod]'); if (sg) { LD.mod = sg.dataset.ldmod; render(); ldTab(); return; }
   const dd = e.target.closest('[data-ldd]');
-  if (dd) { if (!confirm('Verwijderverzoek sluiten? Het account en de gegevens blijven bestaan.')) return;
+  if (dd) { if (!await THP.ui.confirm({ title: 'Verwijderverzoek sluiten?', message: 'Het account en de gegevens blijven bestaan.', confirm: 'Sluiten' })) return;
     try { await THP_SB.rest('deletion_requests?member_id=eq.' + dd.dataset.ldd, { method: 'DELETE' }); LD.dels = LD.dels.filter(x => x.member_id !== dd.dataset.ldd); const m = (LD.members || []).find(x => x.id === dd.dataset.ldd); if (m) m.deletion_requested_at = null; } catch (er) { LD.err = ldErr(er); } render(); return; }
   const b = e.target.closest('[data-ldm]'); if (!b) return;
   const k = b.dataset.k, id = b.dataset.id, act = b.dataset.ldm, table = { posts: 'feed_posts', comments: 'feed_comments', chats: 'chat_messages' }[k];
   const lists = [LD[k], k === 'posts' ? LD.posts : null].filter(Boolean), x = lists.map(l => l.find(r => r.id === id)).find(Boolean); if (!x) return;
   try {
     if (act === 'del') {
-      if (!confirm('Definitief verwijderen?')) return;
+      if (!await THP.ui.confirm({ title: 'Definitief verwijderen?', confirm: 'Verwijderen', danger: true })) return;
       await THP_SB.rest(`${table}?id=eq.${id}`, { method: 'DELETE' });
       if (LD[k]) LD[k] = LD[k].filter(r => r.id !== id); if (k === 'posts' && LD.posts) LD.posts = LD.posts.filter(r => r.id !== id);
     } else {
@@ -148,9 +149,12 @@ document.addEventListener('submit', async e => {
   }
   const pf = e.target.closest('[data-ldpost]'); if (!pf) return;
   e.preventDefault();
-  const d = { body: pf.body.value.trim(), pillar: pf.pillar.value || null, announcement: pf.announcement.checked, pinned: pf.pinned.checked };
-  LD.draft = { ...d, pillar: d.pillar || '' }; if (!d.body) return;
+  const d = { body: pf.body.value.trim(), pillar: pf.pillar.value || null, announcement: pf.announcement.checked, pinned: pf.pinned.checked }, push = pf.push.checked;
+  LD.draft = { ...d, pillar: d.pillar || '', push }; if (!d.body) return;
   try { const r = await THP_SB.rest('feed_posts?select=id,body,pillar,hidden,announcement,pinned,created_at,member_id', { method: 'POST', body: d, prefer: 'return=representation' });
-    LD.draft = { body: '', pillar: '', announcement: false, pinned: false }; LD.msg = '✓ Geplaatst'; LD.posts = null; LD.feed = null; ldTab(true); setTimeout(() => { LD.msg = ''; }, 3000); void r;
+    // announcements are pushed by the server already; a manual push only for other posts (no double sends)
+    if (push && !d.announcement && window.THP_NOTIFY) THP_NOTIFY.send({ topic: 'announcements', title: 'THP' + (d.pillar ? ' · ' + d.pillar : ''), body: d.body.slice(0, 160), url: 'https://truziqscripting.github.io/thp-members/', ...(d.pillar ? { pillar: d.pillar } : {}) })
+      .then(() => THP.ui.toast('Pushmelding verstuurd', { type: 'ok' }), er => THP.ui.toast('Push mislukt: ' + er.message, { type: 'err' }));
+    LD.draft = { body: '', pillar: '', announcement: false, pinned: false, push: true }; LD.msg = '✓ Geplaatst'; LD.posts = null; LD.feed = null; ldTab(true); setTimeout(() => { LD.msg = ''; }, 3000); void r;
   } catch (er) { LD.msg = ldErr(er); render(); }
 });

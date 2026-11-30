@@ -138,17 +138,19 @@ async function docFlush() {
   const s = document.getElementById('dSaved'); if (s) { s.textContent = 'Saved'; s.classList.remove('busy'); }
   const u = document.getElementById('dUpdated'); if (u) u.textContent = fmtStamp(d.updated);
 }
-function docFmt(cmd) {
+async function docFmt(cmd) {
   const b = document.getElementById('dBody'); if (!b) return; if (document.activeElement !== b) b.focus();
   if (['bold', 'italic', 'underline'].includes(cmd)) document.execCommand(cmd);
   else if (cmd === 'ul') document.execCommand('insertUnorderedList');
   else if (cmd === 'ol') document.execCommand('insertOrderedList');
   else if (cmd === 'hr') document.execCommand('insertHTML', false, '<hr><p><br></p>');
   else if (cmd === 'table') {
-    const c = Math.max(1, Math.min(8, parseInt(prompt('Columns?', '3')) || 3)), r = Math.max(1, Math.min(30, parseInt(prompt('Rows (without header)?', '2')) || 2));
+    const back = THP.ui.keepSel(); const cs = await THP.ui.prompt({ title: 'Columns', value: '3', type: 'number', confirm: 'Next', cancel: 'Cancel' }); if (cs == null) return back();
+    const rs = await THP.ui.prompt({ title: 'Rows (without header)', value: '2', type: 'number', confirm: 'Insert', cancel: 'Cancel' }); back(); if (rs == null) return;
+    const c = Math.max(1, Math.min(8, parseInt(cs) || 3)), r = Math.max(1, Math.min(30, parseInt(rs) || 2));
     document.execCommand('insertHTML', false, `<table><thead><tr>${'<th>Header</th>'.repeat(c)}</tr></thead><tbody>${`<tr>${'<td><br></td>'.repeat(c)}</tr>`.repeat(r)}</tbody></table><p><br></p>`);
   } else if (cmd === 'link') {
-    const selText = String(window.getSelection() || ''); let url = prompt('Link address (https://…)', 'https://'); if (!url || url === 'https://') return;
+    const selText = String(window.getSelection() || ''); const back = THP.ui.keepSel(); let url = await THP.ui.prompt({ title: 'Link', value: 'https://', placeholder: 'https://…', type: 'url', confirm: 'Add', cancel: 'Cancel' }); back(); if (!url || url === 'https://') return;
     if (!/^(https?:|mailto:|tel:|#\/)/i.test(url)) url = 'https://' + url;
     if (selText) document.execCommand('createLink', false, url); else document.execCommand('insertHTML', false, `<a href="${esc(url)}">${esc(url)}</a>&nbsp;`);
   }
@@ -185,7 +187,7 @@ function htmlToMd(html) {
   return block(root).replace(/\n{3,}/g, '\n\n').trim() + '\n';
 }
 function mdToHtml(md) {
-  const escH = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const escH = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   const inl = s => escH(s).replace(/!\[([^\]]*)\]\((https:[^)\s]+)\)/g, '<img src="$2" alt="$1">').replace(/\[([^\]]+)\]\(((?:https?:|mailto:|#\/)[^)\s]+)\)/g, '<a href="$2">$1</a>')
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/(^|[^*])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>').replace(/`([^`]+)`/g, '<code>$1</code>');
   const lines = String(md).replace(/\r/g, '').split('\n'), out = []; let i = 0;
@@ -399,7 +401,7 @@ document.addEventListener('click', async e => {
   const b = e.target.closest('[data-dact],[data-dfmt],[data-nact="todoc"]'); if (!b) return;
   if (b.dataset.dfmt) { e.preventDefault(); docFmt(b.dataset.dfmt); return; }
   if (b.dataset.nact === 'todoc') {
-    if (!curNote) return; if (!confirm('Convert this note into a document? Its files move along; the note is replaced by the doc.')) return;
+    if (!curNote) return; if (!await THP.ui.confirm({ title: 'Convert to document?', message: 'Files move along; the note is replaced by the doc.', confirm: 'Convert', cancel: 'Cancel' })) return;
     if (saveTimer) await flushSave(); const n = curNote; const s = document.getElementById('noteSheet'); curNote = null; if (s) { s.hidden = true; s.classList.remove('in'); } document.body.classList.remove('sheet-open');
     const d = await noteToDoc(n); location.hash = '#/doc/' + d.id; return;
   }
@@ -414,9 +416,9 @@ document.addEventListener('click', async e => {
     { icon: 'doc', label: 'Markdown (.md)', run: () => exportDoc(d, 'md') },
     { icon: 'doc', label: 'Web page (.html)', hint: 'Images included', run: () => exportDoc(d, 'html') }]);
   else if (a === 'more') openSheetMenu('Document', [
-    { icon: 'note', label: 'Convert to note', run: async () => { if (!confirm('Convert this document into a note? Tables and inline images become plain text/attachments.')) return; if (docTimer) await docFlush(); const n = await docToNote(d); curDoc = null; location.hash = '#/note/' + n.id; } },
+    { icon: 'note', label: 'Convert to note', run: async () => { if (!await THP.ui.confirm({ title: 'Convert to note?', message: 'Tables and inline images become plain text/attachments.', confirm: 'Convert', cancel: 'Cancel' })) return; if (docTimer) await docFlush(); const n = await docToNote(d); curDoc = null; location.hash = '#/note/' + n.id; } },
     { icon: 'copy', label: 'Duplicate', run: async () => { if (docTimer) await docFlush(); const c = await createDoc({ title: d.title + ' (copy)', html: d.html.replace(/<img data-file="[^"]+"[^>]*>/g, ''), folder: d.folder, status: 'Draft', pillar: d.pillar }); location.hash = '#/doc/' + c.id; } },
-    { icon: 'trash', label: 'Delete document', danger: true, run: async () => { if (!confirm('Delete this document and its files?')) return; clearTimeout(docTimer); docTimer = null; await deleteDoc(d); curDoc = null; location.hash = '#/docs'; } }]);
+    { icon: 'trash', label: 'Delete document', danger: true, run: async () => { if (!await THP.ui.confirm({ title: 'Delete this document and its files?', confirm: 'Delete', cancel: 'Cancel', danger: true })) return; clearTimeout(docTimer); docTimer = null; await deleteDoc(d); curDoc = null; location.hash = '#/docs'; } }]);
   else if (a === 'topen') openForm('tasks', b.dataset.id);
   else if (a === 'tunlink') { d.taskIds = (d.taskIds || []).filter(x => x !== b.dataset.id); await saveDoc(d); render(); }
   else if (a === 'nunlink') { d.noteIds = (d.noteIds || []).filter(x => x !== b.dataset.id); await saveDoc(d); render(); }

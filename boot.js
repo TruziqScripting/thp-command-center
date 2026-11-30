@@ -1,0 +1,4 @@
+/* Boot helpers (no inline scripts/handlers, CSP): hard reload, startup error screen, non-blocking web fonts. */
+function thpHardReload(){var done=function(){location.reload()};try{Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}):0,window.caches?caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}):0]).then(done,done)}catch(e){done()}}
+window.addEventListener('error',function(e){var a=document.getElementById('app');if(a&&a.querySelector('.boot')){a.innerHTML='<div class="boot"><b>Could not start the app.</b><p class="hint">'+String(e.message||'Unknown error').replace(/</g,'&lt;')+'</p><button type="button" class="btn-primary btn-sm" data-boot-reload>↻ Refresh app</button></div>'}});
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-boot-reload]'))thpHardReload()});

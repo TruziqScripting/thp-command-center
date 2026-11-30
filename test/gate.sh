@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# THP CC release gate: every suite must pass before a push. Usage: test/gate.sh [URL]  (default: local server on :8765)
+# Suites: smoke (repo), mocked regression suites (THP_SUITES, default /workspace/thp-gate), THP Tools academy test, RLS suite.
+# RLS needs SUPABASE_DB_URL in the environment; without it the RLS step is SKIPPED with a warning (never prompts for secrets).
+set -uo pipefail
+URL=${1:-http://localhost:8765/}
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+SUITES=${THP_SUITES:-/workspace/thp-gate}
+export NODE_PATH=${NODE_PATH:-/tmp/pwt/node_modules}
+FAIL=0; ok(){ echo "PASS  $1"; }; ko(){ echo "FAIL  $1"; FAIL=1; }
+for f in "$ROOT"/*.js "$ROOT"/academy/*.js; do node --check "$f" 2>/dev/null || ko "syntax $f"; done; ok syntax
+if grep -nE ' on[a-z]+="' "$ROOT"/index.html >/dev/null; then ko "inline handlers in index.html"; else ok "no inline handlers"; fi
+if grep -nE 'service_role|sb_secret_|SUPABASE_DB_URL=|BEGIN (RSA|EC|OPENSSH) PRIVATE' "$ROOT"/*.js "$ROOT"/index.html >/dev/null; then ko "secret-like string in frontend"; else ok "no secrets in frontend"; fi
+V=$(grep -o "thp-cc-v[0-9]*" "$ROOT"/sw.js | head -1 | sed 's/thp-cc-v//'); BAD=$(grep -ho '?v=[0-9]*' "$ROOT"/index.html "$ROOT"/sw.js "$ROOT"/widget.js | sort -u | grep -v "?v=$V$" || true)
+[ -z "$BAD" ] && ok "cache v$V and ?v= aligned" || ko "?v= mismatch: $BAD"
+node "$ROOT"/test/smoke.js "$URL" >/tmp/gate-smoke.txt 2>&1 && ok smoke || { ko smoke; tail -5 /tmp/gate-smoke.txt; }
+if [ -d "$SUITES" ]; then
+  (cd "$SUITES" && bash runall.sh "$URL" gate) >/tmp/gate-runall.txt 2>&1
+  if grep -qE "errs \[\] bad \[\]" /tmp/gate-runall.txt && ! grep -qE "errs \[['\"]|bad \[['\"{]|Error|Traceback" /tmp/gate-runall.txt; then ok runall; else ko runall; fi
+  for s in v38 bk38; do timeout 150 node "$SUITES/$s.js" "$URL" >/tmp/gate-$s.txt 2>&1; grep -q '"errs": \[\]' /tmp/gate-$s.txt && ok "$s" || ko "$s"; done
+else echo "WARN  suites dir $SUITES missing: mocked regression suites not run"; FAIL=1; fi
+if [ -f /workspace/thp-academy-addons/test/academy-test.js ]; then
+  (cd /workspace/thp-academy-addons && NODE_PATH=/workspace/thp/node_modules timeout 300 node test/academy-test.js "$ROOT" /tmp/ac-gate) >/tmp/gate-academy.txt 2>&1 && ok "academy (THP Tools)" || { ko academy; tail -5 /tmp/gate-academy.txt; }
+fi
+RLS=/workspace/thp-members/supabase/tests/run.sh
+if [ -z "${SUPABASE_DB_URL:-}" ]; then echo "WARN  RLS suite SKIPPED: SUPABASE_DB_URL is not set (run by THP Database / with the URL in env)";
+elif [ -x "$RLS" ] || [ -f "$RLS" ]; then bash "$RLS" >/tmp/gate-rls.txt 2>&1 && ok RLS || { ko RLS; tail -5 /tmp/gate-rls.txt; }; fi
+[ $FAIL = 0 ] && echo "GATE PASSED" || { echo "GATE FAILED"; exit 1; }

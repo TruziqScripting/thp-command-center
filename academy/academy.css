@@ -115,3 +115,14 @@
 .dly-arch{color:inherit}
 .dly-arch>.ic{color:var(--mute);flex:none}
 .dly-st{width:13px;height:13px;margin-right:4px;vertical-align:-2px}
+/* Uniforme tegels + hover/druk-animatie: host-klassen (.hub-tile, .card) blijven leidend; dit vult alleen aan */
+.ac-hub,.ac-grid{grid-auto-rows:1fr}
+.ac-grid .ac-ct{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ac-grid .ac-tx{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ac-card{justify-content:flex-start;transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease;-webkit-tap-highlight-color:transparent}
+@media (hover:hover){.ac-card:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.1)}}
+.ac-card:active{transform:scale(.98)}
+@media (prefers-reduced-motion:reduce){.ac-card{transition:none}.ac-card:hover,.ac-card:active{transform:none}}
+/* iOS: invoer ≥16px (geen zoom), tikdoelen ≥44px */
+.ac-form :is(input,textarea,select),.st-ml :is(input,select),.st-step textarea,.dly-qs textarea{font-size:16px}
+.ac-ck{display:inline-flex;align-items:center;min-height:44px}

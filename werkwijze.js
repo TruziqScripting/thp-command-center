@@ -78,7 +78,27 @@ const WW_SECTIONS = () => [
     'Alle data — taken, notes en hun bestanden — staat <b>alleen op dit apparaat</b>. Maak regelmatig een backup (Export) en importeer die op een ander apparaat.',
     'De regel onder Data & backup toont het aantal records, notes, bestanden en de gebruikte opslag.',
     'Theme: kies je eigen merkkleuren. Wijzigingen gelden direct en worden op dit apparaat bewaard.',
-    'Archive: historische informatie (module 14).']) },
+    'Archive: historische informatie (module 14).',
+    'Settings is een gegroepeerde lijst: Account, Meldingen, Weergave, Widget, Cloud & sync, Data & opslag, Werkwijze en Over.']) },
+  { id: 'account', icon: 'lock', title: 'Account & vergrendeling', body: WW_UL([
+    'Log in via <b>Settings → Account</b> met wachtwoord of een inloglink per e-mail. De link brengt je terug naar de Command Center.',
+    'Na de eerste admin-login is de app <b>vergrendeld</b> zonder sessie: eerst inloggen, dan de rest. <b>Vergrendelen</b> sluit direct af; ontgrendelen vraagt opnieuw inloggen (online).',
+    'Nieuw wachtwoord: minimaal 10 tekens. Wachtwoorden die in bekende datalekken voorkomen worden geweigerd (controle via k-anonimiteit: alleen de eerste 5 tekens van de hash gaan de deur uit).',
+    '<b>Sync</b>: na inloggen worden taken, notes, docs en bestanden met je account gesynchroniseerd (laatste wijziging wint; verwijderen gaat mee). Bestaande lokale data wordt nooit overschreven bij de eerste sync.']) },
+  { id: 'cloud', icon: 'cloud', title: 'Cloud', body: WW_UL([
+    'Privé bestandsopslag in je account (alleen jij). Mappen maken, uploaden, bekijken, downloaden, hernoemen, verplaatsen en verwijderen.',
+    'Tik op een bestand voor een voorbeeld (afbeelding, video, audio, pdf, tekst). Links zijn tijdelijk en verlopen vanzelf.',
+    'Vereist inloggen en internet.']) },
+  { id: 'notif', icon: 'bell', title: 'Meldingen', body: WW_UL([
+    '<b>Settings → Meldingen</b>: hoofdschakelaar, onderwerpen (taken, aankondigingen, chat, habits, deadlines, dagelijkse reflectie, Daily Pulse, leden), tijden, taal van de Daily Pulse en stille uren.',
+    'iPhone: pushmeldingen werken alleen als de app op je beginscherm staat (iOS 16.4+). Herinneringen zonder push komen alleen terwijl de app open is.',
+    '<b>Apparaten</b>: elk apparaat met meldingen staat in de lijst en kan worden verwijderd. <b>Testmelding</b> stuurt een melding naar je eigen apparaten.',
+    'Leden-composer: <b>Ook als pushmelding</b> stuurt een gewone post ook als push. Aankondigingen gaan altijd automatisch als push.']) },
+  { id: 'brand', icon: 'brand', title: 'Brand Kit', body: WW_UL([
+    'De officiële merkinformatie (Master Overview V3) uit de kennisbank, per categorie: brand, pijlers, academy, levels, stem & taal, visueel, product en operations.',
+    'Badges: <b>members</b> of <b>admin</b> (zichtbaarheid), versienummer, en <b>Gepland</b> voor onderdelen die nog niet af zijn.',
+    'Official quotes leest de Daily Pulse-quotes; zonder verbinding de 50 quotes van de widget. Visueel toont de vastgelegde kleuren, fonts en logo’s, anders de brand tokens.',
+    'Admin: tik op het potlood om tekst, zichtbaarheid of data te wijzigen. Opslaan verhoogt de versie; is het document intussen door iemand anders gewijzigd, dan wordt niets overschreven.']) },
   { id: 'leden', icon: 'users', title: 'Leden (admin)', body: WW_UL([
     'Log in met je THP-account (wachtwoord, of een code per e-mail). Alleen accounts met de rol <b>admin</b> krijgen toegang.',
     'Bovenaan: totaal leden, betaald, actief in 7 dagen en nieuw in 7 dagen.',

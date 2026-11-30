@@ -57,7 +57,7 @@ async function wgDisable() {
 /* fetch a script once and keep it (o.script), so a later copy can run synchronously inside the tap */
 const wgGet = (o, url) => o.p || (o.p = fetch(url, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
   .then(t => (o.script = t), e => { o.p = null; throw e; }));
-const wgFetchScript = () => wgGet(WG, WG.SCRIPT_URL + '?v=37');
+const wgFetchScript = () => wgGet(WG, WG.SCRIPT_URL + '?v=38');
 const wgFill = (src, key) => src.replace(/const DEVICE_KEY = "[^"]*";/, `const DEVICE_KEY = "${key}";`);
 /* ---------- Tasks widget options (configurator) ---------- */
 const WGO_KEY = 'thp-widget-opts-v1';
@@ -234,44 +234,7 @@ const WGX_CSS = `
 .wgx-copy{transition:transform .16s ease,filter .16s ease}.wgx-copy:active,.wgx-seg button:active{transform:scale(.98)}
 .wgx-more{margin-top:12px}.wgx-card .thp-tile{font:inherit;line-height:1.45;text-align:left}.wgx-card button.thp-tile{padding:10px;border:1px solid var(--line)}.wgx-card .thp-tile__label{min-height:2.4em} /* 1- and 2-line labels start on the same line */
 .thp-tile.is-ok .thp-tile__icon{background:#00a152;color:#fff}
-@media (prefers-reduced-motion:reduce){.wgx-card,.wgx-copy{transition:none}.wgx-card:hover,.wgx-copy:active,.wgx-seg button:active{transform:none}}
-/* THP dialog fallback (ui.js not loaded yet) — dark sheet on phones, modal on wider screens */
-.thp-dialog{box-sizing:border-box;width:min(92vw,420px);max-width:none;max-height:90vh;margin:auto;padding:0;border:1px solid rgba(255,255,255,.12);border-radius:22px;background:#0d0d0d;color:#fff;box-shadow:0 24px 48px rgba(0,0,0,.45);font:500 15px/1.45 Urbanist,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;overflow:auto}
-.thp-dialog::backdrop{background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
-.thp-dialog__box{padding:22px 20px 18px}
-.thp-dialog__eyebrow{margin:0 0 6px;font:600 11px Urbanist,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.55)}
-.thp-dialog__title{margin:0 0 8px;font:600 22px/1.15 "Clash Display",Urbanist,system-ui,sans-serif;letter-spacing:-.01em;color:#fff}
-.thp-dialog__body{margin:0;color:rgba(255,255,255,.72)}
-.thp-dialog__acts{display:flex;gap:10px;margin-top:20px}
-.thp-dialog__btn{flex:1 1 0;min-width:0;min-height:48px;padding:0 12px;border-radius:14px;border:1px solid rgba(255,255,255,.22);background:transparent;color:#fff;font:600 15px "Clash Display",Urbanist,system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .16s ease,background-color .16s ease,border-color .16s ease}
-.thp-dialog__btn--primary{background:#fff;border-color:#fff;color:#000}
-.thp-dialog__btn--danger{background:#c62828;border-color:#c62828;color:#fff}
-@media (hover:hover){.thp-dialog__btn:hover{border-color:#fff}.thp-dialog__btn--danger:hover{background:#d93636;border-color:#d93636}}
-.thp-dialog__btn:active{transform:scale(.98)}
-.thp-dialog__btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.thp-dialog[open]{animation:thpDlgIn .2s ease}
-@keyframes thpDlgIn{from{opacity:0;transform:translateY(16px)}}
-@media (max-width:640px){.thp-dialog{width:100%;max-width:none;margin:auto 0 0;border-radius:22px 22px 0 0;border-bottom:0;max-height:92vh}.thp-dialog__box{padding-bottom:max(18px,calc(12px + env(safe-area-inset-bottom)))}}
-@media (prefers-reduced-motion:reduce){.thp-dialog[open]{animation:none}.thp-dialog__btn{transition:none}.thp-dialog__btn:active{transform:none}}
-.thp-dialog__input{box-sizing:border-box;width:100%;min-height:48px;margin-top:14px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,.22);background:#000;color:#fff;font:500 16px Urbanist,system-ui,sans-serif}
-.thp-dialog__input:focus{outline:2px solid #fff;outline-offset:1px}
-.thp-toast{position:fixed;left:50%;bottom:max(20px,calc(12px + env(safe-area-inset-bottom)));z-index:1000;transform:translateX(-50%);max-width:calc(100vw - 32px);padding:12px 18px;border-radius:14px;background:#0d0d0d;color:#fff;border:1px solid rgba(255,255,255,.12);box-shadow:0 12px 30px rgba(0,0,0,.35);font:600 14px Urbanist,system-ui,sans-serif;animation:thpDlgIn .2s ease;transition:opacity .25s}
-.thp-toast.out{opacity:0}
-@media (prefers-reduced-motion:reduce){.thp-toast{animation:none;transition:none}}
-/* fallback for tiles.css (same class names and values; :where() = zero specificity, so tiles.css wins once it is loaded) */
-:where(.thp-grid){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-:where(.thp-tile){position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;aspect-ratio:1/1;min-width:0;min-height:44px;padding:10px;border-radius:14px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);color:var(--text);font:inherit;text-align:left;text-decoration:none;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
-:where(.thp-tile):active{transform:scale(.96)}
-@media (hover:hover){:where(.thp-tile):hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.10);border-color:var(--mute)}:where(.thp-tile):active{transform:scale(.96)}}
-:where(.thp-tile__icon){display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:10px;background:var(--accent);color:var(--on-accent)}
-:where(.thp-tile__icon) .ic{width:18px;height:18px}
-:where(.thp-tile__label){margin-top:auto;width:100%;font-family:var(--display);font-weight:600;font-size:13.5px;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
-:where(.thp-tile__sub){width:100%;min-height:1.3em;font-size:11px;line-height:1.3;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-:where(.thp-tile--wide){grid-column:1/-1;aspect-ratio:auto;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:12px;row-gap:1px;align-items:center;padding:12px 14px;background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-:where(.thp-tile--wide) :where(.thp-tile__icon){grid-row:1/3;width:40px;height:40px;background:var(--on-accent);color:var(--accent)}
-:where(.thp-tile--wide) :where(.thp-tile__label){margin:0;align-self:end;font-size:17px;-webkit-line-clamp:1;line-clamp:1}
-:where(.thp-tile--wide) :where(.thp-tile__sub){align-self:start;color:inherit;opacity:.75;font-size:12px}
-@media (prefers-reduced-motion:reduce){:where(.thp-tile){transition:none}:where(.thp-tile):active,:where(.thp-tile):hover{transform:none}}`;
+@media (prefers-reduced-motion:reduce){.wgx-card,.wgx-copy{transition:none}.wgx-card:hover,.wgx-copy:active,.wgx-seg button:active{transform:none}}`;
 function wgxStyle() { if (!document.getElementById('wgxStyle')) { const st = document.createElement('style'); st.id = 'wgxStyle'; st.textContent = WGX_CSS; document.head.appendChild(st); } }
 const WGO_LABELS = {
   lang: ['Taal', { en: 'English', nl: 'Nederlands' }], theme: ['Kleur', { auto: 'Auto', dark: 'Dark', light: 'Light', offwhite: 'Off-white' }],
@@ -314,54 +277,8 @@ const WG_STEPS = [
     ['Bij tikken', 'Kies bij <b>When Interacting</b>: <b>Open URL</b> (opent THP in Safari) of <b>Run Script</b> (toont je takenlijst direct in Scriptable — aangeraden, zie tip).'],
     ['Toegangsscherm (optioneel)', 'Houd het toegangsscherm ingedrukt → <b>Pas aan</b> → <b>Toegangsscherm</b> → tik op het widgetvak → <b>Scriptable</b> → kies rond of rechthoekig → tik erop → <b>Script: THP-Widget</b>.']
   ];
-/* Fallback for the shared THP dialog helper (ui.js: THP.ui / THPM.ui), same API:
-   confirm({ title, message, confirm, cancel, danger }) → Promise<boolean> · alert({ title, message, confirm }) → Promise<true>
-   prompt({ title, message, value, placeholder, confirm, cancel }) → Promise<string|null> · toast(text)
-   Dark sheet on phones / modal on wider screens. Native <dialog>.showModal() keeps the page inert; Tab is trapped,
-   Esc or a tap on the backdrop cancels, focus returns to the trigger. Used only until ui.js is loaded. */
-var thpUiFallback = (function () {
-  function open(o, kind) {
-    if (typeof o === 'string') o = { message: o };
-    return new Promise(function (res) {
-      var doc = document, last = doc.activeElement, d = doc.createElement('dialog'), done = false;
-      d.className = 'thp-dialog'; d.setAttribute('aria-labelledby', 'thpDlgTitle'); d.setAttribute('aria-describedby', 'thpDlgBody');
-      d.innerHTML = '<form class="thp-dialog__box" method="dialog">' + (o.eyebrow ? '<p class="thp-dialog__eyebrow"></p>' : '') +
-        '<h2 class="thp-dialog__title" id="thpDlgTitle"></h2><p class="thp-dialog__body" id="thpDlgBody"></p>' +
-        (kind === 'prompt' ? '<input class="thp-dialog__input" type="text" autocomplete="off">' : '') + '<div class="thp-dialog__acts">' +
-        (kind === 'alert' ? '' : '<button type="button" class="thp-dialog__btn" data-dlg="cancel"></button>') +
-        '<button type="submit" class="thp-dialog__btn thp-dialog__btn--' + (o.danger ? 'danger' : 'primary') + '" data-dlg="ok"></button></div></form>';
-      var q = function (s) { return d.querySelector(s); }, inp = q('.thp-dialog__input');
-      if (o.eyebrow) q('.thp-dialog__eyebrow').textContent = o.eyebrow;
-      q('.thp-dialog__title').textContent = o.title || ''; q('.thp-dialog__body').textContent = o.message || '';
-      if (!o.message) q('.thp-dialog__body').hidden = true;
-      if (q('[data-dlg=cancel]')) q('[data-dlg=cancel]').textContent = o.cancel || 'Annuleren';
-      q('[data-dlg=ok]').textContent = o.confirm || 'OK';
-      if (inp) { inp.value = o.value || ''; inp.placeholder = o.placeholder || ''; inp.setAttribute('aria-label', o.title || ''); }
-      var no = kind === 'prompt' ? null : kind !== 'alert' ? false : true;
-      function fin(v) { if (done) return; done = true; try { if (d.open) d.close(); } catch (e) {} d.remove(); if (last && last.focus) last.focus(); res(v); }
-      var yes = function () { fin(kind === 'prompt' ? inp.value : true); };
-      q('form').addEventListener('submit', function (e) { e.preventDefault(); yes(); });
-      d.addEventListener('cancel', function (e) { e.preventDefault(); fin(no); });
-      d.addEventListener('click', function (e) { if (e.target === d) return fin(no); var b = e.target.closest && e.target.closest('[data-dlg=cancel]'); if (b) fin(no); });
-      d.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') { e.preventDefault(); return fin(no); }
-        if (e.key !== 'Tab') return;
-        var f = [].slice.call(d.querySelectorAll('button,input')), i = f.indexOf(doc.activeElement);
-        if (e.shiftKey ? i <= 0 : i === f.length - 1) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); }
-      });
-      doc.body.appendChild(d);
-      if (d.showModal) d.showModal(); else d.setAttribute('open', '');
-      (inp || q('[data-dlg=cancel]') || q('[data-dlg=ok]')).focus();
-    });
-  }
-  function toast(text) {
-    var t = document.createElement('div'); t.className = 'thp-toast'; t.setAttribute('role', 'status'); t.textContent = typeof text === 'string' ? text : (text && text.message) || '';
-    document.body.appendChild(t); setTimeout(function () { t.classList.add('out'); setTimeout(function () { t.remove(); }, 250); }, 2200);
-  }
-  return { confirm: function (o) { return open(o, 'confirm'); }, alert: function (o) { return open(o, 'alert'); }, prompt: function (o) { return open(o, 'prompt'); }, toast: toast };
-})();
-/* the shared helper wins as soon as it is loaded */
-function thpUi() { return (window.THP && window.THP.ui) || (window.THPM && window.THPM.ui) || thpUiFallback; }
+/* shared dialog helper (ui.js, always loaded before this file) */
+function thpUi() { return THP.ui; }
 /* shared THP tile (tiles.css: .thp-grid / .thp-tile); tag = element + attributes */
 const wgTile = (tag, icon, label, sub, mod) => `<${tag} class="thp-tile${mod ? ' ' + mod : ''}"><span class="thp-tile__icon">${ic(icon)}</span><span class="thp-tile__label">${label}</span><span class="thp-tile__sub">${sub}</span></${tag.split(' ')[0]}>`;
 function viewWidget(mod) {

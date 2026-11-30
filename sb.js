@@ -48,16 +48,31 @@
     SB.profile = rows && rows[0] || null; wr(PKEY, SB.profile); return SB.profile;
   };
   SB.signInPassword = (email, password) => auth('token?grant_type=password', { email, password }).then(afterSignIn);
-  SB.sendCode = email => auth('otp', { email, create_user: false });
+  /* E-mail links come back to this app (allowed redirect: …/thp-command-center/**) */
+  const back = () => encodeURIComponent(location.origin + location.pathname);
+  SB.sendCode = email => auth('otp?redirect_to=' + back(), { email, create_user: false }); // magic link (and a code where the template has one)
   SB.verifyCode = (email, token) => auth('verify', { type: 'email', email, token }).then(afterSignIn);
-  SB.sendReset = email => auth('recover', { email });
-  SB.setPassword = async password => { await auth('user', { password }, 'PUT', await SB.token()); };
+  SB.sendReset = email => auth('recover?redirect_to=' + back(), { email });
+  /* Have I Been Pwned range API (k-anonymity: only the first 5 hex chars of the SHA-1 leave the device) → times seen in breaches */
+  SB.pwned = async password => {
+    const h = [...new Uint8Array(await crypto.subtle.digest('SHA-1', new TextEncoder().encode(password)))].map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+    const r = await fetch('https://api.pwnedpasswords.com/range/' + h.slice(0, 5), { headers: { 'Add-Padding': 'true' } });
+    if (!r.ok) throw new Error('Wachtwoordcontrole niet bereikbaar');
+    const line = (await r.text()).split('\n').find(l => l.startsWith(h.slice(5)));
+    return line ? parseInt(line.split(':')[1], 10) || 0 : 0;
+  };
+  SB.PW_MIN = 10;
+  SB.setPassword = async password => {
+    if (String(password).length < SB.PW_MIN) throw Object.assign(new Error('Minimaal ' + SB.PW_MIN + ' tekens.'), { code: 'pw_short' });
+    if (await SB.pwned(password) > 0) throw Object.assign(new Error('Dit wachtwoord komt voor in bekende datalekken. Kies een ander.'), { code: 'pw_pwned' });
+    await auth('user', { password }, 'PUT', await SB.token());
+  };
   SB.signOut = async quiet => { const t = SB.session && SB.session.access_token; setSession(null); SB.profile = null; wr(PKEY, null); if (t) auth('logout', null, 'POST', t).catch(() => {}); if (!quiet) emit(); };
   /* Links from auth e-mails come back as #access_token=…&type=… (recovery / magiclink): take the session, then clean the hash */
   SB.fromHash = async () => {
     const h = location.hash; if (!/access_token=/.test(h)) return null;
     const q = new URLSearchParams(h.replace(/^#\/?/, '')), type = q.get('type') || '';
-    history.replaceState(null, '', location.pathname + location.search + (type === 'recovery' ? '#/m/14' : '#/home'));
+    history.replaceState(null, '', location.pathname + location.search + (type === 'recovery' ? '#/m/14/account' : '#/home'));
     const at = q.get('access_token');
     const u = await fetch(URL_ + '/auth/v1/user', { headers: { apikey: KEY, Authorization: 'Bearer ' + at } }).then(r => r.ok ? r.json() : null);
     if (!u) return null;

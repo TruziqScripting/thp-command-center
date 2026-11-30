@@ -269,7 +269,7 @@ function routeNotes() {
 }
 
 /* ---------- Formatting ---------- */
-function fmt(cmd) {
+async function fmt(cmd) {
   const b = document.getElementById('nsBody'); if (!b) return;
   if (document.activeElement !== b) b.focus();
   if (cmd === 'bold' || cmd === 'italic') document.execCommand(cmd);
@@ -281,7 +281,7 @@ function fmt(cmd) {
     else { document.execCommand('insertUnorderedList'); const ul = closestInEditor('UL'); if (ul) ul.classList.toggle('checklist', cmd === 'check'); }
   } else if (cmd === 'link') {
     const selText = String(window.getSelection() || '');
-    let url = prompt('Link address (https://…)', 'https://'); if (!url || url === 'https://') return;
+    const back = THP.ui.keepSel(); let url = await THP.ui.prompt({ title: 'Link', value: 'https://', placeholder: 'https://…', type: 'url', confirm: 'Add', cancel: 'Cancel' }); back(); if (!url || url === 'https://') return;
     if (!/^(https?:|mailto:|tel:)/i.test(url)) url = 'https://' + url;
     if (selText) document.execCommand('createLink', false, url);
     else document.execCommand('insertHTML', false, `<a href="${esc(url)}">${esc(url)}</a>&nbsp;`);
@@ -383,7 +383,7 @@ async function importZip(file) {
   if (!z['data.json']) throw new Error('data.json missing in ZIP');
   const d = JSON.parse(new TextDecoder().decode(z['data.json']));
   if (!d.state || !Array.isArray(d.state.tasks)) throw new Error('Not a THP backup');
-  if (!confirm(`Replace all current data with this backup? (${(d.notes || []).length} notes, ${(d.files || []).length} files)`)) return false;
+  if (!await THP.ui.confirm({ title: 'Replace all current data?', message: `${(d.notes || []).length} notes, ${(d.files || []).length} files in this backup.`, confirm: 'Replace', cancel: 'Cancel', danger: true })) return false;
   const files = (d.files || []).filter(f => z[f.path]).map(({ path, ...f }) => ({ ...f, blob: new Blob([z[path]], { type: f.type }) }));
   await replaceNotes(d.notes || [], files);
   if (Array.isArray(d.docs) && typeof DOCS !== 'undefined') { await NDB.clear('docs'); for (const x of d.docs) await NDB.put('docs', x); DOCS = d.docs; localStorage.setItem('thp-docs-mig', '1'); }
@@ -423,10 +423,10 @@ document.addEventListener('click', async e => {
   else if (a === 'close') closeNoteSheet(true);
   else if (a === 'nstatus') { ui.nStatus = b.dataset.v; render(); }
   else if (a === 'pin' && curNote) { curNote.pinned = !curNote.pinned; b.classList.toggle('on', curNote.pinned); b.setAttribute('aria-pressed', String(curNote.pinned)); await saveNote(curNote); }
-  else if (a === 'delnote' && curNote) { if (!confirm(`Delete this note${filesOf(curNote.id).length ? ' and its files' : ''}?`)) return; const n = curNote; clearTimeout(saveTimer); saveTimer = null; await deleteNote(n); curNote = null; const s = sheetEl(); s.hidden = true; document.body.classList.remove('sheet-open'); location.hash = /^#\/(note|view)\//.test(noteReturn) ? '#/notes' : noteReturn; render(); }
+  else if (a === 'delnote' && curNote) { if (!await THP.ui.confirm({ title: `Delete this note${filesOf(curNote.id).length ? ' and its files' : ''}?`, confirm: 'Delete', cancel: 'Cancel', danger: true })) return; const n = curNote; clearTimeout(saveTimer); saveTimer = null; await deleteNote(n); curNote = null; const s = sheetEl(); s.hidden = true; document.body.classList.remove('sheet-open'); location.hash = /^#\/(note|view)\//.test(noteReturn) ? '#/notes' : noteReturn; render(); }
   else if (a === 'fopen' && f) openFile(f);
   else if (a === 'fdown' && f) downloadFile(f);
-  else if (a === 'fdel' && f) { if (!confirm(`Delete “${f.name}”?`)) return; await removeFile(f); if (curNote) { await saveNote(curNote); renderSheetFiles(); } render(); }
+  else if (a === 'fdel' && f) { if (!await THP.ui.confirm({ title: `Delete “${f.name}”?`, confirm: 'Delete', cancel: 'Cancel', danger: true })) return; await removeFile(f); if (curNote) { await saveNote(curNote); renderSheetFiles(); } render(); }
   else if (a === 'lbclose') { const lb = document.getElementById('lightbox'); if (lb) lb.hidden = true; }
   else if (a === 'topen') { openForm('tasks', id); }
   else if (a === 'tunlink' && curNote) { curNote.taskIds = curNote.taskIds.filter(x => x !== id); await saveNote(curNote); renderSheetTasks(); }
