@@ -6,13 +6,8 @@
   var OLD_DEFAULT = { accent: '#00e676', bg: '#000000', surface: '#0d0d0d', text: '#ffffff' };
   var MIG_KEY = 'thp-theme-mig';
   var PRESETS = [
-    { id: 'default', name: 'Default (white)', accent: '#000000', bg: '#ffffff', surface: '#f2f2f2', text: '#000000' },
-    { id: 'dark', name: 'Black', accent: '#ffffff', bg: '#000000', surface: '#0d0d0d', text: '#ffffff' },
-    { id: 'green', name: 'Green (dark)', accent: '#00e676', bg: '#000000', surface: '#0d0d0d', text: '#ffffff' },
-    { id: 'blue', name: 'Blue', accent: '#2979ff', bg: '#000000', surface: '#0d0d0d', text: '#ffffff' },
-    { id: 'red', name: 'Red', accent: '#ff1744', bg: '#000000', surface: '#0d0d0d', text: '#ffffff' },
-    { id: 'gold', name: 'Gold', accent: '#ffc400', bg: '#000000', surface: '#0d0d0d', text: '#ffffff' },
-    { id: 'light', name: 'Light (green)', accent: '#00c853', bg: '#ffffff', surface: '#f2f2f2', text: '#000000' }
+    { id: 'default', name: 'White', accent: '#000000', bg: '#ffffff', surface: '#f2f2f2', text: '#000000' },
+    { id: 'dark', name: 'Black', accent: '#ffffff', bg: '#000000', surface: '#1c1c1c', text: '#ffffff' },
   ];
   var HEX = /^#[0-9a-f]{6}$/i;
   function norm(h, fb) { h = String(h || '').trim(); if (/^#[0-9a-f]{3}$/i.test(h)) h = '#' + h[1] + h[1] + h[2] + h[2] + h[3] + h[3]; return HEX.test(h) ? h.toLowerCase() : fb; }
@@ -24,7 +19,8 @@
   function contrast(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
   function onColor(h) { return contrast(h, '#000000') >= contrast(h, '#ffffff') ? '#000000' : '#ffffff'; }
   function readable(c, bg, min) { var tgt = lum(bg) < 0.4 ? '#ffffff' : '#000000', out = c; for (var i = 1; i <= 10 && contrast(out, bg) < min; i++) out = mix(c, tgt, i / 10); return out; }
-  function clean(t) { t = t || {}; return { accent: norm(t.accent, DEFAULT.accent), bg: norm(t.bg, DEFAULT.bg), surface: norm(t.surface, DEFAULT.surface), text: norm(t.text, DEFAULT.text) }; }
+  /* Brand palette is black/white only (Omar, 30 nov 2026): any stored theme resolves to White or Black; no accent colour. */
+  function clean(t) { t = t || {}; var bg = norm(t.bg, DEFAULT.bg); return lum(bg) < 0.4 ? { accent: '#ffffff', bg: '#000000', surface: '#1c1c1c', text: '#ffffff' } : { accent: '#000000', bg: '#ffffff', surface: '#f2f2f2', text: '#000000' }; }
   function same(a, b) { return a.accent === b.accent && a.bg === b.bg && a.surface === b.surface && a.text === b.text; }
   /* One-time v14 migration: a theme still equal to the old green default moves to the new white/black default; custom colours are kept. */
   function migrate() {

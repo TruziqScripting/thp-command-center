@@ -132,7 +132,7 @@ function ntDue(p) { // reminders for today: [{k, at(ms), title, body}]
   if (!pushOn) {
     if (p.topics.habits) out.push({ k: 'habits', at: at(p.habit_time), title: 'Habits', body: p.pulse_lang === 'en' ? 'Time to check your habits' : 'Tijd om je habits af te vinken', url: './#/home' });
     if (p.topics.daily_reflection) out.push({ k: 'daily_reflection', at: at(p.reflection_time), title: p.pulse_lang === 'en' ? 'Daily reflection' : 'Dagelijkse reflectie', body: p.pulse_lang === 'en' ? 'How was today?' : 'Hoe was vandaag?', url: './#/academy/story' });
-    if (p.topics.daily_pulse) out.push({ k: 'daily_pulse', at: at(p.daily_pulse_time), title: 'Daily Pulse', body: 'Live the Moment. Embrace the Shock. Feel the Pulse.', url: './#/widget' });
+    if (p.topics.daily_pulse) out.push({ k: 'daily_pulse', at: at(p.daily_pulse_time), title: 'Daily Pulse', body: 'Live the Moment. Embrace the Shock. Feel the Pulse.', url: './#/ecosystem/widgets' });
   }
   return out;
 }

@@ -4,14 +4,14 @@
 const BK = { rows: null, err: '', busy: false, quotes: null, edit: null, msg: '' };
 const BK_CACHE = 'thp-kb-cache-v1';
 const BK_CATS = [['brand', 'Brand'], ['pillars', 'Pijlers'], ['academy', 'Academy'], ['ranks', 'Levels'], ['voice', 'Stem & taal'], ['visual', 'Visueel'], ['product', 'Product'], ['ops', 'Operations'], ['other', 'Overig']];
-const BK_TOKENS = { colors: [['Black', '#000000'], ['White', '#FFFFFF'], ['Off-white', '#F5F3EE'], ['Off-white 2', '#E9E6DF'], ['Light grey', '#F2F2F2'], ['Dark grey', '#1C1C1C']], fonts: [['Clash Display', 'Headings', 'var(--display)'], ['Urbanist', 'Body', 'var(--body)']] };
+const BK_TOKENS = { colors: [['Black', '#000000'], ['White', '#FFFFFF'], ['Light grey', '#F2F2F2'], ['Dark grey', '#1C1C1C']], fonts: [['Clash Display', 'Headings', 'var(--display)'], ['Urbanist', 'Body', 'var(--body)']] };
 const bkSignedIn = () => !!(window.THP_SB && THP_SB.session && THP_SB.isAdmin());
 async function bkLoad(force) {
   if (BK.busy || (BK.rows && !force)) return;
   if (!BK.rows) { try { BK.rows = JSON.parse(localStorage.getItem(BK_CACHE)) || null; } catch (e) {} }
   if (!bkSignedIn() || !navigator.onLine) { BK.rows = BK.rows || []; return; }
   BK.busy = true;
-  try { BK.rows = await THP_SB.rest('kb_docs?select=slug,category,title,body,data,visibility,version,sort,updated_at&order=category.asc,sort.asc,title.asc'); BK.err = ''; try { localStorage.setItem(BK_CACHE, JSON.stringify(BK.rows)); } catch (e) {} }
+  try { BK.rows = (await THP_SB.rest('kb_docs?select=slug,category,title,body,data,visibility,version,sort,updated_at&order=category.asc,sort.asc,title.asc')).filter(r => !/^notion-roadmap/.test(r.slug)); BK.err = ''; try { localStorage.setItem(BK_CACHE, JSON.stringify(BK.rows)); } catch (e) {} }
   catch (e) { BK.err = e.message; BK.rows = BK.rows || []; }
   BK.busy = false; render();
 }

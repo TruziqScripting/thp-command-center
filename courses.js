@@ -3,7 +3,7 @@
    Members only see a lesson file when a published lesson they may see references it (storage RLS). */
 'use strict';
 Object.assign(ICON, { play: '<path d="M8 5.5v13l10.5-6.5z"/>' }, ICON);
-const CO = { list: null, lessons: {}, err: '', busy: 0, edit: null, pend: null, msg: '' };
+const CO = { list: null, lessons: {}, err: '', busy: 0, edit: null, pend: null, msg: '', scripts: {}, sv: {}, sedit: null, smsg: '' };
 const CO_CACHE = 'thp-courses-cache-v1', CO_B = 'course-media';
 const CO_PILLARS = ['', 'Academy', 'Lifestyle', 'Movement', 'Apparel'], CO_ROLES = ['lid', 'leader', 'admin'], CO_MEM = ['free', 'paid'];
 const coOk = () => !!(window.THP_SB && THP_SB.session && THP_SB.isAdmin());
@@ -77,6 +77,33 @@ function coLessonForm(c, l) {
     <p class="ld-msg err">${esc(CO.msg)}</p>
     <div class="form-acts">${n ? '' : `<button type="button" class="btn-outline danger" data-co="del-lesson" data-id="${esc(l.id)}">${ic('trash')}</button>`}<span class="spacer"></span><button type="button" class="btn-outline" data-co="cancel-lesson">Annuleren</button><button class="btn-primary">${ic('check')} Opslaan</button></div></form>`;
 }
+/* ---- admin-only video scripts (course_lesson_scripts: lesson_id + version), never copied into course_lessons.body ---- */
+async function coScripts(lid, force) {
+  if (CO.scripts[lid] && !force) return;
+  CO.scripts[lid] = CO.scripts[lid] || null;
+  try { CO.scripts[lid] = await THP_SB.rest('course_lesson_scripts?select=id,lesson_id,version,title,script,notes,updated_at&lesson_id=eq.' + lid + '&order=version.asc'); }
+  catch (e) { CO.scripts[lid] = []; CO.smsg = e.message; }
+  render();
+}
+function coScriptPanel(l) {
+  const rows = CO.scripts[l.id];
+  if (rows === undefined) { coScripts(l.id); }
+  const head = `<div class="co-sh"><b>Videoscript</b>${badge('admin')}<span class="spacer"></span><button type="button" class="icon-btn sm" data-co="s-new" data-id="${esc(l.id)}" aria-label="Nieuwe versie">${ic('plus')}</button></div>`;
+  if (!rows) return `<section class="card card-pad co-script">${head}<div class="hint">Laden…</div></section>`;
+  const cur = rows.find(r => r.version === CO.sv[l.id]) || rows[rows.length - 1];
+  const chips = rows.length ? `<div class="chips co-sv" role="tablist">${rows.map(r => `<button type="button" class="chip" role="tab" aria-selected="${r === cur}" data-co="s-ver" data-id="${esc(l.id)}" data-v="${esc(r.version)}">${esc(r.version)}</button>`).join('')}</div>` : '';
+  const err = CO.smsg ? `<p class="au-err">${esc(CO.smsg)}</p>` : '';
+  if (CO.sedit && CO.sedit.lid === l.id) {
+    const r = CO.sedit.row || {};
+    return `<section class="card card-pad co-script">${head}<form class="bk-edit" data-coscript data-lid="${esc(l.id)}" data-sid="${esc(r.id || '')}">
+      <div class="co-3"><label class="au-f"><span>Versie</span><input name="version" value="${esc(r.version || CO.sedit.version || 'V1')}" required maxlength="20"${r.id ? ' readonly' : ''}></label><label class="au-f co-span2"><span>Titel</span><input name="title" value="${esc(r.title || '')}" maxlength="300"></label></div>
+      <label class="au-f"><span>Script</span><textarea name="script" rows="12" required>${esc(r.script || '')}</textarea></label>
+      <label class="au-f"><span>Notities</span><textarea name="notes" rows="3">${esc(r.notes || '')}</textarea></label>${err}
+      <div class="form-acts">${r.id ? `<button type="button" class="btn-outline danger" data-co="s-del" data-sid="${esc(r.id)}" data-id="${esc(l.id)}">${ic('trash')}</button>` : ''}<span class="spacer"></span><button type="button" class="btn-outline" data-co="s-cancel">Annuleren</button><button class="btn-primary">${ic('check')} Opslaan</button></div></form></section>`;
+  }
+  return `<section class="card card-pad co-script">${head}${chips}${err}${cur ? `<div class="co-st"><b>${esc(cur.title || cur.version)}</b><button type="button" class="icon-btn sm" data-co="s-edit" data-id="${esc(l.id)}" data-sid="${esc(cur.id)}" aria-label="Script bewerken">${ic('edit')}</button></div>
+    <div class="co-scr">${esc(cur.script)}</div>${cur.notes ? `<div class="co-sn">${esc(cur.notes)}</div>` : ''}` : '<div class="hint">—</div>'}</section>`;
+}
 function coLessonView(c, l) {
   const md = typeof mdToHtml === 'function' ? mdToHtml(String(l.body || '')) : `<p>${esc(l.body || '')}</p>`, safe = typeof docSanitize === 'function' ? docSanitize(md) : md;
   const vurl = /^https:\/\//.test(l.video_url || '') ? l.video_url : '';
@@ -84,6 +111,7 @@ function coLessonView(c, l) {
     `<div class="bk-meta">${l.published ? badge('Gepubliceerd', 'white') : badge('Concept')}${l.module ? `<span class="hint">${esc(l.module)}</span>` : ''}${l.duration_min ? `<span class="hint">${esc(l.duration_min)} min</span>` : ''}</div>
     ${l.body ? `<section class="card card-pad doc-body">${safe}</section>` : ''}
     ${vurl ? `<section class="card card-pad"><a class="btn-outline" href="${esc(vurl)}" target="_blank" rel="noopener noreferrer">${ic('play')} Video openen</a></section>` : ''}
+    ${coScriptPanel(l)}
     ${l.file_path ? `<section class="card card-pad">${coFileBox(l.file_path).replace(/<button type="button" class="icon-btn sm" data-co="file-clear"[^]*?<\/button>/, '')}</section>` : ''}`;
 }
 function viewCourses() {
@@ -122,21 +150,30 @@ async function coOpen(path) {
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-co]'); if (!b) return;
   const a = b.dataset.co;
-  if (a === 'refresh') return coLoad(true);
+  if (a === 'refresh') { CO.scripts = {}; return coLoad(true); }
+  if (a === 's-ver') { CO.sv[b.dataset.id] = b.dataset.v; return render(); }
+  if (a === 's-edit') { const r = (CO.scripts[b.dataset.id] || []).find(x => x.id === b.dataset.sid); CO.sedit = { lid: b.dataset.id, row: r }; CO.smsg = ''; return render(); }
+  if (a === 's-new') { const rows = CO.scripts[b.dataset.id] || [], n = rows.reduce((m, r) => Math.max(m, parseInt(String(r.version).replace(/\D/g, ''), 10) || 0), 0) + 1; CO.sedit = { lid: b.dataset.id, row: null, version: 'V' + n }; CO.smsg = ''; return render(); }
+  if (a === 's-cancel') { CO.sedit = null; CO.smsg = ''; return render(); }
+  if (a === 's-del') {
+    if (!await THP.ui.confirm({ title: 'Scriptversie verwijderen?', message: (CO.sedit && CO.sedit.row && CO.sedit.row.version) || '', confirm: 'Verwijderen', danger: true })) return;
+    try { await THP_SB.rest('course_lesson_scripts?id=eq.' + b.dataset.sid, { method: 'DELETE' }); CO.scripts[b.dataset.id] = (CO.scripts[b.dataset.id] || []).filter(x => x.id !== b.dataset.sid); CO.sedit = null; render(); } catch (er) { CO.smsg = er.message; render(); }
+    return;
+  }
   if (a === 'up' || a === 'down') return coSwap(b.dataset.id, a === 'up' ? -1 : 1);
   if (a === 'file-open') return coOpen(b.dataset.path);
   if (a === 'file-clear') { await coDropPending(); CO.pend = ''; return render(); }
   if (a === 'cancel-lesson') { const f = b.closest('form'); await coDropPending(); location.hash = '#/academy/courses/' + f.dataset.cid + (f.dataset.id && !/\/new$/.test(location.hash) ? '/' + f.dataset.id : ''); return; }
   if (a === 'del-lesson') {
     const l = Object.values(CO.lessons).flat().find(x => x.id === b.dataset.id); if (!l) return;
-    if (!await THP.ui.confirm({ title: 'Les verwijderen?', message: l.title + (l.file_path ? ' · inclusief bestand' : ''), ok: 'Verwijderen', danger: true })) return;
+    if (!await THP.ui.confirm({ title: 'Les verwijderen?', message: l.title + (l.file_path ? ' · inclusief bestand' : ''), confirm: 'Verwijderen', danger: true })) return;
     try { await THP_SB.rest('course_lessons?id=eq.' + l.id, { method: 'DELETE' }); if (l.file_path) { try { await coStore().remove([l.file_path]); } catch (er) {} }
       CO.lessons[l.course_id] = coLess(l.course_id).filter(x => x !== l); location.hash = '#/academy/courses/' + l.course_id; THP.ui.toast('Les verwijderd', { type: 'ok' }); } catch (er) { THP.ui.toast(er.message, { type: 'err' }); }
   }
   if (a === 'del-course') {
     const c = (CO.list || []).find(x => x.id === b.dataset.id); if (!c) return;
     if (coLess(c.id).length) return THP.ui.alert({ title: 'Course heeft lessen', message: 'Verwijder eerst de ' + coLess(c.id).length + ' lessen.' });
-    if (!await THP.ui.confirm({ title: 'Course verwijderen?', message: c.title, ok: 'Verwijderen', danger: true })) return;
+    if (!await THP.ui.confirm({ title: 'Course verwijderen?', message: c.title, confirm: 'Verwijderen', danger: true })) return;
     try { await THP_SB.rest('courses?id=eq.' + c.id, { method: 'DELETE' }); CO.list = CO.list.filter(x => x !== c); coCacheW(); location.hash = '#/academy/courses'; } catch (er) { THP.ui.toast(er.message, { type: 'err' }); }
   }
 });
@@ -160,6 +197,20 @@ if (typeof osAfterRender === 'function') {
   };
 }
 document.addEventListener('submit', async e => {
+  const sf = e.target.closest('[data-coscript]');
+  if (sf) {
+    e.preventDefault(); CO.smsg = '';
+    const lid = sf.dataset.lid, body = { title: sf.title.value.trim(), script: sf.script.value, notes: sf.notes.value.trim() || null };
+    if (!body.script.trim()) return;
+    try {
+      const out = sf.dataset.sid ? await THP_SB.rest('course_lesson_scripts?id=eq.' + sf.dataset.sid, { method: 'PATCH', body, prefer: 'return=representation' })
+        : await THP_SB.rest('course_lesson_scripts', { method: 'POST', body: { lesson_id: lid, version: sf.version.value.trim(), ...body }, prefer: 'return=representation' });
+      if (!out || !out[0]) throw new Error('Niet opgeslagen (geen schrijfrechten?)');
+      const rows = CO.scripts[lid] = (CO.scripts[lid] || []).filter(x => x.id !== out[0].id); rows.push(out[0]); rows.sort((a, b) => String(a.version).localeCompare(String(b.version), undefined, { numeric: true }));
+      CO.sv[lid] = out[0].version; CO.sedit = null; THP.ui.toast('Script opgeslagen · ' + out[0].version, { type: 'ok' }); render();
+    } catch (er) { CO.smsg = /duplicate|unique/i.test(er.message) ? 'Deze versie bestaat al.' : er.message; CO.sedit.row = Object.assign(CO.sedit.row || {}, { version: sf.version.value, ...body }); render(); }
+    return;
+  }
   const f = e.target.closest('[data-coform]'); if (!f) return;
   e.preventDefault(); CO.msg = '';
   const num = v => v === '' ? null : Math.round(+v);

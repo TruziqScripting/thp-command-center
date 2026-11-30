@@ -191,7 +191,7 @@ function currentModule() {
   if (typeof osModule === 'function') { const m = osModule(location.hash); if (m) return m; }
   if (/^#\/notes?(\/|$)/.test(location.hash) && typeof NOTES_MOD !== 'undefined') return NOTES_MOD;
   if (/^#\/(kb|ai)(\/|$)/.test(location.hash) && typeof KB_MOD !== 'undefined') return KB_MOD;
-  if (/^#\/widget(\/|$)/.test(location.hash) && typeof WIDGET_MOD !== 'undefined') return WIDGET_MOD;
+  if (/^#\/ecosystem\/widgets(\/|$)/.test(location.hash) && typeof WIDGET_MOD !== 'undefined') return WIDGET_MOD;
   const m = location.hash.match(/#\/m\/(\d\d)/);
   return MODULES.find(x => x.id === (m && m[1])) || MODULES[0];
 }
@@ -356,12 +356,9 @@ function contrastNote(t) {
 }
 function themeSection() {
   const t = THPTheme.load();
-  return `<section class="card card-pad" id="themeCard">${cardHead('Custom colors', 'palette', `<button type="button" class="btn-ghost btn-sm" data-act="theme-reset">${ic('reset')} Reset</button>`)}
-    <div class="eyebrow sm-gap">Preset themes</div>
+  return `<section class="card card-pad" id="themeCard">${cardHead('Thema', 'palette')}
     <div class="theme-presets">${THPTheme.PRESETS.map(p => `<button type="button" class="preset ${sameTheme(p, t) ? 'on' : ''}" data-act="preset" data-v="${p.id}">
       <span class="sw"><i style="background:${p.bg}"></i><i style="background:${p.surface}"></i><i style="background:${p.text}"></i><i style="background:${p.accent}"></i></span><span>${esc(p.name)}</span></button>`).join('')}</div>
-    <div class="eyebrow sm-gap">Your colors</div>
-    <div class="color-grid">${COLOR_FIELDS.map(([k, l]) => `<label class="color-field"><input type="color" data-color="${k}" value="${t[k]}" aria-label="${l} color"><span>${l}<small data-hex="${k}">${t[k].toUpperCase()}</small></span></label>`).join('')}</div>
     <div class="preview card-soft" aria-label="Live preview"><div class="eyebrow-accent">Live preview</div>
       <div class="h2">Feel the Pulse</div><div class="hint">Secondary text</div>
       <div class="badges">${badge('Final', 'accent')}${badge('Approved', 'white')}${badge('Draft')}<span class="tag">Academy</span></div>
@@ -389,16 +386,18 @@ function openForm(col, id, presets = {}) {
   const val = k => rec ? rec[k] : (presets[k] ?? (k === 'progress' ? 0 : ''));
   const field = f => {
     const v = val(f.k) ?? '';
-    if (f.type === 'textarea') return `<label>${f.label}<textarea name="${f.k}">${esc(v)}</textarea></label>`;
-    if (f.type === 'select') return `<label>${f.label}<select name="${f.k}">${f.options.map(o => { const [ov, ol] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(ov)}" ${ov === v ? 'selected' : ''}>${esc(ol)}</option>`; }).join('')}</select></label>`;
-    return `<label>${f.label}<input name="${f.k}" type="${f.type}" value="${esc(v)}" ${f.req ? 'required' : ''} ${f.min != null ? `min="${f.min}" max="${f.max}"` : ''}></label>`;
+    if (f.k === 'title') return `<label class="f-title"><span class="sr-only">${f.label}</span><input name="title" type="text" value="${esc(v)}" placeholder="${esc(f.label)}" autocomplete="off" enterkeyhint="done" required></label>`;
+    if (f.type === 'textarea') return `<label class="f-textarea">${f.label}<textarea name="${f.k}" rows="3">${esc(v)}</textarea></label>`;
+    if (f.type === 'select') return `<label class="f-select">${f.label}<select name="${f.k}">${f.options.map(o => { const [ov, ol] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(ov)}" ${ov === v ? 'selected' : ''}>${esc(ol)}</option>`; }).join('')}</select></label>`;
+ return `<label class="f-${f.type}">${f.label}<input name="${f.k}" type="${f.type}" value="${esc(v)}" ${f.req ? 'required' : ''} ${f.min != null ? `min="${f.min}" max="${f.max}"` : ''}></label>`;
   };
   const form = $('#modalForm');
-  form.innerHTML = `<div class="modal-head"><div><div class="eyebrow-accent">${rec ? 'Edit' : 'New'}</div><h3 class="h2">${esc(sc.label)}</h3></div><button type="button" class="icon-btn" id="xBtn" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  form.innerHTML = `<div class="modal-head cmp-head"><h3 class="h2">${rec ? esc(sc.label) : 'New ' + esc(sc.label.toLowerCase())}</h3><button type="button" class="icon-btn" id="xBtn" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="fields">${sc.fields.map(field).join('')}</div>
     ${col === 'tasks' && rec ? taskNotesBlock(rec) : ''}
-    <div class="form-acts">${rec ? `<button type="button" class="btn-outline danger" id="delBtn">${ic('trash')} Delete</button>` : ''}<span class="spacer"></span>
-    <button type="button" class="btn-ghost" id="cancelBtn">Cancel</button><button type="submit" class="btn-primary">Save</button></div>`;
+    <div class="form-acts">${rec ? `<button type="button" class="btn-outline danger" id="delBtn">${ic('trash')} Delete</button>` : ''}${col === 'tasks' && rec ? `<button type="button" class="icon-btn" data-ios="share-task" data-id="${esc(rec.id)}" aria-label="Delen">${ic('share')}</button>${rec.deadline ? `<button type="button" class="icon-btn" data-ios="ics-task" data-id="${esc(rec.id)}" aria-label="Naar agenda">${ic('calendar')}</button>` : ''}` : ''}<span class="spacer"></span>
+    <button type="button" class="btn-ghost" id="cancelBtn">Cancel</button><button type="submit" class="btn-primary cmp-save">${rec ? 'Save' : 'Add ' + esc(sc.label.toLowerCase())}</button></div>`;
+  form.className = 'composer cmp-' + col;
   form.onsubmit = e => {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(form));

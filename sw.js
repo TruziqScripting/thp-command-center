@@ -1,5 +1,5 @@
-const CACHE = 'thp-cc-v39';
-const SHELL = ['./', 'index.html', 'styles.css?v=39', 'tiles.css?v=39', 'app.js?v=39', 'ui.js?v=39', 'theme.js?v=39', 'boot.js?v=39', 'notes.js?v=39', 'kb.js?v=39', 'widget.js?v=39', 'apps.js?v=39', 'os.js?v=39', 'docs.js?v=39', 'convert.js?v=39', 'dl.js?v=39', 'preview.js?v=39', 'fileedit.js?v=39', 'werkwijze.js?v=39', 'native.js?v=39', 'academy/academy-stub.min.js?v=39', 'academy/academy.min.js?v=39', 'academy/academy.min.css?v=39', 'sb.js?v=39', 'auth.js?v=39', 'leden.js?v=39', 'lock.js?v=39', 'settings.js?v=39', 'notify.js?v=39', 'cloud.js?v=39', 'brandkit.js?v=39', 'courses.js?v=39', 'widget/src/quotes.json', 'sync.js?v=39', 'widget/THP-Widget.js?v=39', 'widget/quote.html', 'widget/THP-Quote.js', 'manifest.webmanifest?v=39',
+const CACHE = 'thp-cc-v40';
+const SHELL = ['./', 'index.html', 'styles.css?v=40', 'tiles.css?v=40', 'app.js?v=40', 'ui.js?v=40', 'theme.js?v=40', 'boot.js?v=40', 'notes.js?v=40', 'kb.js?v=40', 'widget.js?v=40', 'apps.js?v=40', 'os.js?v=40', 'docs.js?v=40', 'convert.js?v=40', 'dl.js?v=40', 'preview.js?v=40', 'fileedit.js?v=40', 'werkwijze.js?v=40', 'native.js?v=40', 'academy/academy-stub.min.js?v=40', 'academy/academy.min.js?v=40', 'academy/academy.min.css?v=40', 'sb.js?v=40', 'auth.js?v=40', 'leden.js?v=40', 'lock.js?v=40', 'settings.js?v=40', 'notify.js?v=40', 'ios.js?v=40', 'roadmap.js?v=40', 'ecosystem.js?v=40', 'cloud.js?v=40', 'brandkit.js?v=40', 'courses.js?v=40', 'widget/src/quotes.json', 'sync.js?v=40', 'widget/THP-Widget.js?v=40', 'widget/quote.html', 'widget/THP-Quote.js', 'manifest.webmanifest?v=40',
   'icons/icon-192-v4.png', 'icons/icon-512-v4.png', 'icons/icon-maskable-512-v4.png', 'icons/apple-touch-icon-v4.png', 'icons/apple-touch-icon-167-v4.png', 'icons/apple-touch-icon-152-v4.png', 'icons/favicon-32-v4.png', 'assets/fonts/urbanist-400.woff2', 'assets/fonts/urbanist-500.woff2', 'assets/fonts/urbanist-600.woff2', 'assets/fonts/urbanist-700.woff2',
   'assets/brand/thp-mark.svg', 'assets/brand/the-heart-pulse-wordmark.svg', 'assets/brand/the-heart-pulse-3line.svg', 'assets/brand/logo-stacked.svg',
   'vendor/lame.min.js', 'vendor/ffmpeg/index.js', 'vendor/ffmpeg/classes.js', 'vendor/ffmpeg/const.js', 'vendor/ffmpeg/errors.js', 'vendor/ffmpeg/types.js', 'vendor/ffmpeg/utils.js', 'vendor/ffmpeg/worker.js'];
@@ -33,6 +33,7 @@ self.addEventListener('fetch', e => {
 // Web Push (thp-push edge function): payload {title, body, url, tag, topic}
 self.addEventListener('push', e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (err) { d = { body: e.data && e.data.text() }; }
+  if (d.badge != null && self.navigator && 'setAppBadge' in self.navigator) { try { (+d.badge > 0 ? self.navigator.setAppBadge(+d.badge) : self.navigator.clearAppBadge()).catch(() => {}); } catch (err) {} }
   e.waitUntil(self.registration.showNotification(d.title || 'THP', { body: d.body || '', icon: 'icons/icon-192-v4.png', badge: 'icons/icon-192-v4.png', tag: d.tag || d.topic || undefined, data: { url: d.url || './' } }));
 });
 self.addEventListener('notificationclick', e => {

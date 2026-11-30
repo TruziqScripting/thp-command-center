@@ -399,9 +399,10 @@ async function importNotesFromJson(notes) {
 /* ---------- New: task or note chooser ---------- */
 function openNewChooser() {
   const form = $('#modalForm');
-  form.innerHTML = `<div class="modal-head"><div><div class="eyebrow-accent">Create</div><h3 class="h2">What do you want to add?</h3></div><button type="button" class="icon-btn" id="xBtn" aria-label="Close">${ic('x')}</button></div>
-    <div class="status-pick"><button type="button" class="sp-opt" id="newTaskBtn"><span class="tg-ic">${ic('tasks')}</span><span>New task</span></button>
-    <button type="button" class="sp-opt" id="newNoteBtn"><span class="tg-ic">${ic('note')}</span><span>New note</span><span class="sp-cur">Text & files</span></button></div>`;
+  form.className = 'composer cmp-choose';
+  form.innerHTML = `<div class="modal-head cmp-head"><h3 class="h2">New</h3><button type="button" class="icon-btn" id="xBtn" aria-label="Close">${ic('x')}</button></div>
+    <div class="thp-grid cmp-tiles"><button type="button" class="thp-tile" id="newTaskBtn"><span class="thp-tile__icon">${ic('tasks')}</span><span class="thp-tile__label">New task</span></button>
+    <button type="button" class="thp-tile" id="newNoteBtn"><span class="thp-tile__icon">${ic('note')}</span><span class="thp-tile__label">New note</span></button></div>`;
   form.onsubmit = e => e.preventDefault();
   $('#xBtn').onclick = () => $('#modal').close();
   $('#newTaskBtn').onclick = () => { $('#modal').close(); openForm('tasks', null, {}); };

@@ -7,30 +7,30 @@
 .ac-list,.st-steps,.dly-qs{display:flex;flex-direction:column;gap:12px;list-style:none;margin:0;padding:0}
 .ac-grid>.card,.ac-list>.card,.st-steps>.card,.dly-qs>.card,.tl-c{margin-top:0}
 .ac-card{display:flex;flex-direction:column;gap:8px;color:inherit}
-@media (hover:hover){.ac-card:hover{border-color:var(--accent-line)}}
+@media (hover:hover){.ac-card:hover{border-color:var(--mute)}}
 .ac-ct{display:block;font-family:var(--display);font-weight:600;font-size:16.5px;line-height:1.3;margin-top:6px}
 .ac-tx{font-size:14px;line-height:1.55;color:var(--sec);margin-top:6px;white-space:pre-wrap}
-.ac-q{margin:10px 0 0;padding:6px 0 6px 12px;border-left:2px solid var(--accent);font-size:14px;line-height:1.5;font-style:italic;white-space:pre-wrap}
+.ac-q{margin:10px 0 0;padding:6px 0 6px 12px;border-left:2px solid var(--text);font-size:14px;line-height:1.5;font-style:italic;white-space:pre-wrap}
 .ac-meta{margin-top:10px;gap:6px}
 .ac-chiprow{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 0 14px}
 .ac-chiprow::-webkit-scrollbar{display:none}
 .ac-meter,.tr-int{height:6px;border-radius:99px;background:var(--panel2);overflow:hidden;margin-top:10px}
 .ac-meter.sm{height:4px;margin-top:4px}
-.ac-meter i,.tr-int i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.ac-meter i,.tr-int i{display:block;height:100%;background:var(--text);border-radius:99px}
 .ac-stats,.ac-search,.ch-prog,.st-prog,.st-meta{margin:0 0 14px}
 .ac-search input{flex:1;min-width:0;border:0;outline:none;background:transparent;font-size:16px}
 .ac-fh{display:block;font-weight:500;color:var(--mute)}
-#modalForm input[type=range]{min-height:28px;padding:0;border:0;background:none;-webkit-appearance:auto;appearance:auto;accent-color:var(--accent);box-shadow:none}
+#modalForm input[type=range]{min-height:28px;padding:0;border:0;background:none;-webkit-appearance:auto;appearance:auto;accent-color:var(--text);box-shadow:none}
 .ac-chipset{border:0;padding:0;margin:0;font-size:12px;font-weight:600;color:var(--sec)}
 .ac-chipset legend{margin-bottom:6px}
 .ac-chips{display:flex;flex-wrap:wrap;gap:6px}
 .ac-ck input{position:absolute;opacity:0}
 .ac-ck span{display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--bg);font-size:13px;cursor:pointer}
-.ac-ck input:checked+span{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-.ac-ck input:focus-visible+span{outline:2px solid var(--accent-line)}
+.ac-ck input:checked+span{background:var(--text);border-color:var(--text);color:var(--bg)}
+.ac-ck input:focus-visible+span{outline:2px solid var(--mute)}
 .st-ml input,.st-ml select,.st-step textarea,.dly-qs textarea{width:100%;min-height:42px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:9px 12px;font-size:16px;line-height:1.5;color:var(--text);outline:none}
 .st-step textarea,.dly-qs textarea{resize:vertical;margin-top:10px}
-:is(.st-ml,.st-step,.dly-qs) :is(input,select,textarea):focus{border-color:var(--accent-line);box-shadow:0 0 0 3px var(--accent-soft)}
+:is(.st-ml,.st-step,.dly-qs) :is(input,select,textarea):focus{border-color:var(--mute);box-shadow:0 0 0 3px var(--panel)}
 .st-saved,.dly-saved{opacity:0;transition:opacity .2s}
 .st-saved.on,.dly-saved.on{opacity:1}
 /* 01 Pulse Mapping */
@@ -40,16 +40,16 @@
 .pm-zones text{font-family:var(--display);font-size:22px;letter-spacing:.08em;fill:var(--mute);opacity:.55}
 .pm-spokes line{stroke:var(--line);stroke-width:1.5;stroke-dasharray:4 6}
 .pm-links line{stroke:var(--text);stroke-width:4;opacity:.75}
-.pm-center circle{fill:var(--accent)}
-.pm-center text{fill:var(--on-accent);font-family:var(--display);font-size:24px}
+.pm-center circle{fill:var(--text)}
+.pm-center text{fill:var(--bg);font-family:var(--display);font-size:24px}
 .pm-n{cursor:grab;outline:none}
 .connecting .pm-n{cursor:crosshair}
 .pm-n text{fill:var(--text);font-size:25px;pointer-events:none;paint-order:stroke;stroke:var(--panel);stroke-width:6px;stroke-linejoin:round}
 .pm-s{stroke:var(--text);stroke-width:3;fill:var(--bg)}
 .pm-gedachte .pm-s{fill:var(--panel2)}
-.pm-gevoel .pm-s{fill:var(--accent);stroke:var(--accent)}
+.pm-gevoel .pm-s{fill:var(--text);stroke:var(--text)}
 .pm-patroon .pm-s{fill:var(--sec);stroke:var(--sec)}
-.pm-n.sel .pm-s,.pm-n:focus-visible .pm-s{stroke-width:5;stroke:var(--accent2)}
+.pm-n.sel .pm-s,.pm-n:focus-visible .pm-s{stroke-width:5;stroke:var(--mute)}
 .pm-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 2px 14px;font-size:12.5px;font-weight:600;color:var(--sec)}
 .pm-lg{display:inline-flex;align-items:center;gap:6px}
 .pm-lg svg{width:16px;height:16px;overflow:visible}
@@ -61,12 +61,12 @@
 .ch-lv{display:inline-flex;gap:3px}
 .ch-lv i{width:7px;height:7px;border-radius:50%;border:1.5px solid var(--mute)}
 .ch-lv i.on{background:var(--text);border-color:var(--text)}
-.ch-voltooid{border-color:var(--accent-line)}
+.ch-voltooid{border-color:var(--mute)}
 .ch-overgeslagen{opacity:.65}
 /* 03 Moment Timeline */
 .tl-curve{display:block;width:100%;height:90px;overflow:visible}
-.tl-curve polyline{fill:none;stroke:var(--accent);stroke-width:2;vector-effect:non-scaling-stroke}
-.tl-curve circle{fill:var(--accent)}
+.tl-curve polyline{fill:none;stroke:var(--text);stroke-width:2;vector-effect:non-scaling-stroke}
+.tl-curve circle{fill:var(--text)}
 .tl-zero{stroke:var(--line);stroke-dasharray:3 5;vector-effect:non-scaling-stroke}
 .tl-axis{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mute);margin-top:4px}
 .tl-year{font-family:var(--display);font-weight:700;font-size:22px;margin:18px 0 8px}
@@ -74,12 +74,12 @@
 .tl:before{content:'';position:absolute;left:6px;top:4px;bottom:4px;width:2px;background:var(--line)}
 .tl-i{position:relative;margin-bottom:12px}
 .tl-dot{position:absolute;left:-22px;top:20px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:2px solid var(--text)}
-.tl-shock .tl-dot{background:var(--accent);border-color:var(--accent)}
+.tl-shock .tl-dot{background:var(--text);border-color:var(--text)}
 .tl-mijlpaal .tl-dot{border-radius:3px;transform:rotate(45deg)}
 .tl-inzicht .tl-dot{background:var(--panel2)}
 .tl-verandering .tl-dot{border-style:dashed}
 .tl-imp{min-width:30px;height:20px;line-height:20px;text-align:center;padding:0 6px;border-radius:4px;font-size:11px;font-weight:700;background:var(--panel2);color:var(--sec)}
-.tl-imp.pos{background:var(--accent);color:var(--on-accent)}
+.tl-imp.pos{background:var(--text);color:var(--bg)}
 .tl-imp.neg{background:none;box-shadow:inset 0 0 0 1px var(--text);color:var(--text)}
 /* 04 Pulse Trigger Journal */
 .tr-int{width:64px;margin:0}
@@ -97,7 +97,7 @@
 .st-mo{display:flex;align-items:center;gap:6px;margin-top:10px}
 .st-h{display:flex;gap:12px;align-items:flex-start}
 .st-h b{font-family:var(--display);font-weight:600;font-size:16px}
-.st-i{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:13px}
+.st-i{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:var(--text);color:var(--bg);font-weight:700;font-size:13px}
 .st-lesson{display:block;color:inherit;padding:4px 0 10px;border-bottom:1px solid var(--line)}
 .st-lesson:last-child{border:0}
 /* 06 Daily Reflection */
@@ -126,3 +126,10 @@
 /* iOS: invoer ≥16px (geen zoom), tikdoelen ≥44px */
 .ac-form :is(input,textarea,select),.st-ml :is(input,select),.st-step textarea,.dly-qs textarea{font-size:16px}
 .ac-ck{display:inline-flex;align-items:center;min-height:44px}
+/* 05 Shock Breakdown: bliksemvormige indeling (stappen zigzaggen langs een gebroken lijn), alleen zwart-wit */
+.sb-steps{position:relative}
+.sb-steps>.sb-step{position:relative;width:calc(100% - 28px)}
+.sb-steps>.sb-step:nth-child(even){margin-left:28px}
+.sb-steps>.sb-step:not(:last-child)::after{content:'';position:absolute;bottom:-13px;width:30px;height:14px;border-left:2px solid var(--text);transform:skewX(-35deg);right:24px}
+.sb-steps>.sb-step:nth-child(even):not(:last-child)::after{right:auto;left:24px;transform:skewX(35deg)}
+.sb-steps .st-i{background:var(--text);color:var(--bg)}

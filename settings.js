@@ -40,6 +40,7 @@ function viewSettingsList(mod) {
   if (sub === 'account') return setHead('Account') + (typeof acctCard === 'function' ? acctCard() : '');
   if (sub === 'theme') return setHead('Thema') + themeSection();
   if (sub === 'notif') return viewNotif();
+  if (sub === 'push') return typeof viewPushCompose === 'function' ? viewPushCompose() : setHead('Pushbericht');
   if (sub === 'archive') return setHead('Archief') + itemList('m14', { ...mod, name: 'Archive' });
   const SB = window.THP_SB, inA = !!(SB && SB.session && SB.isAdmin()), sy = window.THP_SYNC;
   return `<div class="page-head"><h1 class="h1">Settings</h1></div>` +
@@ -49,13 +50,15 @@ function viewSettingsList(mod) {
       inA && sRow('logout', 'Uitloggen', '', { attrs: ' data-acct="out"', danger: true })]) +
     sGroup('Meldingen', [sRow('bell', 'Meldingen', ntStateText(), { href: '#/m/14/notif' })]) +
     sGroup('Weergave', [sRow('palette', 'Thema', esc(setThemeName()), { href: '#/m/14/theme' }), sSwitch('moon', 'Donker', setIsDark(), 'data-set="dark"')]) +
-    sGroup('Widget', [sRow('phone', 'iPhone widget', typeof wgStatusHtml === 'function' ? `<span class="set-wg" data-wgstatus>${wgStatusHtml()}</span>` : '', { href: '#/widget' })]) +
+    sGroup('Ecosystem', [sRow('users', 'Ledenapp', '', { href: '#/ecosystem/members' }), sRow('phone', 'Widgets', typeof wgStatusHtml === 'function' ? `<span class="set-wg" data-wgstatus>${wgStatusHtml()}</span>` : '', { href: '#/ecosystem/widgets' })]) +
     sGroup('Cloud & sync', inA ? [sSwitch('sync', 'Cloud sync', !sy || sy.enabled(), 'data-acct-sync'),
       sRow('refresh', 'Sync nu', sy ? syncStatusHtml() : '—', { attrs: ' data-acct="sync"', id: 'syncStatus' }),
       sRow('cloud', 'Cloud', '', { href: '#/cloud' })] : [sRow('cloud', 'Cloud & sync', 'Inloggen', { href: '#/m/14/account' })]) +
     sGroup('Data & opslag', [sRow('db', 'Opslag', '', { id: 'storageUsed2' }),
       sRow('down', 'Exporteren (ZIP)', '', { act: 'export-all' }), sRow('down', 'Exporteren (JSON)', '', { act: 'export' }),
       `<label class="set-row"><span class="set-ic">${ic('up')}</span><span class="set-l">Importeren</span><span class="set-v"></span><input type="file" id="importFile" accept=".zip,.json,application/zip,application/json" hidden></label>`,
+      `<label class="set-row"><span class="set-ic">${ic('up')}</span><span class="set-l">Notion-import (JSON)</span><span class="set-v"></span><input type="file" id="rmFile" accept=".json,application/json" hidden></label>`,
+      sRow('calendar', 'Deadlines naar agenda (.ics)', '', { attrs: ' data-ios="ics-all"' }),
       sRow('archive', 'Archief', String((state.items && state.items.m14 || []).length || ''), { href: '#/m/14/archive' }),
       sRow('refresh', 'App verversen', '', { act: 'hard-reload' }), sRow('trash', 'Alles resetten', '', { act: 'reset', danger: true })]) +
     sGroup('Werkwijze', [sRow('info', 'Werkwijze', '', { href: '#/werkwijze' })]) +
@@ -78,7 +81,8 @@ function viewNotif() {
       `<div class="set-row${!on || !p.quiet_on ? ' off' : ''}"><span class="set-ic">${ic('clock')}</span><span class="set-x set-x-in">${tm('quiet_start', !on || !p.quiet_on)}<span class="set-dash">–</span>${tm('quiet_end', !on || !p.quiet_on)}</span></div>`]) +
     (inA ? sGroup('Apparaten', devs.length ? devs.map(d => `<div class="set-row"><span class="set-ic">${ic(/iPhone|Android/.test(d.device || '') ? 'phone' : 'globe')}</span><span class="set-l">${esc(d.device || 'Apparaat')}${d.endpoint === mine ? ' ·  dit apparaat' : ''}</span><span class="set-v">${esc(d.app || '')}</span><button type="button" class="icon-btn" data-nt-dev="${esc(d.id)}" aria-label="Verwijderen">${ic('trash')}</button></div>`)
       : [`<div class="set-row off"><span class="set-ic">${ic('phone')}</span><span class="set-l">${NT.devices ? 'Geen apparaten' : 'Laden…'}</span></div>`]) : '') +
-    sGroup('', [sRow('send', 'Testmelding versturen', '', { attrs: ` data-nt="test"${on ? '' : ' disabled'}` })]);
+    ('setAppBadge' in navigator ? sGroup('App-badge', [sSwitch('bell', 'Badge op app-icoon', localStorage.getItem('thp-badge-v1') !== '0', 'data-ios="badge"', { value: 'Te laat + vandaag' })]) : '') +
+    sGroup('', [sRow('send', 'Testmelding versturen', '', { attrs: ` data-nt="test"${on ? '' : ' disabled'}` }), inA && sRow('send', 'Pushbericht', '', { href: '#/m/14/push' })]);
 }
 /* handlers */
 document.addEventListener('change', async e => {

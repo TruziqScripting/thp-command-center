@@ -11,7 +11,7 @@
 --display:"Clash Display","Inter Display",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;--body:Urbanist,Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
 --ease:cubic-bezier(.16,1,.3,1);
 /* official THP brand tokens */
---thp-black:#000000;--thp-white:#FFFFFF;--thp-offwhite:#F5F3EE;--thp-offwhite-2:#E9E6DF;--thp-grey-light:#F2F2F2;--thp-grey-dark:#1C1C1C;--font-heading:var(--display);--font-body:var(--body)}
+--thp-black:#000000;--thp-white:#FFFFFF;--thp-grey-light:#F2F2F2;--thp-grey-dark:#1C1C1C;--font-heading:var(--display);--font-body:var(--body)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 var(--body);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
 a{color:inherit;text-decoration:none}
@@ -1114,3 +1114,51 @@ html,body{overflow-x:hidden}
 .co-up .cl-bar{height:4px;border-radius:2px;background:var(--panel2);overflow:hidden;margin:6px 0}.co-up .cl-bar i{display:block;height:100%;width:0;background:var(--accent)}
 .co-desc{white-space:pre-wrap;color:var(--sec)}
 @media (max-width:380px){.co-3{grid-template-columns:1fr 1fr}}
+/* v40: composer sheets (New task / New note / record forms) — keyboard-safe bottom sheet, tile radius, 16px inputs */
+:root{--kb:0px;--vvh:100dvh}
+@media (max-width:640px){
+  dialog#modal{bottom:var(--kb);max-height:calc(var(--vvh) - var(--safe-t) - 8px);border-radius:20px 20px 0 0;border-bottom:0;transition:bottom .18s ease}
+  html.kb-open dialog#modal{border-radius:20px}
+}
+dialog#modal{overflow:hidden}
+#modalForm.composer{display:flex;flex-direction:column;gap:12px;max-height:inherit;overflow-y:auto;overscroll-behavior:contain;padding:14px 16px calc(12px + var(--safe-b));-webkit-overflow-scrolling:touch}
+html.kb-open #modalForm.composer{padding-bottom:12px}
+.composer .cmp-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px}
+.composer .cmp-head .h2{font-family:var(--display);font-size:20px;line-height:1.2;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.composer .cmp-head .icon-btn{width:40px;height:40px;border-radius:12px;flex:none}
+.composer .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.composer .fields > label{min-width:0;font-size:12px;font-weight:600;color:var(--sec);gap:6px}
+.composer .fields > .f-title,.composer .fields > .f-textarea,.composer .fields > .f-text,.composer .fields > .f-number:only-of-type{grid-column:1/-1}
+.composer .fields > .f-title input{min-height:52px;font-family:var(--display);font-size:20px;font-weight:600;border-radius:14px;padding:12px 14px}
+.composer input,.composer select,.composer textarea{width:100%;min-width:0;min-height:48px;border-radius:12px;font-size:16px!important;font-family:var(--body)}
+.composer textarea{min-height:88px;line-height:1.4}
+.composer input[type=date]{display:block;-webkit-appearance:none;appearance:none;text-align:left}
+.composer input[type=date]::-webkit-date-and-time-value{text-align:left}
+.composer .form-acts{position:sticky;bottom:calc(-12px - var(--safe-b));margin:4px -16px calc(-12px - var(--safe-b));padding:10px 16px calc(12px + var(--safe-b));background:var(--panel);border-top:1px solid var(--line);display:flex;gap:8px;align-items:center;z-index:1}
+html.kb-open .composer .form-acts{bottom:-12px;margin-bottom:-12px;padding-bottom:12px}
+.composer .form-acts .icon-btn,.composer .form-acts .btn-outline,.composer .form-acts .btn-ghost{min-height:48px;border-radius:12px}
+.composer .form-acts .spacer{flex:1 1 0;min-width:0}
+.composer .cmp-save{min-height:48px;border-radius:12px;flex:0 1 auto;min-width:44%;justify-content:center;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.composer .form-acts #delBtn{padding:0 12px}
+@media (max-width:400px){.composer .form-acts #delBtn{font-size:0;gap:0;width:48px;justify-content:center}.composer .form-acts #delBtn .ic{font-size:initial}.composer .form-acts .btn-ghost{padding:0 10px}}
+/* chooser: two tiles */
+.cmp-choose .cmp-tiles{grid-template-columns:repeat(2,minmax(0,1fr));margin:0;--tile-h:112px}
+.cmp-choose .thp-tile{width:100%;text-align:left;font:inherit;cursor:pointer}
+.cmp-choose .thp-tile__label{font-size:16px}
+/* quick-add card (Dashboard) */
+.tc-actions{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 48px;gap:8px}
+.tc-actions > *{min-height:48px;border-radius:12px!important;min-width:0}
+.tc-actions .btn-primary,.tc-actions .btn-outline{justify-content:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.tc-actions > .icon-btn,.tc-actions > a:last-child{width:48px;height:48px;display:grid;place-items:center;padding:0}
+.co-script .co-sh{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.co-sv{margin:0 0 10px}
+.co-st{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.co-scr{white-space:pre-wrap;font-size:15px;line-height:1.55;max-height:60vh;overflow:auto;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.co-sn{white-space:pre-wrap;margin-top:8px;font-size:13px;color:var(--sec)}
+.co-span2{grid-column:span 2}
+/* v40 Ecosystem (Ledenapp + Widgets) */
+.eco-grid{margin-bottom:var(--s3,12px)}
+.eco-content{padding:12px}
+.eco-content .tc-stats{margin:0;grid-template-columns:repeat(3,minmax(0,1fr))}
+.eco-phone{display:flex;justify-content:center;padding:8px 0 12px}
+.eco-phone iframe{width:min(390px,100%);height:min(844px,calc(var(--vvh,100vh) - 190px));border:10px solid var(--text);border-radius:44px;background:var(--bg);box-sizing:border-box}

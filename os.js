@@ -41,7 +41,7 @@ function osHide(id, hide) { const s = osLoad(), h = new Set(s.hidden || []); hid
 
 /* Lazy add-on code: heavy add-ons load on first open (all are precached by the SW for offline). */
 const THP_V = ((document.currentScript && /[?&]v=(\w+)/.exec(document.currentScript.src)) || [])[1] || '';
-const LAZY = { convert: ['convert.js'], dl: ['convert.js', 'dl.js'], kb: ['kb.js'], werkwijze: ['convert.js', 'dl.js', 'werkwijze.js'], leden: ['leden.js'], cloud: ['cloud.js'], brand: ['brandkit.js'], courses: ['courses.js'] };
+const LAZY = { convert: ['convert.js'], dl: ['convert.js', 'dl.js'], kb: ['kb.js'], werkwijze: ['convert.js', 'dl.js', 'werkwijze.js'], leden: ['leden.js'], ecosystem: ['leden.js', 'ecosystem.js'], 'eco-members': ['leden.js', 'ecosystem.js'], cloud: ['cloud.js'], brand: ['brandkit.js'], courses: ['courses.js'] };
 const _lz = {}, LZ = {};
 function thpLoad(src) {
   return _lz[src] || (_lz[src] = new Promise((ok, no) => { const s = document.createElement('script'); s.src = src + (THP_V ? '?v=' + THP_V : ''); s.async = false;
@@ -58,6 +58,7 @@ const isHomeHash = h => !h || h === '#' || h === '#/' || /^#\/home(\/|$)/.test(h
 function osModule(h) {
   if (/^#\/view\/(doc|note)\//.test(h) && typeof viewPreview === 'function') return { id: 'preview', name: 'Preview', fn: 'Preview', db: null, desc: '', view: viewPreview, solo: true, reader: true };
   if (isHomeHash(h)) return { ...HOME_MOD, view: viewHome };
+  if (/^#\/widget(\/|$)/.test(h)) { location.replace('#/ecosystem/widgets'); return null; }   // old widget route
   if (/^#\/werkwijze(\/|$)/.test(h)) return typeof viewWerkwijze === 'function' ? { id: 'werkwijze', name: 'Werkwijze', fn: 'Werkwijze', db: null, desc: '', view: viewWerkwijze, solo: true } : lazyMod('werkwijze', 'Werkwijze');
   if (/^#\/(kb|ai)(\/|$)/.test(h) && typeof KB_MOD === 'undefined') return lazyMod('kb', 'Pulse AI');
   for (const a of THP_APPS) if (a.entry && a.match && a.match.test(h)) {
@@ -75,8 +76,10 @@ function osParent(mod, h) {
   { const m = h.match(/^#\/academy\/courses\/([^/]+)(\/([^/]+))?(\/edit)?$/); if (m) return m[1] === 'new' ? { href: '#/academy/courses', label: 'Courses' } : m[3] && m[3] !== 'edit' && m[4] ? { href: `#/academy/courses/${m[1]}/${m[3]}`, label: 'Les' } : m[3] && m[3] !== 'edit' && m[3] !== 'new' ? { href: '#/academy/courses/' + m[1], label: 'Course' } : m[3] ? { href: '#/academy/courses/' + m[1], label: 'Course' } : { href: '#/academy/courses', label: 'Courses' }; }
   if (/^#\/brand\/./.test(h)) return { href: '#/brand', label: 'Brand Kit' };
   if (/^#\/m\/14\/./.test(h)) return { href: '#/m/14', label: 'Settings' };
-  if (mod.id === 'widget') return { href: '#/m/14', label: 'Settings' };
-  if (/^#\/werkwijze\/widget/.test(h)) return { href: '#/widget', label: 'Widget' };
+  if (mod.id === 'widget') return { href: '#/ecosystem', label: 'Ecosystem' };
+  if (/^#\/ecosystem\/members\/preview/.test(h)) return { href: '#/ecosystem/members', label: 'Ledenapp' };
+  if (/^#\/leden$/.test(h)) return { href: '#/ecosystem', label: 'Ecosystem' };
+  if (/^#\/werkwijze\/widget/.test(h)) return { href: '#/ecosystem/widgets', label: 'Widgets' };
   if (mod.id === 'werkwijze') return { href: '#/m/14', label: 'Settings' };
   { const ap = appById(mod.id); if (ap && ap.parent) { const pa = appById(ap.parent); return { href: pa ? pa.route : '#/home', label: pa ? pa.name : 'Home' }; } }
   if (/^lz-(werkwijze)$/.test(mod.id)) return { href: '#/m/14', label: 'Settings' };

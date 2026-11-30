@@ -1,4 +1,4 @@
-/* THP Tools (onder THP Academy): 01 Pulse Mapping · 02 Challenges · 03 Moment Timeline · 04 Pulse Trigger Journal · 05 Story Reflection Page · 06 Daily Reflection.
+/* THP Tools (onder THP Academy): 01 Pulse Mapping · 02 Challenges · 03 Moment Timeline · 04 Pulse Trigger Journal · 05 Shock Breakdown Template · 06 Story Reflection Page · 07 Daily Reflection.
    Self-contained: gebruikt alleen window.ACADEMY_HOST (opslag, render, modal, iconen/escape) en ACADEMY_DATA. Exporteert window.ACADEMY. */
 (() => {
 'use strict';
@@ -8,6 +8,7 @@ H.icons({
   acchal: '<path d="M5 20.5V4M5 4.5h11.5l-2 3.5 2 3.5H5"/>',
   actime: '<path d="M12 3v18"/><circle cx="12" cy="6.5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="17.5" r="1.8"/><path d="M14.5 6.5H19M5 12h4.5M14.5 17.5H19"/>',
   actrig: '<path d="M13 2.5 5 13.5h6l-1 8 8-11h-6z"/>',
+  acshock: '<path d="M12 2.5 8.5 10h5L10 21.5"/><path d="M4 6.5l2.5 2M20 6.5l-2.5 2M3.5 14h3M17.5 14h3"/>',
   acstory: '<path d="M4 5.5c2.7-1.3 5.3-1.3 8 0v14c-2.7-1.3-5.3-1.3-8 0zM12 5.5c2.7-1.3 5.3-1.3 8 0v14c-2.7-1.3-5.3-1.3-8 0z"/>',
   acday: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/>',
   acstar: '<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
@@ -21,7 +22,7 @@ const DAILY = X.d.map(([t, titel, tekst, ...vragen]) => ({ thema: X.t[t], titel,
 const CHALL = X.c.map(([k, level, title, text, vraag], i) => ({ id: 'c' + String(i + 1).padStart(2, '0'), cat: X.k[k], level, title, text, vraag }));
 
 /* ---------- Data & opslag (via H.store) ---------- */
-const LISTS = { maps: 'map', moments: 'moment', triggers: 'trigger', stories: 'story' };
+const LISTS = { maps: 'map', moments: 'moment', triggers: 'trigger', shocks: 'shock', stories: 'story' };
 const norm = a => { for (const k in LISTS) a[k] = a[k] || []; a.v = 1; a.daily = a.daily || {}; const c = a.chall = a.chall || {}; c.status = c.status || {}; c.custom = c.custom || []; c.hidden = c.hidden || []; return a; };
 const D = () => { const raw = H.store.load(), a = norm(raw || {}); if (!raw) H.store.save(a); return a; };
 const S = () => H.store.save(D());
@@ -244,12 +245,12 @@ function vTimeline() {
     ${years.length ? years.map(g => `<div class="tl-year">${esc(g.y)}</div><ol class="tl">${g.items.map(m => `<li class="tl-i tl-${esc((m.type || '').toLowerCase())}"><span class="tl-dot"></span>
       <div class="card card-pad tl-c"><div class="ch-top"><span class="eyebrow">${esc(fdate(m.date))}</span><span class="spacer"></span>${badge(m.type || 'Moment', { Shock: 'accent', Mijlpaal: 'white' }[m.type] || 'grey')}${imp(m.impact)}</div>
       <b class="ac-ct">${esc(m.title)}</b>${m.desc ? `<p class="ac-tx">${esc(m.desc)}</p>` : ''}${quote(m.lesson)}
-      <div class="btn-row wrap">${btn('tl-edit', 'Bewerk', { icon: 'edit', attrs: `data-id="${m.id}"` })}${btn('tl-story', 'Reflecteer', { cls: 'btn-ghost btn-sm', icon: 'acstory', attrs: `data-id="${m.id}"` })}</div></div></li>`).join('')}</ol>`).join('') : empty('Nog geen momenten.')}`;
+      <div class="btn-row wrap">${btn('tl-edit', 'Bewerk', { icon: 'edit', attrs: `data-id="${m.id}"` })}${btn('tl-story', 'Reflecteer', { cls: 'btn-ghost btn-sm', icon: 'acstory', attrs: `data-id="${m.id}"` })}${m.type === 'Shock' ? btn('tl-shock', 'Ontleed', { cls: 'btn-ghost btn-sm', icon: 'acshock', attrs: `data-id="${m.id}"` }) : ''}</div></div></li>`).join('')}</ol>`).join('') : empty('Nog geen momenten.')}`;
 }
 const tlEdit = m => crud(D().moments, m, { title: 'Moment', def: { date: today(), type: 'Moment', impact: 0 },
   fields: [{ k: 'title', label: 'Wat gebeurde er?', req: true }, { k: 'date', label: 'Datum', type: 'date' }, { k: 'type', label: 'Soort', type: 'select', options: TL },
     { k: 'impact', label: 'Impact (−5 zwaar · +5 krachtig)', type: 'range', min: -5, max: 5, def: 0 }, { k: 'desc', label: 'Beschrijving', type: 'textarea' }, { k: 'lesson', label: 'Wat veranderde of leerde je?', type: 'textarea' }],
-  onDel: r => D().stories.forEach(s => { if (s.momentId === r.id) s.momentId = ''; }) });
+  onDel: r => [...D().stories, ...D().shocks].forEach(s => { if (s.momentId === r.id) s.momentId = ''; }) });
 
 /* ===================== 04 · PULSE TRIGGER JOURNAL ===================== */
 const EMOS = ['Boosheid', 'Frustratie', 'Angst', 'Onrust', 'Verdriet', 'Teleurstelling', 'Schaamte', 'Schuld', 'Jaloezie', 'Eenzaamheid', 'Overweldiging', 'Machteloosheid', 'Opluchting', 'Trots'];
@@ -276,7 +277,43 @@ const trEdit = t => crud(D().triggers, t, { title: 'Trigger', def: { date: today
     { k: 'emotions', label: 'Emoties', type: 'chips', options: EMOS }, { k: 'intensity', label: 'Intensiteit (0–10)', type: 'range', min: 0, max: 10, def: 5 },
     ...TR_F.map(([k, , label, type]) => ({ k, label, type, ...(k === 'pattern' ? { list: [...new Set([...tally(D().triggers, 'pattern').map(x => x[0]), ...PATS])] } : {}) }))] });
 
-/* ===================== 05 · STORY REFLECTION ===================== */
+/* ===================== 05 · SHOCK BREAKDOWN TEMPLATE ===================== */
+/* Sjabloon uit THP Tools › The Pulse Within week 3 ("De shock begrijpen"): een shockmoment ontleden en betekenis geven. */
+const SB_F = [['moment', 'Het shockmoment', 'Wat was het shockmoment?'], ['fysiek', 'Je lichaam', 'Wat voelde je fysiek?'], ['mentaal', 'Je hoofd', 'Wat gebeurde er mentaal?'],
+  ['sindsdien', 'Wat veranderde', 'Wat is er sindsdien veranderd?'], ['zin', 'Wat je nu zegt', 'Wat zou je nu tegen jezelf zeggen in dat moment?']];
+const sbN = x => SB_F.filter(([k]) => filled((x.steps || {})[k])).length, sbP = x => pct(sbN(x), SB_F.length);
+const sbOf = () => D().shocks.find(x => x.id === seg(3));
+const sbName = x => label(x.title, ...Object.values(x.steps || {}), fdate(x.date));
+const sbBadge = x => badge(x.status || 'Concept', x.status === 'Afgerond' ? 'accent' : 'grey');
+function vShock() {
+  if (seg(3)) {
+    const x = sbOf(); if (!x) return notFound('acshock', '05', 'Shock Breakdown Template', 'Shock Breakdown', '#/academy/shock');
+    const mo = D().moments.find(m => m.id === x.momentId);
+    return `<div class="page-head app-head"><div class="eyebrow">${ic('acshock')} THP Tools · 05</div><textarea class="st-title" id="sbTitle" data-sb="title" rows="1" placeholder="Titel" aria-label="Titel">${esc(x.title)}</textarea></div>
+      <div class="st-meta"><label class="st-ml">Datum <input type="date" data-sb="date" value="${esc(x.date)}"></label>
+        <label class="st-ml">Moment <select data-sb="momentId"><option value="">— Geen —</option>${tlSorted().reverse().map(m => `<option value="${m.id}"${m.id === x.momentId ? ' selected' : ''}>${esc(fdate(m.date, SHORT))} · ${esc(m.type)} · ${esc(snip(m.title, 36))}</option>`).join('')}</select></label></div>
+      <section class="card card-pad st-prog"><div class="ch-pn"><b id="sbN">${sbN(x)}</b><span>/ ${SB_F.length} vragen</span><span class="spacer"></span>${sbBadge(x)}<span class="hint st-saved" id="sbSaved">Opgeslagen</span></div>${meter(sbP(x), '', 'sbBar')}
+        ${mo ? `<p class="hint st-mo">${ic('actime')} ${esc(mo.type)} · ${esc(mo.title)}</p>` : ''}</section>
+      <ol class="st-steps sb-steps">${SB_F.map(([k, t, q], i) => `<li class="card card-pad st-step sb-step"><div class="st-h"><span class="st-i">${i + 1}</span><div><b>${t}</b><p class="hint">${q}</p></div></div><textarea data-sb="step" data-k="${k}" rows="${k === 'zin' ? 3 : 4}" aria-label="${q}">${esc((x.steps || {})[k] || '')}</textarea></li>`).join('')}</ol>
+      <div class="btn-row wrap">${btn('sb-status', x.status === 'Afgerond' ? 'Terug naar concept' : 'Afronden', { cls: 'btn-primary', attrs: `data-id="${x.id}"` })}<a class="btn-outline" href="#/academy/shock">Alle breakdowns</a><span class="spacer"></span>${btn('sb-del', 'Verwijderen', { cls: 'btn-outline danger', icon: 'trash', attrs: `data-id="${x.id}"` })}</div>`;
+  }
+  const list = D().shocks.slice().sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.created - a.created), zin = list.filter(x => filled((x.steps || {}).zin));
+  return `${head('acshock', '05', 'Shock Breakdown Template')}${bar(btn('sb-new', 'Nieuwe breakdown', { cls: 'btn-primary', icon: 'plus' }))}
+    ${list.length ? `<div class="ac-grid">${list.map(x => `<a class="card card-pad ac-card" href="#/academy/shock/${x.id}"><div class="ch-top"><span class="eyebrow">${esc(fdate(x.date))}</span><span class="spacer"></span>${sbBadge(x)}</div>
+      <b class="ac-ct">${esc(sbName(x))}</b><p class="ac-tx">${esc(snip((x.steps || {}).moment, 110))}</p>${meter(sbP(x), 'sm')}<small class="hint">${sbN(x)}/${SB_F.length} vragen</small></a>`).join('')}</div>` : empty('Nog geen shockmomenten ontleed.')}
+    ${zin.length ? `<section class="card card-pad"><div class="ns-h">${ic('acshock')} Wat ik mezelf nu zeg <small>${zin.length}</small></div>${zin.map(x => `<a class="st-lesson" href="#/academy/shock/${x.id}">${quote(x.steps.zin)}<small class="hint">${esc(sbName(x))} · ${esc(fdate(x.date, SHORT))}</small></a>`).join('')}</section>` : ''}`;
+}
+function sbNew(m) {
+  const x = { id: uid(), created: Date.now(), title: m ? m.title : '', date: m ? m.date : today(), momentId: m ? m.id : '', status: 'Concept', steps: m && m.desc ? { moment: m.desc } : {} };
+  D().shocks.push(x); S(); location.hash = '#/academy/shock/' + x.id;
+}
+autosave('[data-sb]', 'sbSaved', el => {
+  const x = sbOf(); if (!x) return false; const f = el.dataset.sb;
+  if (f === 'step') { (x.steps = x.steps || {})[el.dataset.k] = el.value; const nn = document.getElementById('sbN'); if (nn) nn.textContent = sbN(x); document.getElementById('sbBar').style.width = sbP(x) + '%'; } else x[f] = el.value;
+  x.updated = Date.now();
+});
+
+/* ===================== 06 · STORY REFLECTION PAGE ===================== */
 const STEPS = [['ervaring', 'De ervaring', 'Wat gebeurde er? Beschrijf het zo feitelijk mogelijk.'], ['gevoel', 'Het gevoel', 'Wat voelde je toen, en wat voel je er nu bij?'],
   ['impact', 'De impact', 'Wat deed het met je, met je keuzes of met je relaties?'], ['betekenis', 'De betekenis', 'Wat zegt deze ervaring over wat jij belangrijk vindt?'],
   ['inzicht', 'Het inzicht', 'Wat begrijp je nu dat je eerst niet zag?'], ['les', 'De les', 'Vat je les samen in één zin.'], ['actie', 'De volgende stap', 'Wat ga je concreet anders doen?']];
@@ -285,9 +322,9 @@ const stOf = () => D().stories.find(s => s.id === seg(3));
 const stBadge = s => badge(s.status || 'Concept', s.status === 'Afgerond' ? 'accent' : 'grey');
 function vStory() {
   if (seg(3)) {
-    const s = stOf(); if (!s) return notFound('acstory', '05', 'Story Reflection Page', 'Reflectie', '#/academy/story');
+    const s = stOf(); if (!s) return notFound('acstory', '06', 'Story Reflection Page', 'Reflectie', '#/academy/story');
     const mo = D().moments.find(m => m.id === s.momentId);
-    return `<div class="page-head app-head"><div class="eyebrow">${ic('acstory')} THP Tools · 05</div><textarea class="st-title" id="stTitle" data-st="title" rows="1" placeholder="Titel" aria-label="Titel">${esc(s.title)}</textarea></div>
+    return `<div class="page-head app-head"><div class="eyebrow">${ic('acstory')} THP Tools · 06</div><textarea class="st-title" id="stTitle" data-st="title" rows="1" placeholder="Titel" aria-label="Titel">${esc(s.title)}</textarea></div>
       <div class="st-meta"><label class="st-ml">Datum <input type="date" data-st="date" value="${esc(s.date)}"></label>
         <label class="st-ml">Moment <select data-st="momentId"><option value="">— Geen —</option>${tlSorted().reverse().map(m => `<option value="${m.id}"${m.id === s.momentId ? ' selected' : ''}>${esc(fdate(m.date, SHORT))} · ${esc(snip(m.title, 40))}</option>`).join('')}</select></label></div>
       <section class="card card-pad st-prog"><div class="ch-pn"><b id="stN">${stN(s)}</b><span>/ ${STEPS.length} stappen</span><span class="spacer"></span>${stBadge(s)}<span class="hint st-saved" id="stSaved">Opgeslagen</span></div>${meter(stP(s), '', 'stBar')}
@@ -296,7 +333,7 @@ function vStory() {
       <div class="btn-row wrap">${btn('st-status', s.status === 'Afgerond' ? 'Terug naar concept' : 'Afronden', { cls: 'btn-primary', attrs: `data-id="${s.id}"` })}<a class="btn-outline" href="#/academy/story">Alle reflecties</a><span class="spacer"></span>${btn('st-del', 'Verwijderen', { cls: 'btn-outline danger', icon: 'trash', attrs: `data-id="${s.id}"` })}</div>`;
   }
   const list = D().stories.slice().sort((x, y) => (y.date || '').localeCompare(x.date || '') || y.created - x.created), les = list.filter(s => filled((s.steps || {}).les));
-  return `${head('acstory', '05', 'Story Reflection Page')}${bar(btn('st-new', 'Nieuwe reflectie', { cls: 'btn-primary', icon: 'plus' }))}
+  return `${head('acstory', '06', 'Story Reflection Page')}${bar(btn('st-new', 'Nieuwe reflectie', { cls: 'btn-primary', icon: 'plus' }))}
     ${list.length ? `<div class="ac-grid">${list.map(s => `<a class="card card-pad ac-card" href="#/academy/story/${s.id}"><div class="ch-top"><span class="eyebrow">${esc(fdate(s.date))}</span><span class="spacer"></span>${stBadge(s)}</div>
       <b class="ac-ct">${esc(stName(s))}</b><p class="ac-tx">${esc(snip((s.steps || {}).ervaring, 110))}</p>${meter(stP(s), 'sm')}<small class="hint">${stN(s)}/${STEPS.length} stappen</small></a>`).join('')}</div>` : empty('Nog geen reflecties.')}
     ${les.length ? `<section class="card card-pad"><div class="ns-h">${ic('acstar')} Mijn lessen <small>${les.length}</small></div>${les.map(s => `<a class="st-lesson" href="#/academy/story/${s.id}">${quote(s.steps.les)}<small class="hint">${esc(stName(s))} · ${esc(fdate(s.date, SHORT))}</small></a>`).join('')}</section>` : ''}`;
@@ -324,7 +361,7 @@ function vDaily() {
   const arch = Object.keys(dd).filter(k => kept(dd[k])).sort().reverse();
   let streak = 0; for (let d = answered(dd[t0]) ? t0 : shift(t0, -1); answered(dd[d]); d = shift(d, -1)) streak++;
   const nav = (n, l, i) => `<a class="btn-outline btn-sm sq" href="#/academy/daily/${shift(iso, n)}" aria-label="${l}">${ic(i)}</a>`;
-  return `${head('acday', '06', 'Daily Reflection')}
+  return `${head('acday', '07', 'Daily Reflection')}
     <div class="dly-nav">${nav(-1, 'Vorige dag', 'left')}<b class="dly-date">${isT ? 'Vandaag · ' : ''}${esc(fdate(iso, { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, c => c.toUpperCase()))}</b>${isT ? '<span class="btn-sm sq"></span>' : nav(1, 'Volgende dag', 'chev')}</div>
     ${isT ? '' : `<div class="btn-row dly-back"><a class="btn-ghost btn-sm" href="#/academy/daily">Naar vandaag</a></div>`}
     <article class="card card-pad dly-card"><div class="ch-top"><span class="eyebrow-accent">${esc(tx.thema)}</span><span class="spacer"></span><span class="hint">${dlyIndex(iso) + 1}/${DAILY.length}</span>
@@ -343,8 +380,9 @@ const TOOLS = [
   ['challenges', '02', 'Challenges', 'acchal', vChallenges, () => { const a = chAll(); return `${a.filter(c => chSt(c.id).s === 'Voltooid').length}/${a.length} voltooid`; }],
   ['timeline', '03', 'Moment Timeline', 'actime', vTimeline, () => { const n = D().moments.length; return n ? plural(n, 'moment', 'momenten') : ''; }],
   ['triggers', '04', 'Pulse Trigger Journal', 'actrig', vTriggers, () => { const t = D().triggers, wk = shift(today(), -6); return t.length ? `${t.filter(x => x.date >= wk).length} deze week` : ''; }],
-  ['story', '05', 'Story Reflection Page', 'acstory', vStory, () => { const s = D().stories; return s.length ? `${s.filter(x => x.status === 'Afgerond').length}/${s.length} afgerond` : ''; }],
-  ['daily', '06', 'Daily Reflection', 'acday', vDaily, () => DAILY[dlyIndex(today())].titel + (answered(D().daily[today()]) ? ' ✓' : '')]
+  ['shock', '05', 'Shock Breakdown Template', 'acshock', vShock, () => { const s = D().shocks; return s.length ? `${s.filter(x => x.status === 'Afgerond').length}/${s.length} afgerond` : ''; }],
+  ['story', '06', 'Story Reflection Page', 'acstory', vStory, () => { const s = D().stories; return s.length ? `${s.filter(x => x.status === 'Afgerond').length}/${s.length} afgerond` : ''; }],
+  ['daily', '07', 'Daily Reflection', 'acday', vDaily, () => DAILY[dlyIndex(today())].titel + (answered(D().daily[today()]) ? ' ✓' : '')]
 ].map(([k, nr, name, icon, view, line]) => ({ k, nr, name, icon, view, line }));
 const vHub = () => `<div class="page-head app-head"><h1 class="h1">THP Academy</h1></div><div class="hub-sec"><span>Courses</span></div><div class="thp-grid ac-courses">${(() => { let n = null; try { n = JSON.parse(localStorage.getItem('thp-courses-cache-v1')).n; } catch (e) {} return `<a class="thp-tile thp-tile--wide" href="#/academy/courses" data-app="courses"><span class="thp-tile__icon">${ic('academy')}</span><span class="thp-tile__label">Courses</span>${n == null ? '' : `<span class="thp-tile__sub">${n + (n === 1 ? ' course' : ' courses')}</span>`}<span class="ht-go">${ic('chev')}</span></a>`; })()}</div><div class="hub-sec"><span>THP Tools</span></div><div class="thp-grid ac-hub">${TOOLS.map(t => { let l = ''; try { l = t.line(); } catch (e) {}
   return `<a class="thp-tile hub-tile" href="#/academy/${t.k}" data-app="ac-${t.k}"><span class="thp-tile__icon">${ic(t.icon)}</span><span class="thp-tile__label">${esc(t.name)}</span>${l ? `<span class="thp-tile__sub">${esc(l)}</span>` : ''}</a>`; }).join('')}</div>`;
@@ -359,6 +397,10 @@ const ACT = {
   'ch-random': () => { const p = chAll().filter(c => chSt(c.id).s === 'Nieuw' && (AC.chCat === 'Alle' || c.cat === AC.chCat)); p.length ? chOpen(p[Math.floor(Math.random() * p.length)]) : ui().alert({ title: 'Challenges', message: 'Geen nieuwe challenges in deze selectie.' }); },
   'tl-new': () => tlEdit(null), 'tl-edit': (b, id) => tlEdit(byId(D().moments, id)),
   'tl-story': (b, id) => { const m = byId(D().moments, id), ex = D().stories.find(s => s.momentId === id); if (ex) location.hash = '#/academy/story/' + ex.id; else if (m) stNew(m); },
+  'tl-shock': (b, id) => { const m = byId(D().moments, id), ex = D().shocks.find(x => x.momentId === id); if (ex) location.hash = '#/academy/shock/' + ex.id; else if (m) sbNew(m); },
+  'sb-new': () => sbNew(null),
+  'sb-status': (b, id) => { const x = byId(D().shocks, id); x.status = x.status === 'Afgerond' ? 'Concept' : 'Afgerond'; x.updated = Date.now(); S(); render(); },
+  'sb-del': async (b, id) => { const x = byId(D().shocks, id); if (x && await ask('Shock Breakdown verwijderen?', `“${sbName(x)}” wordt verwijderd. Dit kun je niet ongedaan maken.`)) { rm(D().shocks, x); S(); location.hash = '#/academy/shock'; } },
   'tr-new': () => trEdit(null), 'tr-edit': (b, id) => trEdit(byId(D().triggers, id)), 'st-new': () => stNew(null),
   'st-status': (b, id) => { const s = byId(D().stories, id); s.status = s.status === 'Afgerond' ? 'Concept' : 'Afgerond'; s.updated = Date.now(); S(); render(); },
   'st-del': async (b, id) => { const s = byId(D().stories, id); if (s && await ask('Reflectie verwijderen?', `“${stName(s)}” wordt verwijderd. Dit kun je niet ongedaan maken.`)) { rm(D().stories, s); S(); location.hash = '#/academy/story'; } },
@@ -374,12 +416,12 @@ document.addEventListener('input', e => { if (e.target.id === 'acTrQ') { AC.trQ 
 function thpUiFallback() {
   if (window.THP_UI_FB) return window.THP_UI_FB;
   const css = '.thp-dlg{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45);opacity:0;transition:opacity .15s}.thp-dlg.open{opacity:1}'
-    + '.thp-dlg>div{width:100%;max-width:480px;background:var(--bg,#fff);color:var(--text,#000);border-radius:20px 20px 0 0;padding:20px 16px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 30px rgba(0,0,0,.2);transform:translateY(24px);transition:transform .2s;font:15px/1.45 var(--body,system-ui,sans-serif)}.thp-dlg.open>div{transform:none}'
-    + '.thp-dlg h3{margin:0 0 6px;font:600 18px/1.25 var(--display,inherit)}.thp-dlg p{margin:0 0 16px;color:var(--sec,#333);white-space:pre-wrap}.thp-dlg p:empty{display:none}'
-    + '.thp-dlg input{display:block;width:100%;box-sizing:border-box;min-height:48px;margin:0 0 16px;padding:0 14px;border-radius:12px;border:1px solid var(--line,#ccc);background:var(--bg,#fff);color:inherit;font:inherit;font-size:16px}'
-    + '.thp-dlg footer{display:flex;gap:8px}.thp-dlg button{flex:1;min-height:48px;border-radius:12px;border:1px solid var(--line,#ccc);background:var(--panel,#f2f2f2);color:inherit;font:inherit;font-weight:700;cursor:pointer;touch-action:manipulation}'
-    + '.thp-dlg .ok{background:var(--accent,#000);border-color:transparent;color:var(--on-accent,#fff)}.thp-dlg .ok.danger{background:var(--danger,#c62828);color:#fff}.thp-dlg button:active{transform:scale(.98)}'
-    + '.thp-toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2147483001;padding:10px 16px;border-radius:99px;background:var(--text,#000);color:var(--bg,#fff);font-weight:700;pointer-events:none}'
+    + '.thp-dlg>div{width:100%;max-width:480px;background:var(--bg,#FFF);color:var(--text,#000);border-radius:20px 20px 0 0;padding:20px 16px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 30px rgba(0,0,0,.2);transform:translateY(24px);transition:transform .2s;font:15px/1.45 var(--body,system-ui,sans-serif)}.thp-dlg.open>div{transform:none}'
+    + '.thp-dlg h3{margin:0 0 6px;font:600 18px/1.25 var(--display,inherit)}.thp-dlg p{margin:0 0 16px;color:var(--sec,#1C1C1C);white-space:pre-wrap}.thp-dlg p:empty{display:none}'
+    + '.thp-dlg input{display:block;width:100%;box-sizing:border-box;min-height:48px;margin:0 0 16px;padding:0 14px;border-radius:12px;border:1px solid var(--line,#F2F2F2);background:var(--bg,#FFF);color:inherit;font:inherit;font-size:16px}'
+    + '.thp-dlg footer{display:flex;gap:8px}.thp-dlg button{flex:1;min-height:48px;border-radius:12px;border:1px solid var(--line,#F2F2F2);background:var(--panel,#F2F2F2);color:inherit;font:inherit;font-weight:700;cursor:pointer;touch-action:manipulation}'
+    + '.thp-dlg .ok{background:var(--text,#000);border-color:transparent;color:var(--bg,#FFF)}.thp-dlg .ok.danger{font-weight:800}.thp-dlg button:active{transform:scale(.98)}'
+    + '.thp-toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2147483001;padding:10px 16px;border-radius:99px;background:var(--text,#000);color:var(--bg,#FFF);font-weight:700;pointer-events:none}'
     + '@media (min-width:600px){.thp-dlg{align-items:center}.thp-dlg>div{border-radius:20px}}@media (prefers-reduced-motion:reduce){.thp-dlg,.thp-dlg>div{transition:none}}';
   const style = () => { if (!document.getElementById('thp-dlg-css')) document.head.append(Object.assign(document.createElement('style'), { id: 'thp-dlg-css', textContent: css })); };
   const open = ({ title = '', message = '', confirm = 'OK', cancel = 'Annuleren', danger = false, input = null }) => new Promise(res => {
@@ -412,7 +454,7 @@ function thpUiFallback() {
   });
 }
 window.ACADEMY = {
-  view: () => { const t = TOOLS.find(x => x.k === seg(2)); setTimeout(() => { const el = document.getElementById('stTitle'); if (el) el.style.height = el.scrollHeight + 'px'; }); return t ? t.view() : vHub(); },
+  view: () => { const t = TOOLS.find(x => x.k === seg(2)); setTimeout(() => { ['stTitle', 'sbTitle'].forEach(i => { const el = document.getElementById(i); if (el) el.style.height = el.scrollHeight + 'px'; }); }); return t ? t.view() : vHub(); },
   data: D, norm, toRows, fromRows, chAll, chSt, dlyIndex, shift, today, tools: TOOLS, daily: DAILY, challenges: CHALL
 };
 })();

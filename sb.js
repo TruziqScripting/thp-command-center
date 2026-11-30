@@ -8,7 +8,13 @@
   const rd = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
   const wr = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   const subs = new Set();
-  const SB = { url: URL_, key: KEY, session: rd(SKEY), profile: rd(PKEY), BUCKET: 'admin-cloud' };
+  /* One session for both THP apps on this origin: the members app (supabase-js, storageKey 'thpm-auth') and the CC read and write the same
+     stored session, so signing in on either works for both and a refresh by one is picked up by the other (no stale refresh tokens). */
+  const SHARED = 'thpm-auth';
+  const fromShared = () => { const j = rd(SHARED); return j && j.access_token && j.refresh_token && j.user && j.user.id ? { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: j.expires_at || 0, user: { id: j.user.id, email: j.user.email }, raw: j.user } : null; };
+  const pick = () => { const a = rd(SKEY), b = fromShared(); if (a && b && b.user.id === a.user.id) return (b.expires_at || 0) >= (a.expires_at || 0) ? b : a; return b || a; };
+  const SB = { url: URL_, key: KEY, session: pick(), profile: rd(PKEY), BUCKET: 'admin-cloud' };
+  if (SB.profile && SB.session && SB.profile.id !== SB.session.user.id) SB.profile = null;
   const emit = () => subs.forEach(f => { try { f(SB.session, SB.profile); } catch (e) {} });
   SB.onChange = f => { subs.add(f); return () => subs.delete(f); };
   SB.uid = () => SB.session && SB.session.user && SB.session.user.id || null;
@@ -17,9 +23,15 @@
   const errOf = async r => { let j = null; try { j = await r.json(); } catch (e) {} const m = j && (j.msg || j.message || j.error_description || j.error) || ('HTTP ' + r.status); const e = new Error(m); e.status = r.status; e.code = j && j.code; return e; };
   function setSession(j) {
     if (!j || !j.access_token) { SB.session = null; wr(SKEY, null); return; }
-    SB.session = { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: j.expires_at || Math.floor(Date.now() / 1000) + (j.expires_in || 3600), user: { id: j.user.id, email: j.user.email } };
+    const exp = j.expires_at || Math.floor(Date.now() / 1000) + (j.expires_in || 3600), raw = j.user && Object.keys(j.user).length > 2 ? j.user : (SB.session && SB.session.raw) || j.user;
+    SB.session = { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: exp, user: { id: j.user.id, email: j.user.email }, raw };
     wr(SKEY, SB.session);
+    wr(SHARED, { access_token: j.access_token, token_type: 'bearer', expires_in: Math.max(0, exp - Math.floor(Date.now() / 1000)), expires_at: exp, refresh_token: j.refresh_token, user: raw });
   }
+  /* forget the session in the CC only (e.g. a non-admin member session from the members app): never signs the members app out */
+  const IGN = 'thp-sb-ignored';
+  SB.forget = () => { const u = SB.uid(); SB.session = null; SB.profile = null; wr(SKEY, null); wr(PKEY, null); if (u) wr(IGN, u); };
+  if (SB.session && SB.session.user.id === rd(IGN)) SB.session = null;
   async function auth(path, body, method = 'POST', bearer) {
     const r = await fetch(URL_ + '/auth/v1/' + path, { method, headers: { apikey: KEY, 'Content-Type': 'application/json', ...(bearer ? { Authorization: 'Bearer ' + bearer } : {}) }, body: body ? JSON.stringify(body) : undefined });
     if (!r.ok) throw await errOf(r);
@@ -27,6 +39,8 @@
   }
   let refreshing = null;
   SB.refresh = () => refreshing || (refreshing = (async () => {
+    // the members app may have refreshed already: adopt its newer session instead of reusing an old refresh token
+    const sh = fromShared(); if (sh && SB.session && sh.user.id === SB.session.user.id && sh.refresh_token !== SB.session.refresh_token && sh.expires_at - 60 > Date.now() / 1000) { SB.session = sh; wr(SKEY, sh); return; }
     try { const j = await auth('token?grant_type=refresh_token', { refresh_token: SB.session.refresh_token }); setSession(j); }
     catch (e) { if (e.status === 400 || e.status === 401) { setSession(null); emit(); } throw e; }
     finally { refreshing = null; }
@@ -38,9 +52,9 @@
   };
   /* After any sign-in: load the profile and refuse non-admins */
   async function afterSignIn(j) {
-    setSession(j);
+    wr(IGN, null); setSession(j);
     const p = await SB.loadProfile();
-    if (!p || p.role !== 'admin') { await SB.signOut(true); throw Object.assign(new Error('Geen admin-account'), { code: 'not_admin' }); }
+    if (!p || p.role !== 'admin') { SB.forget(); throw Object.assign(new Error('Geen admin-account'), { code: 'not_admin' }); }
     emit(); return p;
   }
   SB.loadProfile = async () => {
@@ -67,7 +81,7 @@
     if (await SB.pwned(password) > 0) throw Object.assign(new Error('Dit wachtwoord komt voor in bekende datalekken. Kies een ander.'), { code: 'pw_pwned' });
     await auth('user', { password }, 'PUT', await SB.token());
   };
-  SB.signOut = async quiet => { const t = SB.session && SB.session.access_token; setSession(null); SB.profile = null; wr(PKEY, null); if (t) auth('logout', null, 'POST', t).catch(() => {}); if (!quiet) emit(); };
+  SB.signOut = async quiet => { const t = SB.session && SB.session.access_token; setSession(null); wr(SHARED, null); SB.profile = null; wr(PKEY, null); if (t) auth('logout?scope=local', null, 'POST', t).catch(() => {}); if (!quiet) emit(); };
   /* Links from auth e-mails come back as #access_token=…&type=… (recovery / magiclink): take the session, then clean the hash */
   SB.fromHash = async () => {
     const h = location.hash; if (!/access_token=/.test(h)) return null;
@@ -160,5 +174,8 @@
   SB.storage = mkStorage(SB.BUCKET);
   SB.bucket = name => mkStorage(name); // same API on another bucket (course-media, content-media); access is enforced by storage RLS
   window.THP_SB = SB;
-  window.addEventListener('storage', e => { if (e.key === SKEY) { SB.session = rd(SKEY); SB.profile = rd(PKEY); emit(); } });
+  window.addEventListener('storage', e => {
+    if (e.key === SKEY) { SB.session = rd(SKEY); SB.profile = rd(PKEY); emit(); }
+    else if (e.key === SHARED) { const sh = fromShared(); if (!sh) return; if (SB.session && sh.user.id === SB.session.user.id) { SB.session = sh; wr(SKEY, sh); } else if (!SB.session && sh.user.id !== rd(IGN)) { SB.session = sh; wr(SKEY, sh); SB.loadProfile().then(p => { if (!p || p.role !== 'admin') SB.forget(); emit(); }).catch(() => {}); } }
+  });
 })();

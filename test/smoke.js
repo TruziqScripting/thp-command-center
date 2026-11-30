@@ -3,7 +3,7 @@
    Exit code 0 = pass. */
 const puppeteer = require('puppeteer-core');
 const [, , URL_ = 'http://localhost:8765/', CHROME = '/usr/bin/google-chrome'] = process.argv;
-const ROUTES = ['#/home', '#/m/00', '#/m/09', '#/notes', '#/docs', '#/m/11', '#/convert', '#/academy', '#/leden', '#/cloud', '#/m/14', '#/m/14/notif', '#/m/14/theme', '#/werkwijze', '#/widget'];
+const ROUTES = ['#/home', '#/m/00', '#/m/09', '#/notes', '#/docs', '#/m/11', '#/convert', '#/academy', '#/leden', '#/cloud', '#/m/14', '#/m/14/notif', '#/m/14/theme', '#/werkwijze', '#/ecosystem', '#/ecosystem/members', '#/ecosystem/widgets'];
 (async () => {
   const prof = require('fs').mkdtempSync(require('os').tmpdir() + '/thp-smoke-');
   const b = await puppeteer.launch({ executablePath: CHROME, args: ['--no-sandbox'], userDataDir: prof });

@@ -28,6 +28,7 @@ const WW_SECTIONS = () => [
     <div class="ww-flow"><b>Projecten</b>${WW_FLOW(PROJECT_STATUSES)}</div>
     <div class="ww-flow"><b>Bestandscategorieën</b><div class="flow">${FILE_CATS.map(s => badge(s)).join('')}</div></div>` },
   { id: 'notes', icon: 'note', title: 'Notes', body: WW_UL([
+    '<b>Nieuw</b> (+): kies <b>New task</b> of <b>New note</b>. Het formulier opent als blad onderaan en schuift mee boven het toetsenbord; de knop onderin (<b>Add task</b> / <b>Save</b>) blijft altijd zichtbaar. Bij een taak deel je hem of zet je de deadline in je agenda (.ics) met de knoppen bovenin.',
     'Schrijf notes met foto’s, PDF’s en andere bestanden (<b>Attach</b>). Alles staat alleen op dit apparaat.',
     'Koppel een note aan een taak, project of module. Een lege note wordt bij sluiten automatisch weggegooid.',
     'Lijst of raster: wissel met de knop rechtsboven; je keuze wordt onthouden.',
@@ -77,11 +78,15 @@ const WW_SECTIONS = () => [
   { id: 'settings', icon: 'settings', title: 'Settings & backup', body: WW_UL([
     'Alle data — taken, notes en hun bestanden — staat <b>alleen op dit apparaat</b>. Maak regelmatig een backup (Export) en importeer die op een ander apparaat.',
     'De regel onder Data & backup toont het aantal records, notes, bestanden en de gebruikte opslag.',
-    'Theme: kies je eigen merkkleuren. Wijzigingen gelden direct en worden op dit apparaat bewaard.',
+    'Thema: <b>White</b> of <b>Black</b> (puur zwart-wit, geen accentkleur). Een eerder gekozen kleurthema wordt automatisch White of Black.',
+    '<b>Notion-import (JSON)</b> (Data &amp; opslag): kies een export van de Notion-roadmap. Je ziet eerst wat er bijkomt; fases worden projecten, deliverables en taken worden taken (met fase, prioriteit, bron en Notion-link). Wat er al staat (zelfde Notion-id of titel) wordt overgeslagen; niets wordt overschreven of verwijderd.',
+    'De Notion-roadmap komt bij de eerste admin-login vanzelf binnen zodra hij in de kennisbank staat, na de eerste sync, zodat een tweede apparaat niets dubbel toevoegt.',
     'Archive: historische informatie (module 14).',
     'Settings is een gegroepeerde lijst: Account, Meldingen, Weergave, Widget, Cloud & sync, Data & opslag, Werkwijze en Over.']) },
   { id: 'account', icon: 'lock', title: 'Account & vergrendeling', body: WW_UL([
-    'Log in via <b>Settings → Account</b> met wachtwoord of een inloglink per e-mail. De link brengt je terug naar de Command Center.',
+    'Log in via <b>Settings → Account</b> met je wachtwoord; een inloglink per e-mail is de tweede optie. Er is geen account aanmaken in de Command Center.',
+    'Eén sessie voor alles: ben je in deze browser al als admin ingelogd in de ledenapp, dan ben je dat ook hier (en andersom). Brand Kit, Leden en Courses vragen dan nooit om een aparte login. Een ledensessie zonder adminrechten wordt hier genegeerd, zonder je in de ledenapp uit te loggen. Op iPhone hebben twee losse beginscherm-apps elk hun eigen opslag; daar log je in elke app één keer in.',
+    'Te veel inlog-e-mails (limiet van de server): log in met je wachtwoord; een nieuwe inloglink kan pas later weer.',
     'Na de eerste admin-login is de app <b>vergrendeld</b> zonder sessie: eerst inloggen, dan de rest. <b>Vergrendelen</b> sluit direct af; ontgrendelen vraagt opnieuw inloggen (online).',
     'Nieuw wachtwoord: minimaal 10 tekens. Wachtwoorden die in bekende datalekken voorkomen worden geweigerd (controle via k-anonimiteit: alleen de eerste 5 tekens van de hash gaan de deur uit).',
     '<b>Sync</b>: na inloggen worden taken, notes, docs en bestanden met je account gesynchroniseerd (laatste wijziging wint; verwijderen gaat mee). Bestaande lokale data wordt nooit overschreven bij de eerste sync.']) },
@@ -94,12 +99,24 @@ const WW_SECTIONS = () => [
     'iPhone: pushmeldingen werken alleen als de app op je beginscherm staat (iOS 16.4+). Herinneringen zonder push komen alleen terwijl de app open is.',
     '<b>Apparaten</b>: elk apparaat met meldingen staat in de lijst en kan worden verwijderd. <b>Testmelding</b> stuurt een melding naar je eigen apparaten.',
     'Leden-composer: <b>Ook als pushmelding</b> stuurt een gewone post ook als push. Aankondigingen gaan altijd automatisch als push.']) },
+  { id: 'ios', icon: 'phone', title: 'iPhone: delen, agenda & badge', body: WW_UL([
+    'Taak openen → <b>deel-knop</b>: stuurt een link via het deelmenu (of kopieert hem). De link opent die taak direct in de app.',
+    'Taak met deadline → <b>agenda-knop</b>: maakt een .ics-bestand voor Agenda. <b>Settings → Data & opslag → Deadlines naar agenda</b> exporteert alle open deadlines tegelijk.',
+    '<b>App-badge</b> (Settings → Meldingen): het aantal taken dat te laat is of vandaag af moet, op het app-icoon (iOS 16.4+, app op beginscherm, meldingen aan).',
+    'Snelkoppelingen (lang drukken op het app-icoon: Nieuwe taak, Nieuwe note, Pulse AI, Cloud) werken op Android en desktop; iOS ondersteunt ze niet.',
+    'Admin: <b>Settings → Meldingen → Pushbericht</b> stuurt zelf een pushmelding naar leden (onderwerp, pijler, minimale rol), na bevestiging.']) },
   { id: 'courses', icon: 'academy', title: 'Courses (admin)', body: WW_UL([
     '<b>THP Academy → Courses</b>: alle courses van het ledenplatform, ook concepten. Namen en teksten komen uit de database (bijv. Intro Protocol, The Pulse Within, THP Experiences).',
     'Course: titel, slug, beschrijving, cover-URL, pijler, minimale rol en lidmaatschap (free/paid), volgorde en <b>Gepubliceerd</b>. Een course met lessen kan pas weg als de lessen weg zijn.',
     'Les: module (groepeert lessen), titel, tekst (markdown), video-URL, minuten, volgorde, bestand en <b>Gepubliceerd</b>. Volgorde wijzig je ook met de pijltjes in de lijst.',
     'Bestanden staan privé in <b>course-media</b> en openen via een tijdelijke link. Leden zien een bestand alleen als het bij een gepubliceerde les hoort die ze mogen zien.',
-    'Een bestand vervangen of loskoppelen verwijdert het oude bestand pas na Opslaan; Annuleren ruimt een net geüpload bestand op.']) },
+    'Een bestand vervangen of loskoppelen verwijdert het oude bestand pas na Opslaan; Annuleren ruimt een net geüpload bestand op.',
+    '<b>Videoscript</b> (onder een les, alleen admin): versies V1, V2, … met titel, script en notities. Kies een versie om te lezen, <b>Bewerk</b> om te wijzigen of <b>Nieuwe versie</b>. Scripts staan los van de lestekst en zijn nooit zichtbaar voor leden.']) },
+  { id: 'ecosystem', icon: 'layers', title: 'Ecosystem: Ledenapp & widgets', body: WW_UL([
+    '<b>Ecosystem</b> op Home bundelt de ledenapp en de widgets. De ledenapp blijft op zijn eigen adres (/thp-members/); hier open je hem, zie je de live versie en ga je naar het beheer.',
+    '<b>Ledenapp</b>: <b>Open ledenapp</b> opent de app in een nieuw tabblad. Daaronder de cijfers (leden, betaald, actief en nieuw in 7 dagen) en Beheer: Leden, Feed, Moderatie, Verzoeken, Pushbericht en Courses. <b>Content</b> telt THP Daily, Quotes en Insights per status (concept, goedgekeurd, gepubliceerd).',
+    '<b>Telefoonweergave</b> toont de ledenapp op iPhone-formaat (390 × 844) binnen de Command Center. Ben je in deze browser ingelogd, dan zie je de app zoals jij hem ziet.',
+    '<b>Widgets</b>: de iPhone-widgets (Takenwidget, Daily Pulse en de ledenwidget) met voorbeeld, installatie en sleutels. Het oude adres #/widget gaat vanzelf hierheen. Leden en Widgets staan ook onder Settings → Ecosystem.']) },
   { id: 'brand', icon: 'brand', title: 'Brand Kit', body: WW_UL([
     'De officiële merkinformatie (Master Overview V3) uit de kennisbank, per categorie: brand, pijlers, academy, levels, stem & taal, visueel, product en operations.',
     'Badges: <b>members</b> of <b>admin</b> (zichtbaarheid), versienummer, en <b>Gepland</b> voor onderdelen die nog niet af zijn.',

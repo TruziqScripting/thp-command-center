@@ -60,7 +60,7 @@ if (window.THP_SB) {
   (async () => {
     if (THP_SB.hashP) await THP_SB.hashP;
     if (THP_SB.hashErr && typeof AUTH !== 'undefined') { AUTH.err = THP_SB.hashErr; gatePaint(); }
-    if (THP_SB.session && navigator.onLine) { try { const p = await THP_SB.loadProfile(); if (!p || p.role !== 'admin') await THP_SB.signOut(); } catch (er) { if (er.status === 401) await THP_SB.signOut().catch(() => {}); } }
+    if (THP_SB.session && navigator.onLine) { try { const p = await THP_SB.loadProfile(); if (!p || p.role !== 'admin') THP_SB.forget(); } catch (er) { if (er.status === 401) THP_SB.forget(); } if (typeof render === 'function') render(); }
     gateOnSession();
   })();
 }

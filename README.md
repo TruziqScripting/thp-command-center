@@ -117,6 +117,19 @@ The app is now a small **OS / launcher** (`#/home`): status bar, glance card, ap
   - YouTube, TikTok, Instagram, Facebook, Vimeo, SoundCloud → "Video niet beschikbaar" + thumbnail/cover saved as JPG. No protection circumvention.
 - `supabase/functions/thp-media` v3: returns `media` (real files), `images` (thumbnails/covers) and `videoBlocked`.
 
+## v40 — iOS polish
+- Splash screens (apple-touch-startup-image, 13 iPhone sizes), manifest shortcuts (`?action=new-task|new-note|search|cloud`), `launch_handler`.
+- Deep links `#/task/<id>`; share sheet (`navigator.share`, clipboard fallback); `.ics` export per task and for all open deadlines.
+- Badging API (overdue + due today; push payload `badge` sets it from the SW); admin push composer `#/m/14/push` (thp-push).
+- New task / New note composer redesigned: bottom sheet above the keyboard (`visualViewport` → `--kb`/`--vvh`), 16px inputs, sticky primary button, safe areas, no overflow 375–430px.
+- One shared admin session with THP Members (same-origin `thpm-auth` key, newer token wins on refresh); non-admin member sessions are ignored without signing the members app out. Password login first, magic link second, no sign-up; Dutch message for the e-mail rate limit (429).
+- Courses: admin-only video scripts per lesson (`course_lesson_scripts`, versions V1, V2, …), never copied into the lesson body.
+- Pure black/white palette: themes White/Black only (saved colour themes migrate), off-white tokens removed; no accent colour.
+- THP Tools: **Shock Breakdown Template** as 7th tool (`#/academy/shock`; numbering Shock 05, Story Reflection 06, Daily Reflection 07), Ontleed from Shock moments (THP Tools branch `feat/academy-v36-on-v35`, 35d69d3, merged on v39).
+- Notion roadmap import (`roadmap.js`): phases → projects, deliverables/tasks → tasks (`notion_id`, phase, priority, source); ids `nt-<notion id>`, skip by id or title, never overwrite/delete. Auto on first admin load from the admin-only `kb_docs` row `notion-roadmap-v1` (after the first sync pull); manual JSON import with preview in Settings → Data & opslag. The roadmap data is not in this public repo.
+- **Ecosystem** (`ecosystem.js`, lazy with `leden.js`): `#/ecosystem` hub, `#/ecosystem/members` (open the members app at /thp-members/, live version from its `config.js`, admin KPIs/Leden/Feed/Moderatie/Verzoeken/Pushbericht/Courses, content_items counts per status, phone preview `#/ecosystem/members/preview`), `#/ecosystem/widgets` (widget page; old `#/widget` redirects). Leden and Widgets moved under Ecosystem (`parent: 'ecosystem'`); Settings → Ecosystem.
+- SW `thp-cc-v40`, all assets `?v=40`.
+
 ## v39 — Courses editor
 - THP Academy → Courses (`#/academy/courses`): admin editor on `courses` / `course_lessons` (publish, role/membership gate, modules, order).
 - Lesson files in private `course-media`, opened only via `createSignedUrl(file_path)`; `THP_SB.bucket(name)` gives the storage API for any bucket.

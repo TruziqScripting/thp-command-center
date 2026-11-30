@@ -330,14 +330,14 @@ function knowledgeDocs() {
     { seedKey: 'brand-guide', order: 1, title: 'THP Brand Guide', status: 'Approved', pillar: '', html:
       `<p><strong>PROJECT THP — THE HEART PULSE</strong> · Lifestyle Movement · Brand Overview V1.0 (2026)</p><blockquote>${esc(tagline)}</blockquote>
       <h1>Identity</h1>${tbl(['Item', 'Definition'], [['Name', 'PROJECT THP — THE HEART PULSE'], ['Category', 'Lifestyle Movement'], ['Tagline', esc(tagline)], ['Style', 'Modern · Premium · Meaningful']])}
-      <h1>Visual identity</h1><h2>Colours</h2>${li(['Primary: <strong>Black &amp; White</strong>', 'Secondary: <strong>Off-white</strong>'])}
+      <h1>Visual identity</h1><h2>Colours</h2>${li(['<strong>Black &amp; White</strong> only (no accent colour)', 'Neutral greys: #F2F2F2 · #1C1C1C'])}
       <h2>Logo</h2><p>The THP mark (heartbeat-inspired monogram) and the THE HEART PULSE wordmark. In the app: mark + wordmark in the top bar; app icon = white mark on black.</p>
       <h2>Typography</h2><p>Bold editorial typography — large, confident headings (Clash Display); quiet, clean body text (Urbanist).</p>
       <h2>Graphics &amp; layout</h2>${li(['Geometric &amp; symbolic: lines, frames, pulse lines', 'Minimalist layout — space is part of the message', 'Feeling: Modern, Premium, Meaningful'])}
       <h1>Brand language</h1><h2>Who we speak to</h2><p>People who want more from life: personal growth, new experiences, conscious living, meeting new people, pushing boundaries, a meaningful community.</p>
       <h2>Tone of voice</h2>${li(['Modern', 'Authentic', 'Bold', 'Minimalist', 'Thought-provoking', 'Emotional', 'Premium', 'Human-centered'])}
       <h2>Principle</h2><p><strong>Less decoration. More meaning.</strong> Short, direct sentences. Invite experience rather than describe it.</p>
-      <h1>Creative direction</h1>${li(['Black &amp; white first, off-white as secondary', 'Bold editorial typography', 'Geometric &amp; symbolic graphics', 'Premium minimalist streetwear; limited seasonal collections', 'PULSE is the direction for the former THP x INVCTS motorcycle-culture line'])}
+      <h1>Creative direction</h1>${li(['Pure black &amp; white, no accent colour', 'Bold editorial typography', 'Geometric &amp; symbolic graphics', 'Premium minimalist streetwear; limited seasonal collections', 'PULSE is the direction for the former THP x INVCTS motorcycle-culture line'])}
       ${itemsHtml('m01', 'Brand Center items')}` },
     { seedKey: 'vision', order: 2, title: 'Vision, Mission & Philosophy', status: 'Draft', pillar: '', html:
       `<blockquote>Life is not something you simply observe. It is something you experience.</blockquote>

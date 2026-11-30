@@ -29,8 +29,8 @@ function corpus() {
   /* THP Academy add-on: own entries (stored in state.academy) + challenges (ACADEMY.chAll, once the Academy code is loaded) */
   { const ac = window.ACADEMY ? ACADEMY.data() : state.academy, SKIP = /^(id|created|updated|links|momentId|x|y|intensity|level|v)$/, flat = o => Object.entries(o || {}).filter(([k]) => !SKIP.test(k)).map(([, v]) => v).flatMap(v => typeof v === 'string' ? [v] : Array.isArray(v) ? v.flatMap(x => typeof x === 'string' ? [x] : x && typeof x === 'object' ? flat(x) : []) : v && typeof v === 'object' ? flat(v) : []);
     if (ac) {
-      [['maps', 'map', 'Pulse Mapping'], ['moments', 'timeline', 'Moment Timeline'], ['triggers', 'triggers', 'Trigger Journal'], ['stories', 'story', 'Story Reflection']].forEach(([k, r, n]) => (ac[k] || []).forEach(x =>
-        add('academy', '#/academy/' + r + (r === 'map' || r === 'story' ? '/' + x.id : ''), x.title || x.situation || n, flat(x).join('. '), 'THP Tools · ' + n)));
+      [['maps', 'map', 'Pulse Mapping'], ['moments', 'timeline', 'Moment Timeline'], ['triggers', 'triggers', 'Trigger Journal'], ['shocks', 'shock', 'Shock Breakdown'], ['stories', 'story', 'Story Reflection']].forEach(([k, r, n]) => (ac[k] || []).forEach(x =>
+        add('academy', '#/academy/' + r + (r === 'map' || r === 'story' || r === 'shock' ? '/' + x.id : ''), x.title || x.situation || n, flat(x).join('. '), 'THP Tools · ' + n)));
       Object.entries(ac.daily || {}).forEach(([d, x]) => add('academy', '#/academy/daily/' + d, 'Daily Reflection ' + d, flat(x).join('. '), 'THP Tools · Daily Reflection'));
     }
     if (window.ACADEMY && typeof ACADEMY.chAll === 'function') ACADEMY.chAll().forEach(c => add('academy', '#/academy/challenges', c.title, [c.text, c.vraag, c.cat].filter(Boolean).join('. '), 'THP Tools · Challenge'));
