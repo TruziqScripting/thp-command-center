@@ -219,7 +219,7 @@ function viewDashboard() {
   const total = state.tasks.length || 1;
   const overdue = state.tasks.filter(isOverdue).length;
   const records = DATABASES.reduce((n, d) => n + dbCount(d), 0);
-  const SEG = ['var(--mute)', 'var(--sec)', 'var(--accent2)', 'var(--text)', 'var(--accent)'];
+  const SEG = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)', 'var(--s5)'];
   return `<div class="page-head"><div class="eyebrow">${ic('grid')} Dashboard</div><h1 class="h1">Welcome back, <span class="accent">Omar</span>.</h1></div>
   <section class="card alert-card hero"><div class="alert-row"><div class="icon-box">${ic('bolt')}</div><div class="alert-body">
     <div class="eyebrow-accent">Project THP · Command & Control Center · V3</div>
@@ -228,7 +228,7 @@ function viewDashboard() {
     <div class="btn-row"><a class="btn-primary" href="#/m/09">${ic('tasks')} Open board</a><button class="btn-outline" data-act="add" data-col="tasks">${ic('plus')} New task</button></div>
   </div></div></section>
   <div class="stats">
-    ${[[15, 'Main modules', 'grid', '00 – 14'], [9, 'Central databases', 'db', `${records} records`], [4, 'THP pillars', 'layers', 'Learn · Live · Connect · Express'], [1, 'Connected ecosystem', 'eco', 'One command center']].map(([n, l, i, h]) =>
+    ${[[15, 'Main modules', 'grid', '00 – 14'], [9, 'Databases', 'db', `${records} records`], [4, 'THP pillars', 'layers', 'Learn · Live · Connect · Express'], [1, 'Ecosystem', 'eco', 'One command center']].map(([n, l, i, h]) =>
       `<div class="card stat"><div class="eyebrow">${ic(i)} ${l}</div><div class="stat-n">${n}</div><div class="hint">${h}</div></div>`).join('')}
   </div>
   <section class="card card-pad">${cardHead('Task status', 'tasks', `<a class="btn-outline btn-sm" href="#/m/09">Open board ${ic('chev')}</a>`)}
@@ -352,7 +352,7 @@ function setTheme(t, rerender) {
 }
 function toggleLightDark() {
   const t = THPTheme.load(), dark = THPTheme.contrast(t.bg, '#000000') < THPTheme.contrast(t.bg, '#ffffff');
-  setTheme(THPTheme.PRESETS.find(p => p.id === (dark ? 'light' : 'default')), true);
+  setTheme(THPTheme.PRESETS.find(p => p.id === (dark ? 'default' : 'dark')), true);
 }
 
 /* ===== Modal form ===== */
