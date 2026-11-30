@@ -1,8 +1,8 @@
 const CACHE = 'thp-cc-v42';
-const SHELL = ['./', 'index.html', 'styles.css?v=42', 'tiles.css?v=42', 'app.js?v=42', 'ui.js?v=42', 'theme.js?v=42', 'boot.js?v=42', 'notes.js?v=42', 'kb.js?v=42', 'widget.js?v=42', 'ecosystem-widgets.js?v=42', 'apps.js?v=42', 'os.js?v=42', 'docs.js?v=42', 'convert.js?v=42', 'dl.js?v=42', 'preview.js?v=42', 'fileedit.js?v=42', 'werkwijze.js?v=42', 'native.js?v=42', 'academy/academy-stub.min.js?v=42', 'academy/academy.min.js?v=42', 'academy/academy.min.css?v=42', 'sb.js?v=42', 'auth.js?v=42', 'leden.js?v=42', 'lock.js?v=42', 'settings.js?v=42', 'notify.js?v=42', 'ios.js?v=42', 'roadmap.js?v=42', 'ecosystem.js?v=42', 'cloud.js?v=42', 'brandkit.js?v=42', 'courses.js?v=42', 'widget/src/quotes.json', 'sync.js?v=42', 'widget/THP-Widget.js?v=42', 'widget/quote.html', 'widget/THP-Quote.js', 'manifest.webmanifest?v=42',
+const SHELL = ['./', 'index.html', 'styles.css?v=42', 'tiles.css?v=42', 'app.js?v=42', 'ui.js?v=42', 'theme.js?v=42', 'boot.js?v=42', 'notes.js?v=42', 'kb.js?v=42', 'widget.js?v=42', 'ecosystem-widgets.js?v=42', 'apps.js?v=42', 'os.js?v=42', 'docs.js?v=42', 'preview.js?v=42', 'fileedit.js?v=42', 'werkwijze.js?v=42', 'native.js?v=42', 'academy/academy-stub.min.js?v=42', 'academy/academy.min.js?v=42', 'academy/academy.min.css?v=42', 'sb.js?v=42', 'auth.js?v=42', 'leden.js?v=42', 'lock.js?v=42', 'settings.js?v=42', 'notify.js?v=42', 'ios.js?v=42', 'roadmap.js?v=42', 'ecosystem.js?v=42', 'cloud.js?v=42', 'brandkit.js?v=42', 'courses.js?v=42', 'widget/src/quotes.json', 'sync.js?v=42', 'widget/THP-Widget.js?v=42', 'widget/quote.html', 'widget/THP-Quote.js', 'manifest.webmanifest?v=42',
   'icons/icon-192-v4.png', 'icons/icon-512-v4.png', 'icons/icon-maskable-512-v4.png', 'icons/apple-touch-icon-v4.png', 'icons/apple-touch-icon-167-v4.png', 'icons/apple-touch-icon-152-v4.png', 'icons/favicon-32-v4.png', 'assets/fonts/urbanist-400.woff2', 'assets/fonts/urbanist-500.woff2', 'assets/fonts/urbanist-600.woff2', 'assets/fonts/urbanist-700.woff2',
-  'assets/brand/thp-mark.svg', 'assets/brand/the-heart-pulse-wordmark.svg', 'assets/brand/the-heart-pulse-3line.svg', 'assets/brand/logo-stacked.svg',
-  'vendor/lame.min.js', 'vendor/ffmpeg/index.js', 'vendor/ffmpeg/classes.js', 'vendor/ffmpeg/const.js', 'vendor/ffmpeg/errors.js', 'vendor/ffmpeg/types.js', 'vendor/ffmpeg/utils.js', 'vendor/ffmpeg/worker.js'];
+  'assets/brand/thp-mark.svg', 'assets/brand/the-heart-pulse-wordmark.svg', 'assets/brand/the-heart-pulse-3line.svg', 'assets/brand/logo-stacked.svg'];
+const DROP = ['convert.js?v=42', 'dl.js?v=42', 'vendor/lame.min.js', 'vendor/ffmpeg/index.js', 'vendor/ffmpeg/classes.js', 'vendor/ffmpeg/const.js', 'vendor/ffmpeg/errors.js', 'vendor/ffmpeg/types.js', 'vendor/ffmpeg/utils.js', 'vendor/ffmpeg/worker.js'];
 self.addEventListener('install', e => {
   self.skipWaiting();
   // Precache best-effort: a single failed file must never block the new version.
@@ -10,8 +10,10 @@ self.addEventListener('install', e => {
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(async keys => {
-    const old = keys.filter(k => k !== CACHE && k !== 'thp-reminders');
+    const old = keys.filter(k => k !== CACHE && k !== 'thp-reminders' && k !== 'thp-inbox');
     await Promise.all(old.map(k => caches.delete(k)));
+    const cur = await caches.open(CACHE);
+    await Promise.all(DROP.map(u => cur.delete(u)));
     await self.clients.claim();
     // Upgrading from an older version: reload open windows once so they show the new app, not a stale page.
     if (old.length) for (const c of await self.clients.matchAll({ type: 'window' })) { try { c.navigate(c.url); } catch (err) {} }
@@ -30,11 +32,33 @@ self.addEventListener('fetch', e => {
     }).catch(() => caches.match(isPage ? 'index.html' : req).then(r => r || caches.match(req, { ignoreSearch: true })).then(r => r || (isPage ? caches.match('./') : Response.error())))
   );
 });
-// Web Push (thp-push edge function): payload {title, body, url, tag, topic}
+// Web Push (thp-push edge function): payload {title, body, url, tag, topic}.
+// Subscription and the server stay as they are. While a window is visible the payload goes to the in-app inbox
+// and the system notification is closed in the same turn (Chrome still requires showNotification). In the background, the system notification stays.
+async function queueInbox(item) {
+  const c = await caches.open('thp-inbox');
+  const prev = await c.match('/__thp_inbox').then(r => r ? r.json() : []).catch(() => []);
+  prev.unshift(item);
+  await c.put('/__thp_inbox', new Response(JSON.stringify(prev.slice(0, 40)), { headers: { 'Content-Type': 'application/json' } }));
+}
 self.addEventListener('push', e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (err) { d = { body: e.data && e.data.text() }; }
   if (d.badge != null && self.navigator && 'setAppBadge' in self.navigator) { try { (+d.badge > 0 ? self.navigator.setAppBadge(+d.badge) : self.navigator.clearAppBadge()).catch(() => {}); } catch (err) {} }
-  e.waitUntil(self.registration.showNotification(d.title || 'THP', { body: d.body || '', icon: 'icons/icon-192-v4.png', badge: 'icons/icon-192-v4.png', tag: d.tag || d.topic || undefined, data: { url: d.url || './' } }));
+  const item = { title: d.title || 'THP', body: d.body || '', url: d.url || './', topic: d.tag || d.topic || 'push', at: Date.now() };
+  e.waitUntil((async () => {
+    const cs = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const visible = cs.filter(c => c.visibilityState === 'visible');
+    if (visible.length) {
+      visible.forEach(c => c.postMessage({ type: 'thp-inapp', item }));
+      const tag = 'thp-inapp';
+      await self.registration.showNotification(item.title, { body: item.body, silent: true, tag, icon: 'icons/icon-192-v4.png', data: { url: item.url, inapp: true } });
+      (await self.registration.getNotifications({ tag })).forEach(n => n.close());
+      return;
+    }
+    await self.registration.showNotification(item.title, { body: item.body, icon: 'icons/icon-192-v4.png', badge: 'icons/icon-192-v4.png', tag: d.tag || d.topic || undefined, data: { url: item.url } });
+    if (cs.length) cs.forEach(c => c.postMessage({ type: 'thp-inapp', item, quiet: true }));
+    else await queueInbox(item);
+  })());
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
@@ -53,7 +77,15 @@ self.addEventListener('periodicsync', e => {
     const s = await r.json(), shown = await c.match('/__thp_shown').then(x => x ? x.json() : {}).catch(() => ({})), now = Date.now();
     const d = new Date(), day = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     if (s.day !== day) return;
-    for (const it of s.list || []) { if (shown[it.k] === day || now < it.at || now - it.at > 3 * 3600e3) continue; shown[it.k] = day; await self.registration.showNotification(it.title, { body: it.body, icon: 'icons/icon-192-v4.png', tag: 'thp-' + it.k, data: { url: it.url } }); }
+    const cs = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const visible = cs.some(c => c.visibilityState === 'visible');
+    for (const it of s.list || []) {
+      if (shown[it.k] === day || now < it.at || now - it.at > 3 * 3600e3) continue;
+      shown[it.k] = day;
+      const item = { title: it.title, body: it.body, url: it.url, topic: it.k, at: Date.now() };
+      if (visible) cs.forEach(c => c.postMessage({ type: 'thp-inapp', item }));
+      else await self.registration.showNotification(it.title, { body: it.body, icon: 'icons/icon-192-v4.png', tag: 'thp-' + it.k, data: { url: it.url } });
+    }
     await c.put('/__thp_shown', new Response(JSON.stringify(shown)));
   })());
 });

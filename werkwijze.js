@@ -6,14 +6,14 @@ const WW_UL = items => `<ul class="ww-ul">${items.map(x => `<li>${x}</li>`).join
 const WW_SECTIONS = () => [
   { id: 'home', icon: 'apps', title: 'Home', body: WW_UL([
     'Home is het startscherm met al je apps. Tik op een tegel om de app te openen.',
-    'Home heeft twee secties: <b>Apps</b> (Command Center, Docs, Tasks, Files, Widget, Settings) en <b>Add-ons</b> (Notes, Pulse AI, Converter, Downloader, THP Academy). Nieuwe apps komen automatisch in de juiste sectie.',
+    'Home heeft twee secties: <b>Apps</b> (Command Center, Docs, Tasks, Files, Widget, Settings) en <b>Add-ons</b> (Notes, Pulse AI, THP Academy). Nieuwe apps komen automatisch in de juiste sectie.',
     'Bovenaan staan de datum en je live cijfers: open taken, te laat of vandaag, notes en docs. Tik op een cijfer om die lijst te openen.',
     '<b>Edit</b>: sleep ≡ of gebruik ↑ ↓ om de volgorde binnen een sectie te wijzigen. Zet een app uit om hem van Home te verbergen — hij blijft in het ☰ menu. <b>Reset to default</b> zet alles terug.',
     'Kleine regels onder een tegel zijn live waarden (bijv. aantal notes, “Sync on”).']) },
   { id: 'app', icon: 'phone', title: 'App-gedrag', body: WW_UL([
     'Onderbalk: Home · Dashboard · New (nieuwe taak, note, doc …) · Tasks · Notes.',
     '☰ menu: alle apps, alle 15 modules en deze Werkwijze.',
-    '‹ linksboven gaat terug naar het vorige niveau (bijv. Converter-tool → Converter, module → Dashboard).',
+    '‹ linksboven gaat terug naar het vorige niveau (bijv. les → Course, module → Dashboard).',
     'De app gedraagt zich als een echte app: niet in- of uitzoomen, geen tekstselectie of pop-upmenu buiten invoervelden. In tekstvelden en de editor kun je wel selecteren en kopiëren.',
     'Installeren: open de site in Safari → Deel → <b>Zet op beginscherm</b>. Werkt daarna ook offline en werkt zichzelf automatisch bij.',
     'Alles (taken, notes, docs, bestanden) staat alleen op dit apparaat, in de browseropslag van de app.']) },
@@ -39,30 +39,11 @@ const WW_SECTIONS = () => [
     'Exporteren: <b>PDF</b> via Afdrukken → Bewaar als PDF; <b>Web page (.html)</b> inclusief afbeeldingen; Word en Markdown.',
     'Preview: swipe of gebruik ← → voor het volgende/vorige document of note. Knoppen: sluiten, delen/exporteren, bewerken. Bijlagen staan onderaan.']) },
   { id: 'files', icon: 'files', title: 'Files', body: WW_UL([
-    'Files toont alle opgeslagen bestanden uit notes, docs, de Converter en de Downloader, plus het bestandsregister (links & metadata).',
+    'Files toont alle opgeslagen bestanden uit notes en docs, plus het bestandsregister (links & metadata).',
     '✎ Bewerken: naam, categorie, tags (komma-gescheiden), beschrijving, of het bestand vervangen — naam, tags en koppelingen blijven behouden.',
     'Verwijderen vraagt altijd om bevestiging. Hangt een bestand aan een note of doc, dan krijg je een waarschuwing en wordt het daar ontkoppeld.',
     '<b>Select</b>: meerdere bestanden tegelijk verplaatsen naar een categorie of verwijderen.',
     '<b>Hernoemen</b>: tik op de bestandsnaam of op ✎ (pen) en typ de nieuwe naam; de extensie staat in een apart vakje en blijft behouden tenzij je hem zelf wijzigt. Enter of ergens anders tikken = opslaan, Esc = annuleren. Ook bij bijlagen in Notes, Docs en de preview staat een pen-knop. Een bestand bestaat maar één keer: de nieuwe naam geldt overal waar het gekoppeld is.']) },
-  { id: 'convert', icon: 'convert', title: 'Converter', body: WW_UL([
-    'Converteer en maak bestanden op je telefoon. Er wordt niets geüpload — bestanden blijven op dit apparaat.',
-    'Afbeeldingen, PDF, documenten en MP4 → MP3 werken offline na de eerste keer laden.',
-    'Resultaten kun je downloaden of opslaan in Files. De naam van elk resultaat is direct aan te passen (ook na opslaan: het bestand in Files wordt mee hernoemd).']) +
-    `<div class="ww-mods">${(typeof CV_TOOLS !== 'undefined' ? CV_TOOLS : []).map(t => `<div class="ww-mod"><b>${esc(t.name)}</b><p>${esc(t.sub || '')}</p></div>`).join('')}</div>` +
-    WW_UL([
-      '<b>Afbeeldingen</b>: HEIC (iPhone-foto’s) opent in Safari op iPhone/Mac; andere browsers kunnen HEIC niet lezen.',
-      '<b>PDF → afbeeldingen</b>: gebruikt pdf.js (eenmalig geladen, ~1 MB).',
-      '<b>Audio</b>: MP3 en WAV worden op je telefoon gemaakt zonder de grote engine. Heel lange bestanden (meer dan ~30 min) kunnen te groot zijn voor het iPhone-geheugen.',
-      '<b>Video-tools</b>: de eerste keer wordt de ffmpeg-engine gedownload (~32 MB, daarna gecachet). Liefst via wifi; houd video’s kort (onder ~100 MB). Eén minuut 720p duurt ongeveer 1–3 minuten op een recente iPhone.',
-      '<b>Documenten</b>: Word-bestanden bevatten tekst, koppen, vet/cursief, lijsten en tabellen (geen afbeeldingen).']) },
-  { id: 'dl', icon: 'dl', title: 'Downloader', body: `<p class="ww-p"><b>Alleen voor je eigen content of content waarvoor je toestemming hebt.</b> Respecteer auteursrecht en de regels van elk platform.</p>` +
-    WW_UL([
-      'Plak een link en tik op <b>Check link</b>. Elk beschikbaar bestand krijgt een eigen <b>Download</b>-knop; het bestand komt direct in <b>Files</b> (categorie Media). Daarna kun je het ook op je toestel bewaren (<b>Save to device</b>) of van een video een MP3 maken (<b>Make MP3</b>).',
-      'Directe links (.mp4, .mp3, .jpg …) geven het volledige bestand (tot 100 MB). Platforms die bestanden zelf openbaar aanbieden (X-foto’s, Pinterest, Imgur, Reddit-media) geven het echte bestand. Bij YouTube, TikTok, Instagram, Facebook, Vimeo en SoundCloud staat <b>Video niet beschikbaar</b>: je krijgt de thumbnail/cover als JPG. Bij Spotify (nummer, album, playlist, artiest, podcast) staat <b>Audio niet beschikbaar</b> (DRM): je krijgt titel, artiest en de cover art als JPG; <b>Content Library</b> maakt een doc met link en Spotify-player. Er wordt geen beveiliging omzeild.',
-      'Reddit-video’s worden door Reddit los aangeboden: video zonder geluid en een apart audiospoor.',
-      'Bestandsnaam: het naamveld boven de bestanden is vooraf ingevuld (bijv. <b>Artiest - Titel</b> of <b>account-datum</b>). Pas het aan vóór Download, of daarna: het opgeslagen bestand in Files krijgt dan dezelfde nieuwe naam. <b>Save to device</b> gebruikt altijd de huidige naam.',
-      'De info komt uit de officiële openbare embed-data (oEmbed) en preview-tags van elk platform, via een kleine gratis helper in je eigen Supabase-project. Daar wordt niets gelogd of bewaard.']) +
-    `<div class="dl-table">${(typeof DL_PLATFORMS !== 'undefined' ? DL_PLATFORMS : []).map(([p, i, m]) => `<div class="dl-tr"><b>${p}</b><span><small>Info</small>${i}</span><span><small>Media file</small>${m}</span></div>`).join('')}</div>` },
   { id: 'kb', icon: 'search', title: 'Pulse AI', body: WW_UL([
     'Doorzoek al je THP-data in één keer: knowledge, notes, docs, projecten, taken, bestanden, modules en merk. Direct en op dit apparaat.',
     'Notes en docs uit de resultaten openen in de preview. Recente zoekopdrachten kun je wissen met <b>Clear</b>.']) },

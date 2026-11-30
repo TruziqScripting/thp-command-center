@@ -75,6 +75,7 @@ function viewNotif() {
   });
   const devs = NT.devices || [], mine = localStorage.getItem(NT_SUB);
   return setHead('Meldingen') +
+    `<p class="hint nt-lead">Zolang de app open is, komen meldingen in de bel bovenaan. Push (abonnement, server, herinneringen op de achtergrond) blijft zoals hij is.</p>` +
     sGroup('', [sSwitch('bell', 'Meldingen', on, 'data-nt="master"', { disabled: s !== 'ok', value: s === 'ok' ? '' : esc(ntStateText()) })]) +
     sGroup('Onderwerpen', topics) +
     sGroup('Stille uren', [sSwitch('moon', 'Stille uren', p.quiet_on, 'data-nt="quiet"', { disabled: !on }),

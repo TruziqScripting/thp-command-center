@@ -26,7 +26,5 @@ const THP_APPS = [
   { id: 'settings', category: 'core', name: 'Settings', icon: 'settings', route: '#/m/14', desc: 'Theme, backup & archive' },
   { id: 'notes', category: 'addon', name: 'Notes', icon: 'pen', route: '#/notes', desc: 'Notes with files',
     line: () => typeof NOTES !== 'undefined' && notesReady ? _n(NOTES.length, 'note', 'notes') : 'Notes' },
-  { id: 'kb', category: 'addon', name: 'Pulse AI', icon: 'search', route: '#/kb', desc: 'Search everything' },
-  { id: 'convert', category: 'addon', name: 'Converter', icon: 'convert', route: '#/convert', entry: 'viewConvert', match: /^#\/convert(\/|$)/, desc: 'Images, PDF, MP3/MP4, docs' },
-  { id: 'dl', category: 'addon', name: 'Downloader', icon: 'dl', route: '#/dl', entry: 'viewDownloader', match: /^#\/dl(\/|$)/, desc: 'Links: info, thumbnails & files' }
+  { id: 'kb', category: 'addon', name: 'Pulse AI', icon: 'search', route: '#/kb', desc: 'Search everything' }
 ];
