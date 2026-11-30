@@ -56,7 +56,7 @@ async function wgDisable() {
 }
 function wgFetchScript() {
   if (WG.script) return Promise.resolve(WG.script);
-  return fetch(WG.SCRIPT_URL + '?v=25', { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(t => (WG.script = t));
+  return fetch(WG.SCRIPT_URL + '?v=26', { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(t => (WG.script = t));
 }
 const wgFill = (src, key) => src.replace(/const DEVICE_KEY = "[^"]*";/, `const DEVICE_KEY = "${key}";`);
 async function wgCopy(btn) {

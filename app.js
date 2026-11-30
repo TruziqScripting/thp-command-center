@@ -219,6 +219,20 @@ const cardHead = (title, icon, right = '') => `<div class="card-head"><h2 class=
 const toolbar = (left, right) => `<div class="toolbar"><span class="hint">${left}</span>${right}</div>`;
 
 /* ===== Views ===== */
+function todayCard() {
+  const open = state.tasks.filter(t => t.status !== 'Completed'), td = today();
+  const overdue = open.filter(isOverdue).length, dueToday = open.filter(t => t.deadline === td).length;
+  const inProg = open.filter(t => t.status === 'In Progress').length, nNotes = typeof NOTES !== 'undefined' ? NOTES.length : 0;
+  const d = new Date().toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' });
+  const stat = (n, l, href, extra = '', hot = false) => `<a class="ts${hot ? ' hot' : ''}" href="${href}"${extra}><b>${n}</b><span>${l}</span></a>`;
+  const next = open.filter(t => t.deadline).sort((a, b) => a.deadline.localeCompare(b.deadline)).slice(0, 2);
+  const dueTxt = t => t.deadline < td ? 'Overdue · ' + fmtDate(t.deadline).replace(/ \d{4}$/, '') : t.deadline === td ? 'Today' : fmtDate(t.deadline).replace(/ \d{4}$/, '');
+  return `<section class="card today-card"><div class="tc-top"><span class="tc-date">${esc(d.charAt(0).toUpperCase() + d.slice(1))}</span><span class="tc-tag">THP · V3</span></div>
+    <div class="tc-stats">${stat(open.length, 'Open', '#/m/09', ' data-tf="All"')}${overdue ? stat(overdue, 'Overdue', '#/m/09', ' data-tf="All"', true) : stat(dueToday, 'Due today', '#/m/09', ' data-tf="All"')}${stat(inProg, 'In progress', '#/m/09', ' data-tf="In Progress"')}${stat(nNotes, 'Notes', '#/notes')}</div>
+    ${next.length ? `<div class="tc-next">${next.map(t => `<button type="button" class="tc-task" data-act="edit" data-col="tasks" data-id="${t.id}"><span class="tg-ic">${taskCircle(t.status)}</span><span class="tc-t">${esc(t.title)}</span><span class="tc-due${t.deadline <= td ? ' hot' : ''}">${dueTxt(t)}</span></button>`).join('')}</div>` : ''}
+    <div class="tc-actions"><button class="btn-primary" data-act="add" data-col="tasks">${ic('plus')} New task</button><button class="btn-outline" data-nact="new">${ic('note')} New note</button><a class="icon-btn tc-search" href="#/kb" aria-label="Search with Pulse AI">${ic('search')}</a></div></section>`;
+}
+document.addEventListener('click', e => { const a = e.target.closest('a[data-tf]'); if (a) ui.tFilter = a.dataset.tf; }, true);
 function viewDashboard() {
   const counts = TASK_STATUSES.map(s => state.tasks.filter(t => t.status === s).length);
   const total = state.tasks.length || 1;
@@ -226,11 +240,7 @@ function viewDashboard() {
   const records = DATABASES.reduce((n, d) => n + dbCount(d), 0);
   const SEG = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)', 'var(--s5)'];
   return `<div class="page-head"><div class="eyebrow">${ic('grid')} Dashboard</div><h1 class="h1">Welcome back, <span class="accent">Omar</span>.</h1></div>
-  <section class="card alert-card hero"><div class="alert-row"><div class="icon-box">${ic('bolt')}</div><div class="alert-body">
-    <div class="eyebrow-accent">Project THP · Command & Control Center · V3</div>
-    <h2 class="sr-only">THP – The Heart Pulse</h2>
-    <div class="btn-row"><a class="btn-primary" href="#/m/09">${ic('tasks')} Open tasks</a><button class="btn-outline" data-act="add" data-col="tasks">${ic('plus')} New task</button><button class="btn-outline" data-nact="new">${ic('note')} New note</button></div>
-  </div></div></section>
+  ${todayCard()}
   <div class="stats">
     ${[[15, 'Main modules', 'grid', '00 – 14'], [9, 'Databases', 'db', `${records} records`], [4, 'THP pillars', 'layers', 'Learn · Live · Connect · Express'], [1, 'Ecosystem', 'eco', 'One command center']].map(([n, l, i, h]) =>
       `<div class="card stat"><div class="eyebrow">${ic(i)} ${l}</div><div class="stat-n">${n}</div><div class="hint">${h}</div></div>`).join('')}
