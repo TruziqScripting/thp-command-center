@@ -116,13 +116,38 @@
 .dly-arch>.ic{color:var(--mute);flex:none}
 .dly-st{width:13px;height:13px;margin-right:4px;vertical-align:-2px}
 /* Uniforme tegels + hover/druk-animatie: host-klassen (.hub-tile, .card) blijven leidend; dit vult alleen aan */
-.ac-hub,.ac-grid{grid-auto-rows:1fr}
+.ac-grid{grid-auto-rows:1fr}
 .ac-grid .ac-ct{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .ac-grid .ac-tx{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .ac-card{justify-content:flex-start;transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease;-webkit-tap-highlight-color:transparent}
 @media (hover:hover){.ac-card:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.1)}}
 .ac-card:active{transform:scale(.98)}
 @media (prefers-reduced-motion:reduce){.ac-card{transition:none}.ac-card:hover,.ac-card:active{transform:none}}
+/* Kaarten v2 (THP Academy › THP Tools, ook Persoonlijk in THP Members): gelijke compacte hoogte, icoon + nummer, titel max. 2 regels,
+   één sub-regel, dun balkje waar een verhouding zinvol is. 2 kolommen op de iPhone, 3 vanaf 600px, 4 vanaf 900px; een losse laatste
+   kaart loopt over de volle breedte. Host-klassen .thp-grid/.thp-tile/.hub-tile blijven leidend; dit vult aan. Alleen zwart-wit. */
+.ac-hub{--ac-h:112px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:var(--ac-h);gap:8px;margin:0 0 10px}
+@media (min-width:600px){.ac-hub{--ac-h:120px;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}}
+@media (min-width:900px){.ac-hub{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.ac-hub>.ac-card{position:relative;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;height:auto;min-height:44px;aspect-ratio:auto;min-width:0;padding:11px 12px 10px;border-radius:14px;background:var(--panel);border:1px solid var(--line);color:var(--text);text-decoration:none;overflow:hidden;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform 150ms ease,box-shadow 150ms ease,border-color 150ms ease}
+.ac-hub>.ac-card>*{flex:none}
+.ac-hub>.ac-card .thp-tile__icon{width:30px;height:30px;border-radius:9px;background:var(--text);color:var(--bg)}
+.ac-hub>.ac-card .thp-tile__icon .ic{width:16px;height:16px}
+.ac-hub .ac-nr{position:absolute;top:12px;right:12px;font-size:11px;font-weight:600;line-height:1;letter-spacing:.06em;font-variant-numeric:tabular-nums;color:var(--mute)}
+.ac-hub>.ac-card .thp-tile__label{margin-top:auto;width:100%;font-family:var(--display,inherit);font-weight:600;font-size:14px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:break-word}
+.ac-hub>.ac-card .thp-tile__sub{width:100%;margin-top:2px;min-height:1.3em;font-size:11.5px;line-height:1.3;color:var(--mute);opacity:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ac-hub .ac-prog{display:block;flex:none;height:3px;margin-top:6px;border-radius:2px;background:var(--line);overflow:hidden}
+.ac-hub .ac-prog>i{display:block;height:100%;border-radius:inherit;background:var(--text)}
+.ac-hub .ac-prog.is-off{visibility:hidden}
+.ac-hub>.ac-card.is-soon .thp-tile__icon{background:var(--panel2);color:var(--mute)}
+@media (max-width:599px){.ac-hub>.ac-card:last-child:nth-child(odd){grid-column:1/-1}}
+@media (min-width:600px) and (max-width:899px){.ac-hub>.ac-card:last-child:nth-child(3n+1){grid-column:1/-1}}
+@media (min-width:900px){.ac-hub>.ac-card:last-child:nth-child(4n+1){grid-column:1/-1}}
+@media (hover:hover) and (pointer:fine){.ac-hub>.ac-card:hover{transform:translateY(-2px);border-color:var(--mute);box-shadow:0 8px 20px -10px rgba(0,0,0,.35)}}
+.ac-hub>.ac-card:active,.ac-hub>.ac-card:hover:active{transform:scale(.98)}
+.ac-hub>.ac-card:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.ac-hub>.ac-card,.ac-hub>.ac-card .thp-tile__icon{transition:none}.ac-hub>.ac-card:hover,.ac-hub>.ac-card:active,.ac-hub>.ac-card:hover .thp-tile__icon{transform:none}}
+.ac-courses .thp-tile--wide .thp-tile__label:last-child{grid-row:1/3;align-self:center}   /* Courses zonder sub-regel: titel verticaal in het midden */
 /* iOS: invoer ≥16px (geen zoom), tikdoelen ≥44px */
 .ac-form :is(input,textarea,select),.st-ml :is(input,select),.st-step textarea,.dly-qs textarea{font-size:16px}
 .ac-ck{display:inline-flex;align-items:center;min-height:44px}

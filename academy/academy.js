@@ -375,17 +375,26 @@ function vDaily() {
 autosave('[data-dly]', 'dlySaved', el => { const k = el.dataset.dly, en = dlyEntry(k); en.a[+el.dataset.i] = el.value; en.ts = Date.now(); dlyTidy(k); });
 
 /* ===================== Hub + klikken ===================== */
+/* Kaarten v2: elke tool-regel geeft [tekst, procent|null]; een balkje alleen waar een verhouding zinvol is. */
+const pctOf = (a, b) => b ? Math.round(a / b * 100) : 0;
+const doneOf = (list, word, empty) => { const d = list.filter(x => x.status === 'Afgerond').length; return list.length ? [`${d}/${list.length} ${word}`, pctOf(d, list.length)] : [empty, null]; };
+const dlyStreak = () => { const dd = D().daily, t0 = today(); let n = 0; for (let d = answered(dd[t0]) ? t0 : shift(t0, -1); answered(dd[d]); d = shift(d, -1)) n++; return n; };
 const TOOLS = [
-  ['map', '01', 'Pulse Mapping', 'acmap', vMap, () => { const n = D().maps.length; return n ? plural(n, 'map', 'maps') : ''; }],
-  ['challenges', '02', 'Challenges', 'acchal', vChallenges, () => { const a = chAll(); return `${a.filter(c => chSt(c.id).s === 'Voltooid').length}/${a.length} voltooid`; }],
-  ['timeline', '03', 'Moment Timeline', 'actime', vTimeline, () => { const n = D().moments.length; return n ? plural(n, 'moment', 'momenten') : ''; }],
-  ['triggers', '04', 'Pulse Trigger Journal', 'actrig', vTriggers, () => { const t = D().triggers, wk = shift(today(), -6); return t.length ? `${t.filter(x => x.date >= wk).length} deze week` : ''; }],
-  ['shock', '05', 'Shock Breakdown Template', 'acshock', vShock, () => { const s = D().shocks; return s.length ? `${s.filter(x => x.status === 'Afgerond').length}/${s.length} afgerond` : ''; }],
-  ['story', '06', 'Story Reflection Page', 'acstory', vStory, () => { const s = D().stories; return s.length ? `${s.filter(x => x.status === 'Afgerond').length}/${s.length} afgerond` : ''; }],
-  ['daily', '07', 'Daily Reflection', 'acday', vDaily, () => DAILY[dlyIndex(today())].titel + (answered(D().daily[today()]) ? ' ✓' : '')]
+  ['map', '01', 'Pulse Mapping', 'acmap', vMap, () => [plural(D().maps.length, 'map', 'maps'), null]],
+  ['challenges', '02', 'Challenges', 'acchal', vChallenges, () => { const a = chAll(), d = a.filter(c => chSt(c.id).s === 'Voltooid').length, p = pctOf(d, a.length); return [`${d}/${a.length} voltooid · ${p}%`, p]; }],
+  ['timeline', '03', 'Moment Timeline', 'actime', vTimeline, () => [plural(D().moments.length, 'moment', 'momenten'), null]],
+  ['triggers', '04', 'Pulse Trigger Journal', 'actrig', vTriggers, () => { const t = D().triggers, wk = shift(today(), -6), w = t.filter(x => x.date >= wk).length; return [plural(t.length, 'trigger', 'triggers') + (w ? ` · ${w} deze week` : ''), null]; }],
+  ['shock', '05', 'Shock Breakdown Template', 'acshock', vShock, () => doneOf(D().shocks, 'afgerond', '0 breakdowns')],
+  ['story', '06', 'Story Reflection Page', 'acstory', vStory, () => doneOf(D().stories, 'afgerond', '0 reflecties')],
+  ['daily', '07', 'Daily Reflection', 'acday', vDaily, () => { const n = dlyStreak(); return [(answered(D().daily[today()]) ? 'Vandaag ✓' : 'Vandaag open') + (n ? ` · ${n} d reeks` : ''), null]; }]
 ].map(([k, nr, name, icon, view, line]) => ({ k, nr, name, icon, view, line }));
-const vHub = () => `<div class="page-head app-head"><h1 class="h1">THP Academy</h1></div><div class="hub-sec"><span>Courses</span></div><div class="thp-grid ac-courses">${(() => { let n = null; try { n = JSON.parse(localStorage.getItem('thp-courses-cache-v1')).n; } catch (e) {} return `<a class="thp-tile thp-tile--wide" href="#/academy/courses" data-app="courses"><span class="thp-tile__icon">${ic('academy')}</span><span class="thp-tile__label">Courses</span>${n == null ? '' : `<span class="thp-tile__sub">${n + (n === 1 ? ' course' : ' courses')}</span>`}<span class="ht-go">${ic('chev')}</span></a>`; })()}</div><div class="hub-sec"><span>THP Tools</span></div><div class="thp-grid ac-hub">${TOOLS.map(t => { let l = ''; try { l = t.line(); } catch (e) {}
-  return `<a class="thp-tile hub-tile" href="#/academy/${t.k}" data-app="ac-${t.k}"><span class="thp-tile__icon">${ic(t.icon)}</span><span class="thp-tile__label">${esc(t.name)}</span>${l ? `<span class="thp-tile__sub">${esc(l)}</span>` : ''}</a>`; }).join('')}</div>`;
+/* Eén kaart: host-klassen .thp-tile/.hub-tile + .ac-card (academy.css). icon = svg-html; nr = '01'…'07' (subtiel); p = 0–100 of null (geen balkje). */
+const card = ({ href, icon, name, sub = '', nr = '', p = null, attrs = '' }) => `<a class="thp-tile hub-tile ac-card" href="${href}"${attrs}>`
+  + `<span class="thp-tile__icon">${icon}</span>${nr ? `<span class="ac-nr" aria-hidden="true">${nr}</span>` : ''}<span class="thp-tile__label">${esc(name)}</span>`
+  + `<span class="thp-tile__sub" data-line>${esc(sub)}</span><span class="ac-prog${p == null ? ' is-off' : ''}" aria-hidden="true"><i style="width:${Math.max(0, Math.min(100, +p || 0))}%"></i></span></a>`;
+const toolCards = () => `<div class="thp-grid hub-grid ac-hub">${TOOLS.map(t => { let l = ['', null]; try { l = t.line(); } catch (e) {}
+  return card({ href: `#/academy/${t.k}`, icon: ic(t.icon), name: t.name, sub: l[0], nr: t.nr, p: l[1], attrs: ` data-app="ac-${t.k}"` }); }).join('')}</div>`;
+const vHub = () => `<div class="page-head app-head"><h1 class="h1">THP Academy</h1></div><div class="hub-sec"><span>Courses</span></div><div class="thp-grid ac-courses">${(() => { let n = null; try { n = JSON.parse(localStorage.getItem('thp-courses-cache-v1')).n; } catch (e) {} return `<a class="thp-tile thp-tile--wide" href="#/academy/courses" data-app="courses"><span class="thp-tile__icon">${ic('academy')}</span><span class="thp-tile__label">Courses</span>${n == null ? '' : `<span class="thp-tile__sub">${n + (n === 1 ? ' course' : ' courses')}</span>`}</a>`; })()}</div><div class="hub-sec"><span>THP Tools</span></div>${toolCards()}`;
 
 const FILTER = { 'ch-tab': 'chTab', 'ch-cat': 'chCat', 'tl-tab': 'tlType', 'tr-emo': 'trEmo' };
 const byId = (list, id) => list.find(x => x.id === id);
@@ -455,7 +464,7 @@ function thpUiFallback() {
 }
 window.ACADEMY = {
   view: () => { const t = TOOLS.find(x => x.k === seg(2)); setTimeout(() => { ['stTitle', 'sbTitle'].forEach(i => { const el = document.getElementById(i); if (el) el.style.height = el.scrollHeight + 'px'; }); }); return t ? t.view() : vHub(); },
-  data: D, norm, toRows, fromRows, chAll, chSt, dlyIndex, shift, today, tools: TOOLS, daily: DAILY, challenges: CHALL
+  data: D, norm, toRows, fromRows, card, chAll, chSt, dlyIndex, shift, today, tools: TOOLS, daily: DAILY, challenges: CHALL
 };
 })();
 /* range value label (no inline handlers: CSP) */

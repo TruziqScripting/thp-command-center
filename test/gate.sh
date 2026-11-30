@@ -22,6 +22,7 @@ else echo "WARN  suites dir $SUITES missing: mocked regression suites not run"; 
 if [ -f /workspace/thp-academy-addons/test/academy-test.js ]; then
   (cd /workspace/thp-academy-addons && NODE_PATH=/workspace/thp/node_modules timeout 300 node test/academy-test.js "$ROOT" /tmp/ac-gate) >/tmp/gate-academy.txt 2>&1 && ok "academy (THP Tools)" || { ko academy; tail -5 /tmp/gate-academy.txt; }
 fi
+node "$ROOT"/test/cards-test.js "$ROOT" >/tmp/gate-cards.txt 2>&1 && ok "cards v2 (THP Tools)" || { ko "cards v2"; tail -5 /tmp/gate-cards.txt; }
 RLS=/workspace/thp-members/supabase/tests/run.sh
 if [ -z "${SUPABASE_DB_URL:-}" ]; then echo "WARN  RLS suite SKIPPED: SUPABASE_DB_URL is not set (run by THP Database / with the URL in env)";
 elif [ -x "$RLS" ] || [ -f "$RLS" ]; then bash "$RLS" >/tmp/gate-rls.txt 2>&1 && ok RLS || { ko RLS; tail -5 /tmp/gate-rls.txt; }; fi
