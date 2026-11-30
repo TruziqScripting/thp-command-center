@@ -183,6 +183,7 @@ async function hardReload() {
 /* ===== Navigation ===== */
 function buildDrawer() {
   $('#drawerNav').innerHTML = NAV_GROUPS.map(([label, icon, ids]) => `<div class="nav-group"><div class="nav-label">${ic(icon)} ${label}</div>
+    ${label === 'Knowledge' ? `<a href="#/notes" data-mod="notes">${ic('note')}<span>Notes</span><small>${ic('clip')}</small></a>` : ''}
     ${ids.map(id => { const m = MODULES.find(x => x.id === id); return `<a href="#/m/${m.id}" data-mod="${m.id}">${ic(MOD_ICON[m.id])}<span>${esc(m.name)}</span><small>${m.id}</small></a>`; }).join('')}</div>`).join('');
 }
 const openDrawer = o => { $('#drawer').classList.toggle('open', o); $('#scrim').classList.toggle('show', o); $('#drawer').setAttribute('aria-hidden', String(!o)); };
@@ -191,19 +192,21 @@ $('#moreTab').onclick = e => { e.preventDefault(); openDrawer(true); };
 $('#closeDrawer').onclick = $('#scrim').onclick = () => openDrawer(false);
 
 function currentModule() {
+  if (/^#\/notes?(\/|$)/.test(location.hash) && typeof NOTES_MOD !== 'undefined') return NOTES_MOD;
   const m = location.hash.match(/#\/m\/(\d\d)/);
   return MODULES.find(x => x.id === (m && m[1])) || MODULES[0];
 }
 function render() {
   const mod = currentModule();
   document.querySelectorAll('#drawerNav a').forEach(a => a.classList.toggle('active', a.dataset.mod === mod.id));
-  const tabs = ['00', '09', '08', '10'];
+  const tabs = ['00', '09', 'notes'];
   document.querySelectorAll('.tabbar a').forEach(a => a.classList.toggle('active', a.dataset.tab === mod.id || (a.id === 'moreTab' && !tabs.includes(mod.id))));
   const oc = $('#openCount'); if (oc) oc.textContent = state.tasks.filter(t => t.status !== 'Completed').length;
-  const views = { '00': viewDashboard, '02': viewEcosystem, '08': viewProjects, '09': viewTasks, '10': viewKnowledge, '11': viewFiles, '14': viewSettings };
+  const views = { '00': viewDashboard, '02': viewEcosystem, '08': viewProjects, '09': viewTasks, '10': viewKnowledge, '11': viewFiles, '14': viewSettings, notes: viewNotes };
   try { $('#app').innerHTML = `<div class="page">${(views[mod.id] || viewGeneric)(mod)}<p class="foot">Live the Moment. Embrace the Shock. Feel the Pulse.</p></div>`; }
   catch (err) { showFatal(err); return; }
   document.title = `${mod.name} · THP Command Center`;
+  if (typeof routeNotes === 'function') routeNotes();
 }
 function header(mod, extra = '') {
   const db = mod.db ? dbById(mod.db) : null;
@@ -224,7 +227,7 @@ function viewDashboard() {
   <section class="card alert-card hero"><div class="alert-row"><div class="icon-box">${ic('bolt')}</div><div class="alert-body">
     <div class="eyebrow-accent">Project THP · Command & Control Center · V3</div>
     <h2 class="sr-only">THP – The Heart Pulse</h2>
-    <div class="btn-row"><a class="btn-primary" href="#/m/09">${ic('tasks')} Open tasks</a><button class="btn-outline" data-act="add" data-col="tasks">${ic('plus')} New task</button></div>
+    <div class="btn-row"><a class="btn-primary" href="#/m/09">${ic('tasks')} Open tasks</a><button class="btn-outline" data-act="add" data-col="tasks">${ic('plus')} New task</button><button class="btn-outline" data-nact="new">${ic('note')} New note</button></div>
   </div></div></section>
   <div class="stats">
     ${[[15, 'Main modules', 'grid', '00 – 14'], [9, 'Databases', 'db', `${records} records`], [4, 'THP pillars', 'layers', 'Learn · Live · Connect · Express'], [1, 'Ecosystem', 'eco', 'One command center']].map(([n, l, i, h]) =>
@@ -234,6 +237,7 @@ function viewDashboard() {
     <div class="seg-track">${TASK_STATUSES.map((s, i) => counts[i] ? `<i style="width:${counts[i] / total * 100}%;background:${SEG[i]}"></i>` : '').join('')}</div>
     <div class="status-grid">${TASK_STATUSES.map((s, i) => `<div class="st"><span class="dot" style="background:${SEG[i]}"></span><span class="st-l">${s}</span><b>${counts[i]}</b></div>`).join('')}</div>
     ${overdue ? `<div class="overdue-note">${badge(`${overdue} overdue`, 'white')}</div>` : ''}</section>
+  ${recentNotesCard()}
   <div class="sec-title"><h2 class="h2">Four pillars</h2></div>${pillarCards()}
   <div class="two-col">
   <section class="card card-pad">${cardHead('Central databases', 'db', badge('9'))}
@@ -258,10 +262,12 @@ const TASK_CIRCLE = { Backlog: '<circle cx="12" cy="12" r="8.5"/>', Planned: '<c
   Review: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.6" fill="currentColor" stroke="none"/>',
   Completed: '<circle cx="12" cy="12" r="9.5" fill="currentColor" stroke="none"/><path d="M7.8 12.3l2.9 2.9 5.6-5.8" stroke="var(--on-accent)" stroke-width="2"/>' };
 const taskCircle = s => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TASK_CIRCLE[s] || TASK_CIRCLE.Backlog}</svg>`;
+const taskNoteChip = t => { if (typeof notesForTask !== 'function') return ''; const ns = notesForTask(t.id); if (!ns.length) return ''; const fc = ns.reduce((s, n) => s + filesOf(n.id).length, 0);
+  return `<button type="button" class="badge badge-btn-plain" data-nact="open-note" data-id="${ns[0].id}" aria-label="Open linked note">${ic('note')}${ns.length}${fc ? ` ${ic('clip')}${fc}` : ''}</button>`; };
 function taskRow(t) {
   const done = t.status === 'Completed', od = isOverdue(t);
   const meta = [`<button type="button" class="badge badge-btn ${done ? 'badge-accent' : (KIND[t.status] === 'white' ? 'badge-white' : '')}" data-act="tstatus" data-id="${t.id}" aria-label="Change status: ${esc(t.status)}">${esc(t.status)}</button>`,
-    pillarChip(t.pillar), t.deadline ? badge((od ? 'Overdue · ' : 'Due ') + fmtDate(t.deadline), od ? 'white' : 'grey') : ''].join('');
+    pillarChip(t.pillar), t.deadline ? badge((od ? 'Overdue · ' : 'Due ') + fmtDate(t.deadline), od ? 'white' : 'grey') : '', taskNoteChip(t)].join('');
   return `<div class="task-row${done ? ' done' : ''}" data-status="${esc(t.status)}">
     <button type="button" class="tcheck" data-act="tcheck" data-id="${t.id}" aria-label="${done ? 'Mark as not completed' : 'Mark as completed'}" aria-pressed="${done}">${taskCircle(t.status)}</button>
     <button type="button" class="task-main" data-act="edit" data-col="tasks" data-id="${t.id}"><span class="task-t">${esc(t.title)}</span>${t.desc ? `<span class="task-d">${esc(t.desc)}</span>` : ''}</button>
@@ -308,7 +314,7 @@ function viewKnowledge(mod) {
 function viewFiles(mod) {
   const list = state.files.filter(f => ui.fFilter === 'All' || f.category === ui.fFilter);
   return header(mod, toolbar(`${state.files.length} file records`, `<button class="btn-primary" data-act="add" data-col="files">${ic('plus')} New file</button>`)) +
-    tabsHtml('ffilter', ui.fFilter, ['All', ...FILE_CATS], s => s === 'All' ? state.files.length : state.files.filter(f => f.category === s).length) +
+    tabsHtml('ffilter', ui.fFilter, ['All', ...FILE_CATS], s => (s === 'All' ? state.files.length : state.files.filter(f => f.category === s).length) + noteFileCount(s)) + noteFilesSection(ui.fFilter) +
     `<section class="card"><div class="rows pad">${list.map(f => listRow('files', f, `<div class="badges">${badge(f.category)}${pillarChip(f.pillar)}${f.link ? (/^https?:\/\//.test(f.link) ? `<a class="link" href="${esc(f.link)}" target="_blank" rel="noopener">Open ${ic('link')}</a>` : `<span class="hint">${esc(f.link)}</span>`) : ''}</div>${f.notes ? `<div class="hint">${esc(f.notes)}</div>` : ''}`)).join('') || '<div class="empty">No files in this category</div>'}</div></section>`;
 }
 function viewProjects(mod) {
@@ -332,9 +338,10 @@ function viewGeneric(mod) {
 function viewSettings(mod) {
   const total = DATABASES.reduce((n, d) => n + dbCount(d), 0);
   return header(mod) + themeSection() + `<section class="card card-pad">${cardHead('Data & backup', 'db')}
-    <p class="hint">All data is stored on this device only (${total} records). Export a backup regularly, and import it on another device.</p>
-    <div class="btn-row wrap"><button class="btn-primary" data-act="export">${ic('down')} Export JSON</button>
-    <label class="btn-outline">${ic('up')} Import JSON<input type="file" id="importFile" accept="application/json,.json" hidden></label>
+    <p class="hint">All data — tasks, notes and their files — is stored on <b>this device only</b> (${total} records, ${NOTES.length} notes, ${NFILES.length} files · <span id="storageUsed2"></span>). Export a backup regularly, and import it on another device.</p>
+    <div class="btn-row wrap"><button class="btn-primary" data-act="export-all">${ic('down')} Export all data (ZIP)</button>
+    <button class="btn-outline" data-act="export">${ic('down')} Export JSON (no files)</button>
+    <label class="btn-outline">${ic('up')} Import<input type="file" id="importFile" accept=".zip,.json,application/zip,application/json" hidden></label>
     <button class="btn-outline" data-act="hard-reload">${ic('refresh')} Refresh app</button>
     <button class="btn-outline danger" data-act="reset">${ic('trash')} Reset all data</button></div></section>
     <section class="card card-pad">${cardHead('System workflows', 'layers')}
@@ -394,6 +401,7 @@ function openForm(col, id, presets = {}) {
   const form = $('#modalForm');
   form.innerHTML = `<div class="modal-head"><div><div class="eyebrow-accent">${rec ? 'Edit' : 'New'}</div><h3 class="h2">${esc(sc.label)}</h3></div><button type="button" class="icon-btn" id="xBtn" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="fields">${sc.fields.map(field).join('')}</div>
+    ${col === 'tasks' && rec ? taskNotesBlock(rec) : ''}
     <div class="form-acts">${rec ? `<button type="button" class="btn-outline danger" id="delBtn">${ic('trash')} Delete</button>` : ''}<span class="spacer"></span>
     <button type="button" class="btn-ghost" id="cancelBtn">Cancel</button><button type="submit" class="btn-primary">Save</button></div>`;
   form.onsubmit = e => {
@@ -437,20 +445,27 @@ document.addEventListener('click', e => {
   else if (act === 'theme-toggle') { toggleLightDark(); }
   else if (act === 'theme-reset') { setTheme(THPTheme.DEFAULT, true); }
   else if (act === 'export') {
-    const blob = new Blob([JSON.stringify({ ...state, theme: THPTheme.load() }, null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify({ ...state, theme: THPTheme.load(), notes: NOTES }, null, 2)], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `thp-backup-${today()}.json`; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  } else if (act === 'export-all') {
+    b.disabled = true; exportAllZip().catch(err => alert('Export failed: ' + err.message)).finally(() => { b.disabled = false; });
   } else if (act === 'reset') {
     if (confirm('Reset all data to the starter content? This cannot be undone.')) { state = seed(); save(); render(); }
   }
 });
 document.addEventListener('change', e => {
   if (e.target.id !== 'importFile' || !e.target.files[0]) return;
-  e.target.files[0].text().then(txt => {
+  const file = e.target.files[0]; e.target.value = '';
+  if (/\.zip$/i.test(file.name) || /zip/.test(file.type)) {
+    importZip(file).then(ok => { if (ok) { render(); alert('Backup imported.'); } }).catch(err => alert('Import failed: ' + err.message));
+    return;
+  }
+  file.text().then(async txt => {
     const d = JSON.parse(txt);
     if (!d || !Array.isArray(d.tasks)) throw new Error('Not a THP backup file');
     if (!confirm('Replace all current data with this backup?')) return;
-    const { theme, ...rest } = d; state = { ...seed(), ...rest, items: d.items || {} }; save(); if (theme) { THPTheme.save(THPTheme.apply(theme)); } render(); alert('Backup imported.');
+    const { theme, notes, ...rest } = d; state = { ...seed(), ...rest, items: d.items || {} }; save(); if (Array.isArray(notes)) await importNotesFromJson(notes); if (theme) { THPTheme.save(THPTheme.apply(theme)); } render(); alert('Backup imported.');
   }).catch(err => alert('Import failed: ' + err.message));
 });
 document.addEventListener('input', e => {
@@ -472,7 +487,11 @@ document.addEventListener('drop', e => {
 window.addEventListener('hashchange', () => { openDrawer(false); render(); window.scrollTo(0, 0); });
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') $('#modal').close(); });
 
-buildDrawer();
-if (!location.hash) history.replaceState(null, '', '#/m/00');
-render();
+function initApp() {
+  buildDrawer();
+  if (!location.hash) history.replaceState(null, '', '#/m/00');
+  render();
+}
+// Wait until notes.js (loaded after this file) is ready, then start.
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initApp); else initApp();
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {}));
