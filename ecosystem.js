@@ -26,7 +26,8 @@ function ecoHub() {
   return `<div class="page-head app-head"><h1 class="h1">Ecosysteem</h1></div><div class="thp-grid eco-grid">
     ${ecoTile('#/ecosystem/members', 'users', 'Ledenapp', [ecoVerTxt(), st && st.members != null ? st.members + ' leden' : ''].filter(Boolean).join(' · '))}
     ${ecoTile('#/ecosystem/widgets', 'phone', 'Widgets', '3 widgets' + (wg ? ' · sync aan' : ''))}
-    ${ecoTile('#/leden', 'users', 'Leden', 'Admin')}</div>`;
+    ${ecoTile('#/leden', 'users', 'Leden', 'Admin')}
+    ${ecoTile('#/website', 'globe', 'Website', typeof WS !== 'undefined' && WS.newN ? WS.newN + ' nieuw' : 'Aanvragen', { id: 'website' })}</div>`;
 }
 function ecoMembers() {
   ecoVersion(); const adm = ecoAdmin(); if (adm && ECO.content === null && !ECO.busy) ecoLoad();

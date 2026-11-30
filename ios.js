@@ -36,7 +36,7 @@ function iosBadge() {
   if (!('setAppBadge' in navigator)) return;
   try {
     if (!iosBadgeOn()) { navigator.clearAppBadge(); return; }
-    const td = today(), n = state.tasks.filter(t => t.status !== 'Completed' && t.deadline && t.deadline <= td).length;
+    const td = today(), n = state.tasks.filter(t => t.status !== 'Completed' && t.deadline && t.deadline <= td).length + (typeof WS_NEW === 'function' ? WS_NEW() : 0);
     n ? navigator.setAppBadge(n).catch(() => {}) : navigator.clearAppBadge().catch(() => {});
   } catch (e) {}
 }

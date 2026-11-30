@@ -80,7 +80,7 @@ function viewNotif() {
       `<div class="set-row${!on || !p.quiet_on ? ' off' : ''}"><span class="set-ic">${ic('clock')}</span><span class="set-x set-x-in">${tm('quiet_start', !on || !p.quiet_on)}<span class="set-dash">–</span>${tm('quiet_end', !on || !p.quiet_on)}</span></div>`]) +
     (inA ? sGroup('Apparaten', devs.length ? devs.map(d => `<div class="set-row"><span class="set-ic">${ic(/iPhone|Android/.test(d.device || '') ? 'phone' : 'globe')}</span><span class="set-l">${esc(d.device || 'Apparaat')}${d.endpoint === mine ? ' ·  dit apparaat' : ''}</span><span class="set-v">${esc(d.app || '')}</span><button type="button" class="icon-btn" data-nt-dev="${esc(d.id)}" aria-label="Verwijderen">${ic('trash')}</button></div>`)
       : [`<div class="set-row off"><span class="set-ic">${ic('phone')}</span><span class="set-l">${NT.devices ? 'Geen apparaten' : 'Laden…'}</span></div>`]) : '') +
-    ('setAppBadge' in navigator ? sGroup('App-badge', [sSwitch('bell', 'Badge op app-icoon', localStorage.getItem('thp-badge-v1') !== '0', 'data-ios="badge"', { value: 'Te laat + vandaag' })]) : '') +
+    ('setAppBadge' in navigator ? sGroup('App-badge', [sSwitch('bell', 'Badge op app-icoon', localStorage.getItem('thp-badge-v1') !== '0', 'data-ios="badge"', { value: 'Te laat, vandaag, aanvragen' })]) : '') +
     sGroup('', [sRow('send', 'Testmelding versturen', '', { attrs: ` data-nt="test"${on ? '' : ' disabled'}` }), inA && sRow('send', 'Pushbericht', '', { href: '#/m/14/push' })]);
 }
 /* handlers */
