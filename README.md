@@ -115,6 +115,9 @@ The app is now a small **OS / launcher** (`#/home`): status bar, glance card, ap
   - YouTube, TikTok, Instagram, Facebook, Vimeo, SoundCloud → "Video niet beschikbaar" + thumbnail/cover saved as JPG. No protection circumvention.
 - `supabase/functions/thp-media` v3: returns `media` (real files), `images` (thumbnails/covers) and `videoBlocked`.
 
+## v43 — cache bump
+Installed copies were still opening the v42 shell, so Converter and Downloader stayed on screen. SW `thp-cc-v43`, all assets `?v=43`. Activating the new worker drops the `thp-cc-v42` cache and reloads open windows.
+
 ## v42 — THP Experience
 - Course name **THP Experience** (no s) in UI/docs (Omar, 30 nov); slugs, URLs and data unchanged. Course modules and order follow the imported Notion structure (data-driven, nothing hardcoded); Werkwijze says so.
 - Auth links that land on the site root are forwarded by the new root page (repo `TruziqScripting.github.io`) to the members app.
