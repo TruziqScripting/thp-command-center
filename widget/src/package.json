@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "description": "Build tools for the THP widgets: npm ci && node build.js (run in widget/src)",
+  "devDependencies": { "clean-css": "5.3.3", "terser": "5.51.4" }
+}

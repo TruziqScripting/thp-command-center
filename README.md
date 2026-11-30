@@ -75,7 +75,7 @@ Example: `widget/quote.html?lang=nl&size=medium&theme=light`.
 
 In Dutch, the quotes, theme labels and date are localised. "DAILY PULSE", the tagline and the brand terms Moment / Shock / Pulse stay English on purpose.
 
-**Editing quotes:** edit `widget/daily-pulse/quotes.json` (each entry is `[theme, English, Nederlands]`; keep the order, because the day → quote mapping depends on it). The layout lives in `template.html` / `scriptable-template.js` in the same folder. Then run `node widget/daily-pulse/build.js`, which regenerates `widget/quote.html` and `widget/THP-Quote.js`. Commit both. This is the only build step and it is needed only for the quote widget.
+**Editing the widgets:** the sources live in `widget/src/`: `quotes.json` (each entry is `[theme, English, Nederlands]`; keep the order, because the day → quote mapping depends on it), `quote.js` and `tasks.js` (the two Scriptable widgets), `shared.js` (code both use: logo, colours, Parameter words, month names) and `quote.html` (the Daily Pulse configurator). Then run `cd widget/src && npm ci && node build.js`, which regenerates `widget/THP-Quote.js`, `widget/THP-Widget.js` and `widget/quote.html` (minified; the readable header with the `DEFAULT_*` lines stays on top of each script). Commit the outputs too. Don't edit the generated files directly.
 
 ## Data
 All data is stored locally on the device (`localStorage`). It does not sync between devices — use **Settings & Archive → Export JSON / Import JSON** to move or back up your data.
@@ -116,6 +116,15 @@ The app is now a small **OS / launcher** (`#/home`): status bar, glance card, ap
   - X photos (original size, via X's public embed data), Pinterest pin images (originals), Imgur media, Reddit media (i.redd.it, galleries, v.redd.it video-without-sound + audio track; post JSON read in the browser because Reddit blocks servers) → the real file.
   - YouTube, TikTok, Instagram, Facebook, Vimeo, SoundCloud → "Video niet beschikbaar" + thumbnail/cover saved as JPG. No protection circumvention.
 - `supabase/functions/thp-media` v3: returns `media` (real files), `images` (thumbnails/covers) and `videoBlocked`.
+
+## v35 — Compact & faster
+
+- Denser phone UI: smaller paddings and gaps, lower header and tab bar, 3-column Home tiles, 4-column module grid, compact lists, forms and cards (tap targets stay at least 44px).
+- Duplicates removed: Home date moved into the header (no separate date row to the Dashboard), Dashboard task status merged into the Today card, Four pillars card removed (its counts are now on the pillar module tiles), extra New note button in Recent notes removed.
+- Lazy loading: Converter, Downloader, Pulse AI and Werkwijze load on first open (`LAZY` in os.js; `thpNeed(id)` loads an add-on's scripts). All files are still precached by the SW for offline use.
+- Unused CSS and JS removed.
+- Includes THP Widget's compact widgets (branch `feat/widgets-compact`: shared Scriptable code in `widget/src`, minified build, compact configurators).
+- SW `thp-cc-v35`, all assets `?v=35`.
 
 ## v34 — Hub ready for add-on suites
 

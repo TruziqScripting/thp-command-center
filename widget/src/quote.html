@@ -46,58 +46,46 @@
 /* ---------- configurator page (hidden with ?bare) ---------- */
 *{box-sizing:border-box}
 body.cfg{margin:0;background:#f2f2f2;color:#000;font-family:var(--body);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
-.cf{max-width:460px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 16px max(28px,env(safe-area-inset-bottom))}
-.cf-top{display:flex;align-items:center;gap:10px;margin:4px 2px 16px}
-.cf-top svg{width:34px;height:17px}
-.cf-top .wm{font-family:var(--display);font-weight:600;font-size:13px;letter-spacing:.12em;text-transform:uppercase}
-.cf-top a{margin-left:auto;font-weight:600;font-size:13px;color:rgba(0,0,0,.55);text-decoration:none}
-.cf-tabs{display:flex;gap:4px;padding:4px;background:#e4e4e9;border-radius:14px;margin:0 0 16px}
-.cf-tabs a{flex:1;display:grid;place-items:center;min-height:38px;border-radius:10px;color:#000;text-decoration:none;font:600 14px var(--body)}
+.cf{max-width:460px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 12px max(18px,env(safe-area-inset-bottom));display:grid;gap:10px}
+.cf-top{display:flex;align-items:center;gap:10px}
+.cf-top>svg{width:30px;height:15px;flex:none}
+.cf-tabs{flex:1;display:flex;gap:3px;padding:3px;background:#e4e4e9;border-radius:12px}
+.cf-tabs a{flex:1;display:grid;place-items:center;min-height:32px;border-radius:9px;color:#000;text-decoration:none;font:600 13px var(--body)}
 .cf-tabs a[aria-current]{background:#000;color:#fff}
-.cf h1{font-family:var(--display);font-weight:700;font-size:32px;line-height:1.02;letter-spacing:-.02em;margin:0 2px 6px}
-.cf .lead{margin:0 2px 16px;color:rgba(0,0,0,.6);font-size:15px;line-height:1.4}
-.cf-stage{display:flex;align-items:center;justify-content:center;min-height:250px;padding:22px 10px;border-radius:24px;background:#e4e4e9;transition:background .2s}
+.cf-stage{display:flex;align-items:center;justify-content:center;padding:14px 8px;border-radius:20px;background:#e4e4e9}
 .cf-stage.dark{background:#1c1c1e}
-.cf-card{background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:20px;padding:16px;margin-top:14px}
-.cf-row+.cf-row{margin-top:14px}
-.cf-label{display:block;font-family:var(--display);font-weight:600;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:rgba(0,0,0,.5);margin:0 0 7px 2px}
-.seg{display:flex;gap:4px;padding:4px;background:#f2f2f2;border-radius:14px}
-.seg button{flex:1;min-height:40px;border:0;border-radius:10px;background:transparent;color:#000;font:600 14px var(--body);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s,color .15s}
-.seg button[aria-checked=true]{background:#000;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.cf-card{background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:16px;padding:10px}
+.cf-row{display:grid;grid-template-columns:62px 1fr;align-items:center;gap:8px}
+.cf-row+.cf-row{margin-top:6px}
+.cf-label{font-family:var(--display);font-weight:600;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:rgba(0,0,0,.5)}
+.seg{display:flex;gap:3px;padding:3px;background:#f2f2f2;border-radius:11px}
+.seg button{flex:1;min-width:0;min-height:34px;border:0;border-radius:8px;background:none;color:#000;font:600 13px var(--body);cursor:pointer;-webkit-tap-highlight-color:transparent;padding:0 2px}
+.seg button[aria-checked=true]{background:#000;color:#fff}
 .seg button:focus-visible{outline:2px solid #000;outline-offset:2px}
-.cf-note{margin:7px 2px 0;font-size:12.5px;color:rgba(0,0,0,.5);line-height:1.35}
-.cf-copy{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;margin-top:14px;border:0;border-radius:16px;background:#000;color:#fff;font:600 17px var(--display);letter-spacing:.01em;cursor:pointer;box-shadow:0 10px 15px -3px rgba(0,0,0,.2);-webkit-tap-highlight-color:transparent}
-.cf-copy svg{width:20px;height:20px}
+.cf-note{margin:8px 2px 0;font-size:11.5px;color:rgba(0,0,0,.5);line-height:1.35}
+.cf-copy{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:50px;border:0;border-radius:14px;background:#000;color:#fff;font:600 16px var(--display);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cf-copy svg{width:19px;height:19px}
 .cf-copy:active{transform:scale(.985)}
-.cf-copy.ok{background:#00a152}
-.cf-copy.err{background:#c62828}
-.cf-sum{text-align:center;margin:10px 0 0;font-weight:600;font-size:14px}
-.cf-sum span{color:rgba(0,0,0,.5);font-weight:500}
-.cf-steps{list-style:none;counter-reset:s;margin:0;padding:0}
-.cf-steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;font-size:14.5px;line-height:1.4}
-.cf-steps li+li{margin-top:11px}
-.cf-steps li::before{content:counter(s);flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#000;color:#fff;font:700 13px var(--display)}
-.cf-foot{text-align:center;margin:18px 0 0;font-family:var(--display);font-weight:500;font-size:12px;color:rgba(0,0,0,.45)}
+.cf-copy.ok{background:#00a152}.cf-copy.err{background:#c62828}
+.cf-sum{text-align:center;margin:-4px 0 0;font-weight:600;font-size:13px}.cf-sum span{color:rgba(0,0,0,.5);font-weight:500}
+.cf-how{background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:16px;padding:0 12px}
+.cf-how summary{cursor:pointer;padding:11px 0;font:600 13px var(--display);letter-spacing:.04em;text-transform:uppercase;color:rgba(0,0,0,.6)}
+.cf-steps{margin:0 0 12px;padding-left:20px;font-size:14px;line-height:1.4}.cf-steps li+li{margin-top:6px}
+.cf-foot{text-align:center;margin:0;font:500 11px var(--display);color:rgba(0,0,0,.45)}
+@media (min-width:760px){.cf{max-width:860px;grid-template-columns:400px 1fr;align-items:start}.cf-top,.cf-foot{grid-column:1/-1}.cf-stage{grid-row:2/span 4;min-height:420px}}
 html.bare .cf>*:not(.cf-stage){display:none}
-html.bare body,html.bare .cf,html.bare .cf-stage{background:transparent!important;padding:4px!important;margin:0;min-height:0;display:block;max-width:none;border-radius:0}
-@media (max-width:380px){.thp-quote[data-size=large],.thp-quote[data-size=medium]{width:calc(100vw - 52px)}}
+html.bare body,html.bare .cf,html.bare .cf-stage{background:none!important;padding:4px!important;margin:0;display:block;max-width:none;border-radius:0;min-height:0}
+@media (max-width:400px){.thp-quote[data-size=large],.thp-quote[data-size=medium]{width:calc(100vw - 40px)}}
 </style>
 </head>
 <body class="cfg">
 <main class="cf">
-  <div class="cf-top"><svg viewBox="127.92 278.66 84.16 42.68" fill="currentColor" aria-hidden="true"><use href="#tqMarkPaths"/></svg><span class="wm">The Heart Pulse</span><a href="../" data-t="back"></a></div>
-  <nav class="cf-tabs" aria-label="Widgets"><a href="./quote.html" aria-current="page">Daily Pulse</a><a href="../#/widget" data-t="tasksTab"></a></nav>
-  <h1>Daily Pulse</h1>
-  <p class="lead" data-t="lead"></p>
+  <div class="cf-top"><svg viewBox="127.92 278.66 84.16 42.68" fill="currentColor" role="img" aria-label="THP – The Heart Pulse"><use href="#tqMarkPaths"/></svg><nav class="cf-tabs" aria-label="Widgets"><a href="./quote.html" aria-current="page">Daily Pulse</a><a href="../#/widget" data-t="tasksTab"></a></nav></div>
   <div class="cf-stage" id="cfStage">
 <!-- The widget. Options via URL: ?size=small|medium|large  &theme=auto|dark|light|offwhite  &lang=en|nl  &date=YYYY-MM-DD  &bare -->
 <article class="thp-quote" id="thpQuote" data-size="large" data-theme="dark" aria-live="polite">
   <header class="tq-head">
-    <svg class="tq-mark" viewBox="127.92 278.66 84.16 42.68" fill="currentColor" role="img" aria-label="THP – The Heart Pulse">
-      <path d="M143.52,298.44v-3.84c0-2.5-2.020-4.52-4.52-4.52h0c-4.81,0-8.7-3.9-8.7-8.7v-.34h28.53c4.99,0,9.04,4.05,9.04,9.04h0s-8.7,0-8.7,0c-2.5,0-4.520,2.020-4.52,4.52v14.97h0c-6.140,0-11.12-4.98-11.12-11.12Z"/>
-      <path d="M154.7,309.22v9.74s0,0,0,0c-6.14,0-11.12-4.98-11.12-11.12v-17.41h11.12s0,9.74,0,9.74h16.71v-9.74s11.15,0,11.15,0v28.53s-1.4,0-1.4,0c-5.38,0-9.74-4.36-9.74-9.74h0s-16.71,0-16.71,0Z"/>
-      <path d="M198.92,290.43c5.88-.06,10.87,4.88,10.78,10.78.08,5.88-4.9,10.87-10.78,10.78h-13.94c-1.34,0-2.43,1.09-2.43,2.43v4.53h0c-6.14,0-11.12-4.98-11.12-11.12v-14.98c0-1.340,1.09-2.430,2.43-2.43h25.06ZM196.06,303.64c.64,0,1.28-.23,1.74-.67.51-.49.76-1.08.76-1.75s-.23-1.25-.72-1.72c-.47-.49-1.04-.72-1.7-.72h-13.59s0,4.86,0,4.86,13.51,0,13.51,0Z"/>
-    </svg>
+    <svg class="tq-mark" viewBox="127.92 278.66 84.16 42.68" fill="currentColor" role="img" aria-label="THP – The Heart Pulse"><use href="#tqMarkPaths"/></svg>
     <span class="tq-eyebrow">Daily Pulse</span>
     <time class="tq-date" id="tqDate"></time>
   </header>
@@ -115,18 +103,14 @@ html.bare body,html.bare .cf,html.bare .cf-stage{background:transparent!importan
 </article>
   </div>
   <section class="cf-card" aria-label="Options">
-    <div class="cf-row"><span class="cf-label" id="lbLang" data-t="lang"></span>
-      <div class="seg" role="radiogroup" aria-labelledby="lbLang" data-opt="lang"><button type="button" role="radio" data-v="en">English</button><button type="button" role="radio" data-v="nl">Nederlands</button></div></div>
-    <div class="cf-row"><span class="cf-label" id="lbTheme" data-t="theme"></span>
-      <div class="seg" role="radiogroup" aria-labelledby="lbTheme" data-opt="theme"><button type="button" role="radio" data-v="auto">Auto</button><button type="button" role="radio" data-v="dark">Dark</button><button type="button" role="radio" data-v="light">Light</button><button type="button" role="radio" data-v="offwhite">Off-white</button></div>
-      <p class="cf-note" data-t="autoNote"></p></div>
-    <div class="cf-row"><span class="cf-label" id="lbSize" data-t="size"></span>
-      <div class="seg" role="radiogroup" aria-labelledby="lbSize" data-opt="size"><button type="button" role="radio" data-v="small">S</button><button type="button" role="radio" data-v="medium">M</button><button type="button" role="radio" data-v="large">L</button></div>
-      <p class="cf-note" data-t="sizeNote"></p></div>
+    <div class="cf-row"><span class="cf-label" id="lbLang" data-t="lang"></span><div class="seg" role="radiogroup" aria-labelledby="lbLang" data-opt="lang"><button type="button" role="radio" data-v="en">English</button><button type="button" role="radio" data-v="nl">Nederlands</button></div></div>
+    <div class="cf-row"><span class="cf-label" id="lbTheme" data-t="theme"></span><div class="seg" role="radiogroup" aria-labelledby="lbTheme" data-opt="theme"><button type="button" role="radio" data-v="auto">Auto</button><button type="button" role="radio" data-v="dark">Dark</button><button type="button" role="radio" data-v="light">Light</button><button type="button" role="radio" data-v="offwhite">Off-white</button></div></div>
+    <div class="cf-row"><span class="cf-label" id="lbSize" data-t="size"></span><div class="seg" role="radiogroup" aria-labelledby="lbSize" data-opt="size"><button type="button" role="radio" data-v="small">S</button><button type="button" role="radio" data-v="medium">M</button><button type="button" role="radio" data-v="large">L</button></div></div>
+    <p class="cf-note"><span data-t="autoNote"></span> <span data-t="sizeNote"></span></p>
   </section>
   <button type="button" class="cf-copy" id="cfCopy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span id="cfCopyText"></span></button>
   <p class="cf-sum" id="cfSum" aria-live="polite"></p>
-  <section class="cf-card"><span class="cf-label" data-t="install"></span><ol class="cf-steps" id="cfSteps"></ol></section>
+  <details class="cf-how"><summary data-t="install"></summary><ol class="cf-steps" id="cfSteps"></ol></details>
   <p class="cf-foot">Live the Moment. Embrace the Shock. Feel the Pulse.</p>
 </main>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="tqMarkPaths">
@@ -147,18 +131,18 @@ html.bare body,html.bare .cf,html.bare .cf-stage{background:transparent!importan
   };
   /* Page texts, in the chosen language */
   var UI = {
-    en: { back: 'THP app →', tasksTab: 'Tasks widget →', lead: 'One THP quote a day on your iPhone. Choose your options, then copy your personal script.',
-          lang: 'Language', theme: 'Colour', size: 'Size (preview)', autoNote: 'Auto follows your iPhone’s light / dark mode.',
-          sizeNote: 'Only for this preview — on your iPhone you pick small, medium or large when you place the widget.',
+    en: { tasksTab: 'Tasks widget →',
+          lang: 'Language', theme: 'Colour', size: 'Preview', autoNote: 'Auto follows your iPhone’s light / dark mode.',
+          sizeNote: 'Preview size only — on your iPhone you pick the size when you place the widget.',
           copy: 'Copy my script', ok: 'Copied ✓ — paste it in Scriptable', err: 'Copy failed — try again', loading: 'Loading script…',
           sum: 'Script', install: 'Install in Scriptable',
           names: { en: 'English', nl: 'Dutch', auto: 'Auto', dark: 'Dark', light: 'Light', offwhite: 'Off-white' },
           steps: ['Open the free <b>Scriptable</b> app, tap <b>+</b>, name the script <b>THP-Quote</b> and paste.',
                   'Run it once to see a preview.',
                   'Long-press your home screen → <b>+</b> → <b>Scriptable</b> → choose a size → <b>Edit widget</b> → Script: <b>THP-Quote</b>.'] },
-    nl: { back: 'THP-app →', tasksTab: 'Takenwidget →', lead: 'Elke dag een THP-quote op je iPhone. Kies je opties en kopieer daarna je eigen script.',
-          lang: 'Taal', theme: 'Kleur', size: 'Formaat (preview)', autoNote: 'Auto volgt de lichte / donkere modus van je iPhone.',
-          sizeNote: 'Alleen voor deze preview — op je iPhone kies je klein, middel of groot bij het plaatsen van de widget.',
+    nl: { tasksTab: 'Takenwidget →',
+          lang: 'Taal', theme: 'Kleur', size: 'Preview', autoNote: 'Auto volgt de lichte / donkere modus van je iPhone.',
+          sizeNote: 'Formaat alleen voor de preview — op je iPhone kies je de maat bij het plaatsen van de widget.',
           copy: 'Kopieer mijn script', ok: 'Gekopieerd ✓ — plak het in Scriptable', err: 'Kopiëren mislukt — probeer opnieuw', loading: 'Script laden…',
           sum: 'Script', install: 'Installeren in Scriptable',
           names: { en: 'Engels', nl: 'Nederlands', auto: 'Auto', dark: 'Dark', light: 'Light', offwhite: 'Off-white' },
