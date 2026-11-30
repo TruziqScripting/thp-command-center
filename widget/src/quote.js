@@ -11,16 +11,16 @@
 //   Examples: "nl"   "dark,nl"   "offwhite nl"   "light"   "en dark"
 // "DAILY PULSE", the tagline and the brand terms Moment/Shock/Pulse stay English in both languages.
 // Latest version: https://truziqscripting.github.io/thp-command-center/widget/THP-Quote.js
-// Works offline: the 60 quotes live inside this script; a new one appears every day at midnight.
+// Works offline: the 50 official THP quotes live inside this script; a new one appears every day at midnight.
 
 // Your defaults (filled in by the configurator; a widget Parameter still overrides them)
 const DEFAULT_LANG = "en";    // "en" | "nl"
 const DEFAULT_THEME = "auto"; // "auto" | "dark" | "light" | "offwhite"
 // ---- end of header (kept readable; the code below is minified by build.js) ----
 const APP_URL = "https://truziqscripting.github.io/thp-command-center/"; // tap opens THP Command Center
-const QUOTES = /*QUOTES*/; // 60 original THP quotes: [theme, English, Nederlands]
-const THEME_NL = { Awareness: "Bewustzijn", Growth: "Groei", Authenticity: "Echtheid", Connection: "Verbinding", Legacy: "Nalatenschap" };
-const STEP = 37; // coprime with 60 → each quote once per 60-day cycle (same order as the web widget)
+const QUOTES = /*QUOTES*/; // PROJECT THP — 50 Official Quotes v1.0: [chapter, English, Nederlands]
+const THEME_NL = { "The Pulse": "De Pulse", "The Shock": "De Shock", "The Movement": "De Beweging", "The Inner War": "De Innerlijke Strijd", "The Evolution": "De Evolutie" };
+const STEP = 37; // coprime with 50 → each quote once per 50-day cycle, never the same two days in a row (same order as the web widget)
 const OPT = parseOpts(args.widgetParameter, { theme: DEFAULT_THEME, lang: DEFAULT_LANG });
 const indexFor = d => ((Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5) * STEP) % QUOTES.length + QUOTES.length) % QUOTES.length;
 const font = (w, s) => new Font(w === 700 ? "AvenirNext-Bold" : w === 600 ? "AvenirNext-DemiBold" : "AvenirNext-Medium", s);
@@ -41,7 +41,7 @@ function build(family) {
   if (family === "accessoryCircular") {
     const s = w.addStack(); s.layoutVertically(); s.centerAlignContent();
     addText(s, "THP", Font.boldSystemFont(12)).centerAlignText();
-    addText(s, theme.toUpperCase().slice(0, 6), Font.semiboldSystemFont(8)).centerAlignText();
+    addText(s, String(i + 1).padStart(2, "0"), Font.semiboldSystemFont(9)).centerAlignText();
     return w;
   }
   if (family === "accessoryRectangular") {
