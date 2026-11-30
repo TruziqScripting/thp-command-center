@@ -281,3 +281,11 @@ dialog::backdrop{background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(3px);bac
 .top-word{height:15px;flex:none;-webkit-mask-position:left center;mask-position:left center}
 
 .hero .eyebrow-accent+.sr-only+.btn-row{margin-top:14px}
+
+/* v18: top bar never overlaps — brand shrinks, right-side items stay fixed, pill hides on narrow phones */
+.topbar>.menu,.top-right,.top-right>*{flex:none}
+.brand{flex:1 1 0;min-width:0;overflow:hidden;gap:8px}
+.top-mark{flex:none;height:21px}
+.top-word{flex:0 1 140px;width:140px;min-width:0;height:15px;-webkit-mask-size:contain;mask-size:contain}
+@media (max-width:370px){.pill{display:none!important}}
+@media (max-width:300px){.top-word{display:none}}

@@ -1,6 +1,6 @@
-const CACHE = 'thp-cc-v17';
-const SHELL = ['./', 'index.html', 'styles.css?v=17', 'app.js?v=17', 'theme.js?v=17', 'manifest.webmanifest?v=17',
-  'icons/icon-192.png?v=17', 'icons/icon-512.png?v=17', 'icons/icon-maskable-512.png?v=17', 'icons/apple-touch-icon.png?v=17', 'icons/favicon-32.png?v=17',
+const CACHE = 'thp-cc-v18';
+const SHELL = ['./', 'index.html', 'styles.css?v=18', 'app.js?v=18', 'theme.js?v=18', 'manifest.webmanifest?v=18',
+  'icons/icon-192-v2.png', 'icons/icon-512-v2.png', 'icons/icon-maskable-512-v2.png', 'icons/apple-touch-icon-v2.png', 'icons/favicon-32-v2.png',
   'assets/brand/thp-mark.svg', 'assets/brand/the-heart-pulse-wordmark.svg', 'assets/brand/the-heart-pulse-3line.svg', 'assets/brand/logo-stacked.svg'];
 self.addEventListener('install', e => {
   self.skipWaiting();
