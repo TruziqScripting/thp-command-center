@@ -32,8 +32,13 @@
       '--mute': mix(t.text, t.bg, 0.36),
       '--accent2': readable(mix(t.accent, dark ? '#ffffff' : '#000000', dark ? 0.35 : 0.25), t.bg, 3),
       '--accent-text': readable(t.accent, t.bg, 3),
+      '--sec': mix(t.text, t.bg, 0.16),
+      '--accent-soft': rgba(t.accent, 0.1), '--accent-line': rgba(t.accent, 0.4),
+      '--banner-bg': mix(t.bg, t.accent, dark ? 0.12 : 0.1), '--banner-border': rgba(t.accent, 0.35),
+      '--shadow': dark ? 'none' : '0 1px 2px rgba(10,10,10,.04), 0 1px 1px rgba(10,10,10,.06)',
+      '--glow-shadow': '0 10px 15px -3px ' + rgba(t.accent, 0.22) + ', 0 4px 6px -4px ' + rgba(t.accent, 0.12),
       '--on-accent': onColor(t.accent),
-      '--bar-bg': rgba(t.bg, 0.92), '--glow': rgba(t.accent, 0.7), '--glow0': rgba(t.accent, 0),
+      '--bar-bg': rgba(t.bg, 0.78), '--glow': rgba(t.accent, 0.7), '--glow0': rgba(t.accent, 0),
       '--hero-glow': rgba(t.accent, 0.22), '--tint': mix(t.bg, t.accent, 0.08), '--tint-line': mix(t.surface, t.accent, 0.3)
     };
     var s = document.documentElement.style;

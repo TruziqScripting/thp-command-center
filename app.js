@@ -114,17 +114,65 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pillarById = id => PILLARS.find(p => p.id === id);
 const dbById = id => DATABASES.find(d => d.id === id);
-const chip = (txt, color) => `<span class="chip c" style="--c:${color}">${esc(txt)}</span>`;
-const statusChip = s => s ? chip(s, STATUS_COLOR[s] || M) : '';
-const pillarChip = id => { const p = pillarById(id); return p ? chip(p.name.replace('THP ', ''), p.color) : ''; };
+const badge = (txt, kind = 'grey') => `<span class="badge badge-${kind}">${esc(txt)}</span>`;
+const KIND = { Final: 'accent', Completed: 'accent', Done: 'accent', Approved: 'white', 'In Progress': 'white', Active: 'white', Review: 'white' };
+const chip = (txt) => badge(txt, 'grey');
+const statusChip = s => s ? badge(s, KIND[s] || 'grey') : '';
+const pillarChip = id => { const p = pillarById(id); return p ? `<span class="tag">${esc(p.name.replace('THP ', ''))}</span>` : ''; };
 const fmtDate = d => d ? new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
 const isOverdue = t => t.deadline && t.status !== 'Completed' && t.deadline < today();
 const dbCount = db => db.cols.reduce((n, c) => n + getCol(c).length, 0);
 
+/* ===== Icons (24px line icons, currentColor) ===== */
+const ICON = {
+  grid: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>',
+  home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  brand: '<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>',
+  eco: '<circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><circle cx="7" cy="17" r="3"/><circle cx="17" cy="17" r="3"/>',
+  academy: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.2V16c3.5 2.5 8.5 2.5 12 0v-4.8M22 9v6"/>',
+  lifestyle: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  movement: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.3c2.2.7 3.5 2.8 3.5 5.7"/>',
+  apparel: '<path d="M8.5 3 12 5.5 15.5 3l5.5 3.2-2.2 4.6H16V21H8V10.8H5.2L3 6.2z"/>',
+  content: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.2v5.6l4.8-2.8z"/>',
+  projects: '<rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M8.5 7V5.5A2.5 2.5 0 0 1 11 3h2a2.5 2.5 0 0 1 2.5 2.5V7M3 13h18"/>',
+  tasks: '<rect x="3" y="3" width="18" height="18" rx="4.5"/><path d="M8 12.2l2.8 2.8L16 9.5"/>',
+  knowledge: '<path d="M3.5 5A1.5 1.5 0 0 1 5 3.5h4.5A2.5 2.5 0 0 1 12 6v14a2 2 0 0 0-2-2H3.5z"/><path d="M20.5 5A1.5 1.5 0 0 0 19 3.5h-4.5A2.5 2.5 0 0 0 12 6v14a2 2 0 0 1 2-2h6.5z"/>',
+  files: '<path d="M14 3H6.5A2.5 2.5 0 0 0 4 5.5v13A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V9z"/><path d="M14 3v6h6"/>',
+  strategy: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',
+  quality: '<path d="M12 3l8 3v6c0 4.8-3.4 8-8 9-4.6-1-8-4.2-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+  settings: '<path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/>',
+  db: '<ellipse cx="12" cy="5.5" rx="7.5" ry="2.5"/><path d="M4.5 5.5v13c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-13M4.5 12c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5"/>',
+  layers: '<path d="M12 3 2.5 8 12 13l9.5-5z"/><path d="M2.5 12.5 12 17.5l9.5-5M2.5 16.5 12 21.5l9.5-5"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.01"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  chev: '<path d="M9.5 6l6 6-6 6"/>',
+  left: '<path d="M14.5 6 8.5 12l6 6"/>',
+  edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
+  down: '<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>',
+  up: '<path d="M12 16V5M7 9.5l5-5 5 5M5 20h14"/>',
+  refresh: '<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>',
+  trash: '<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/>',
+  reset: '<path d="M4 11a8 8 0 1 1 2.3 5.7M4 4v7h7"/>',
+  palette: '<path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.8 2-1.8 0-1.3-1-1.7-1-2.7 0-1 .8-1.5 1.8-1.5H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7" r="1"/>',
+  bolt: '<path d="M13 2 4.5 13.5H12L11 22l8.5-11.5H12z"/>',
+  link: '<path d="M14 4h6v6M20 4l-9 9M18 14v4.5A1.5 1.5 0 0 1 16.5 20h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/>'
+};
+const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n] || ''}</svg>`;
+const MOD_ICON = { '00': 'home', '01': 'brand', '02': 'eco', '03': 'academy', '04': 'lifestyle', '05': 'movement', '06': 'apparel', '07': 'content', '08': 'projects', '09': 'tasks', '10': 'knowledge', '11': 'files', '12': 'strategy', '13': 'quality', '14': 'settings' };
+const NAV_GROUPS = [
+  ['Overview', 'grid', ['00', '01', '02']],
+  ['Pillars', 'layers', ['03', '04', '05', '06']],
+  ['Work', 'tasks', ['07', '08', '09']],
+  ['Knowledge', 'knowledge', ['10', '11']],
+  ['Planning', 'strategy', ['12', '13']],
+  ['System', 'settings', ['14']]
+];
+
 /* ===== Safety net: never leave a blank screen ===== */
 function showFatal(err) {
   const el = document.getElementById('app'); if (!el) return;
-  el.innerHTML = `<div class="card"><b>Something went wrong.</b><p class="sub">${esc(err && err.message || err)}</p><button class="btn sm" data-act="hard-reload">↻ Refresh app</button></div>`;
+  el.innerHTML = `<div class="card card-pad"><b>Something went wrong.</b><p class="hint">${esc(err && err.message || err)}</p><button class="btn-primary" data-act="hard-reload">${ic('refresh')} Refresh app</button></div>`;
 }
 async function hardReload() {
   try { if ('serviceWorker' in navigator) for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); } catch (e) {}
@@ -134,7 +182,8 @@ async function hardReload() {
 
 /* ===== Navigation ===== */
 function buildDrawer() {
-  $('#drawerNav').innerHTML = MODULES.map(m => `<a href="#/m/${m.id}" data-mod="${m.id}"><b>${m.id}</b><span>${esc(m.name)}</span></a>`).join('');
+  $('#drawerNav').innerHTML = NAV_GROUPS.map(([label, icon, ids]) => `<div class="nav-group"><div class="nav-label">${ic(icon)} ${label}</div>
+    ${ids.map(id => { const m = MODULES.find(x => x.id === id); return `<a href="#/m/${m.id}" data-mod="${m.id}">${ic(MOD_ICON[m.id])}<span>${esc(m.name)}</span><small>${m.id}</small></a>`; }).join('')}</div>`).join('');
 }
 const openDrawer = o => { $('#drawer').classList.toggle('open', o); $('#scrim').classList.toggle('show', o); $('#drawer').setAttribute('aria-hidden', String(!o)); };
 $('#menuBtn').onclick = () => openDrawer(true);
@@ -150,113 +199,124 @@ function render() {
   document.querySelectorAll('#drawerNav a').forEach(a => a.classList.toggle('active', a.dataset.mod === mod.id));
   const tabs = ['00', '09', '08', '10'];
   document.querySelectorAll('.tabbar a').forEach(a => a.classList.toggle('active', a.dataset.tab === mod.id || (a.id === 'moreTab' && !tabs.includes(mod.id))));
+  const oc = $('#openCount'); if (oc) oc.textContent = state.tasks.filter(t => t.status !== 'Completed').length;
   const views = { '00': viewDashboard, '02': viewEcosystem, '08': viewProjects, '09': viewTasks, '10': viewKnowledge, '11': viewFiles, '14': viewSettings };
-  try { $('#app').innerHTML = (views[mod.id] || viewGeneric)(mod) + `<p class="foot">Live the Moment. Embrace the Shock. Feel the Pulse.</p>`; }
+  try { $('#app').innerHTML = `<div class="page">${(views[mod.id] || viewGeneric)(mod)}<p class="foot">Live the Moment. Embrace the Shock. Feel the Pulse.</p></div>`; }
   catch (err) { showFatal(err); return; }
   document.title = `${mod.name} · THP Command Center`;
 }
 function header(mod, extra = '') {
   const db = mod.db ? dbById(mod.db) : null;
-  return `<div class="kicker">Module ${mod.id} · ${esc(mod.fn)}</div><h1>${esc(mod.name)}</h1>
-  <p class="sub">${esc(mod.desc)}</p>${db ? `<div class="meta" style="margin-bottom:6px">${chip('🗄 ' + db.name, 'var(--accent-text)')} <span class="chip">${esc(db.stores)}</span></div>` : ''}${extra}`;
+  return `<div class="page-head"><div class="eyebrow">${ic(MOD_ICON[mod.id])} Module ${mod.id} · ${esc(mod.fn)}</div><h1 class="h1">${esc(mod.name)}</h1>
+  <p class="lead">${esc(mod.desc)}</p>${db ? `<div class="badges">${badge(db.name, 'accent')}${badge(db.stores)}</div>` : ''}</div>${extra}`;
 }
+const cardHead = (title, icon, right = '') => `<div class="card-head"><h2 class="h2">${icon ? ic(icon) : ''}${esc(title)}</h2>${right}</div>`;
+const toolbar = (left, right) => `<div class="toolbar"><span class="hint">${left}</span>${right}</div>`;
 
 /* ===== Views ===== */
 function viewDashboard() {
   const counts = TASK_STATUSES.map(s => state.tasks.filter(t => t.status === s).length);
+  const total = state.tasks.length || 1;
   const overdue = state.tasks.filter(isOverdue).length;
-  return `<section class="hero"><div class="kicker">Project THP · Command & Control Center · V3</div>
-    <h1 class="sr-only">THP – The Heart Pulse</h1><div class="hero-logo" aria-hidden="true"><span class="logo logo-wordmark"></span></div><div class="tag">Live the Moment. Embrace the Shock. Feel the Pulse.</div></section>
-  <div class="grid g2" style="margin-top:12px">
-    ${[[15, 'Main modules'], [9, 'Central databases'], [4, 'THP pillars'], [1, 'Connected ecosystem']].map(([n, l]) => `<div class="card stat"><div class="n">${n}</div><div class="l">${l}</div></div>`).join('')}
+  const records = DATABASES.reduce((n, d) => n + dbCount(d), 0);
+  const SEG = ['var(--mute)', 'var(--sec)', 'var(--accent2)', 'var(--text)', 'var(--accent)'];
+  return `<div class="page-head"><div class="eyebrow">${ic('grid')} Dashboard</div><h1 class="h1">Welcome back, <span class="accent">Omar</span>.</h1></div>
+  <section class="card alert-card hero"><div class="alert-row"><div class="icon-box">${ic('bolt')}</div><div class="alert-body">
+    <div class="eyebrow-accent">Project THP · Command & Control Center · V3</div>
+    <h2 class="sr-only">THP – The Heart Pulse</h2><span class="logo logo-wordmark hero-word" aria-hidden="true"></span>
+    <p class="tagline">Live the Moment. Embrace the Shock. Feel the Pulse.</p>
+    <div class="btn-row"><a class="btn-primary" href="#/m/09">${ic('tasks')} Open board</a><button class="btn-outline" data-act="add" data-col="tasks">${ic('plus')} New task</button></div>
+  </div></div></section>
+  <div class="stats">
+    ${[[15, 'Main modules', 'grid', '00 – 14'], [9, 'Central databases', 'db', `${records} records`], [4, 'THP pillars', 'layers', 'Learn · Live · Connect · Express'], [1, 'Connected ecosystem', 'eco', 'One command center']].map(([n, l, i, h]) =>
+      `<div class="card stat"><div class="eyebrow">${ic(i)} ${l}</div><div class="stat-n">${n}</div><div class="hint">${h}</div></div>`).join('')}
   </div>
-  <h2>Task status <a class="btn sm ghost" href="#/m/09">Open board →</a></h2>
-  <div class="card"><div class="status-row">${TASK_STATUSES.map((s, i) => `<div class="s"><b style="color:${STATUS_COLOR[s]}">${counts[i]}</b><span>${s}</span></div>`).join('')}</div>
-  ${overdue ? `<p class="sub overdue" style="margin:10px 0 0">⚠ ${overdue} overdue task${overdue > 1 ? 's' : ''}</p>` : ''}</div>
-  <h2>Four pillars</h2>${pillarCards()}
-  <h2>Central databases</h2>
-  <div class="card list" style="padding:0">${DATABASES.map(d => `<div class="item"><div class="main"><div class="title">${esc(d.name)}</div><div class="meta">${esc(d.stores)}</div></div><span class="chip">${dbCount(d)} records</span></div>`).join('')}</div>
-  <h2>All modules</h2>
-  <div class="card list" style="padding:0">${MODULES.map(m => `<a class="item mod-link" href="#/m/${m.id}"><span class="num">${m.id}</span><div class="main"><div class="nm">${esc(m.name)}</div><div class="fn">${esc(m.fn)}</div></div><span>›</span></a>`).join('')}</div>
-  <h2>Core system principle</h2>
-  <div class="principle">ONE <span>COMMAND CENTER</span><br>ONE <span>KNOWLEDGE BASE</span><br>ONE <span>CONNECTED ECOSYSTEM</span></div>`;
+  <section class="card card-pad">${cardHead('Task status', 'tasks', `<a class="btn-outline btn-sm" href="#/m/09">Open board ${ic('chev')}</a>`)}
+    <div class="seg-track">${TASK_STATUSES.map((s, i) => counts[i] ? `<i style="width:${counts[i] / total * 100}%;background:${SEG[i]}"></i>` : '').join('')}</div>
+    <div class="status-grid">${TASK_STATUSES.map((s, i) => `<div class="st"><span class="dot" style="background:${SEG[i]}"></span><span class="st-l">${s}</span><b>${counts[i]}</b></div>`).join('')}</div>
+    ${overdue ? `<div class="overdue-note">${badge(`${overdue} overdue`, 'white')}</div>` : ''}</section>
+  <div class="sec-title"><h2 class="h2">Four pillars</h2></div>${pillarCards()}
+  <div class="two-col">
+  <section class="card card-pad">${cardHead('Central databases', 'db', badge('9'))}
+    <div class="rows">${DATABASES.map(d => `<div class="row-item"><span class="ri-ic">${ic('db')}</span><div class="ri-main"><div class="ri-t">${esc(d.name)}</div><div class="hint">${esc(d.stores)}</div></div>${badge(String(dbCount(d)), dbCount(d) ? 'accent' : 'grey')}</div>`).join('')}</div></section>
+  <section class="card card-pad">${cardHead('All modules', 'grid', badge('15'))}
+    <div class="rows">${MODULES.map(m => `<a class="row-item link-row" href="#/m/${m.id}"><span class="ri-num">${m.id}</span><span class="ri-ic">${ic(MOD_ICON[m.id])}</span><div class="ri-main"><div class="ri-t">${esc(m.name)}</div><div class="hint">${esc(m.fn)}</div></div><span class="ri-chev">${ic('chev')}</span></a>`).join('')}</div></section>
+  </div>
+  <section class="banner">${ic('info')}<div><div class="banner-t">Core system principle</div><div class="principle">ONE <span>COMMAND CENTER</span> · ONE <span>KNOWLEDGE BASE</span> · ONE <span>CONNECTED ECOSYSTEM</span></div></div></section>`;
 }
 function pillarCards() {
-  return `<div class="grid g2">${PILLARS.map(p => {
+  return `<div class="pillars">${PILLARS.map(p => {
     const n = state.tasks.filter(t => t.pillar === p.id).length + state.projects.filter(t => t.pillar === p.id).length;
-    return `<a class="card pillar" style="--c:${p.color}" href="#/m/${p.module}"><div class="t">${esc(p.name)}</div><div class="s">${esc(p.sub)}</div><div class="meta" style="color:var(--mute);font-size:12px;margin-top:6px">${n} linked tasks & projects</div></a>`;
+    return `<a class="card alert-card pillar" href="#/m/${p.module}" style="--edge:${p.color}"><div class="alert-row"><div class="icon-box">${ic(MOD_ICON[p.module])}</div><div class="alert-body">
+      <div class="eyebrow-edge">${esc(p.sub)}</div><h3 class="h2">${esc(p.name)}</h3><div class="hint">${n} linked tasks & projects</div></div><span class="ri-chev">${ic('chev')}</span></div></a>`;
   }).join('')}</div>`;
 }
 function viewEcosystem(mod) {
-  return header(mod) + `<h2>The four pillars</h2>${pillarCards()}` + itemList('m02', mod);
+  return header(mod) + `<div class="sec-title"><h2 class="h2">The four pillars</h2></div>${pillarCards()}` + itemList('m02', mod);
 }
 function viewTasks(mod) {
   const cols = TASK_STATUSES.map((s, i) => {
     const tasks = state.tasks.filter(t => t.status === s);
-    return `<div class="col" data-drop="${esc(s)}"><div class="col-head"><span style="color:${STATUS_COLOR[s]}">${s}</span><span class="cnt">${tasks.length}</span></div>
+    return `<div class="col card" data-drop="${esc(s)}"><div class="col-head"><span class="col-t">${s}</span>${badge(String(tasks.length), tasks.length ? 'accent' : 'grey')}</div>
       ${tasks.map(t => `<div class="tcard" draggable="true" data-drag="${t.id}">
-        <div class="title">${esc(t.title)}</div>
-        ${t.desc ? `<div class="meta">${esc(t.desc)}</div>` : ''}
-        <div class="meta">${pillarChip(t.pillar)}${t.deadline ? `<span class="chip ${isOverdue(t) ? 'overdue' : ''}">📅 ${fmtDate(t.deadline)}</span>` : ''}</div>
-        <div class="acts">${i > 0 ? `<button data-act="move" data-col="tasks" data-id="${t.id}" data-dir="-1" aria-label="Move left">◀</button>` : ''}
-        ${i < TASK_STATUSES.length - 1 ? `<button data-act="move" data-col="tasks" data-id="${t.id}" data-dir="1" aria-label="Move right">▶</button>` : ''}
-        <button data-act="edit" data-col="tasks" data-id="${t.id}">Edit</button></div></div>`).join('') || '<div class="empty">No tasks</div>'}
-      <button class="btn sm ghost" style="width:100%" data-act="add" data-col="tasks" data-preset-status="${esc(s)}">+ Add</button></div>`;
+        <div class="tc-t">${esc(t.title)}</div>
+        ${t.desc ? `<div class="hint tc-d">${esc(t.desc)}</div>` : ''}
+        ${t.pillar || t.deadline ? `<div class="badges">${pillarChip(t.pillar)}${t.deadline ? badge(fmtDate(t.deadline), isOverdue(t) ? 'white' : 'grey') : ''}</div>` : ''}
+        <div class="tc-acts">${i > 0 ? `<button class="btn-outline btn-sm sq" data-act="move" data-col="tasks" data-id="${t.id}" data-dir="-1" aria-label="Move left">${ic('left')}</button>` : ''}
+        ${i < TASK_STATUSES.length - 1 ? `<button class="btn-outline btn-sm sq" data-act="move" data-col="tasks" data-id="${t.id}" data-dir="1" aria-label="Move right">${ic('chev')}</button>` : ''}
+        <button class="btn-ghost btn-sm" data-act="edit" data-col="tasks" data-id="${t.id}">${ic('edit')} Edit</button></div></div>`).join('') || '<div class="empty">No tasks</div>'}
+      <button class="btn-ghost btn-sm add-row" data-act="add" data-col="tasks" data-preset-status="${esc(s)}">${ic('plus')} Add</button></div>`;
   }).join('');
-  return header(mod, `<div class="row" style="margin:12px 0"><span class="sub" style="margin:0">${state.tasks.length} tasks · swipe the board →</span><button class="btn" data-act="add" data-col="tasks">+ New task</button></div>`) + `<div class="kanban">${cols}</div>`;
+  return header(mod, toolbar(`${state.tasks.length} tasks · swipe the board →`, `<button class="btn-primary" data-act="add" data-col="tasks">${ic('plus')} New task</button>`)) + `<div class="kanban">${cols}</div>`;
 }
+const tabsHtml = (act, cur, opts, count) => `<div class="tabs" role="tablist">${opts.map(s => `<button class="tab" role="tab" aria-selected="${cur === s}" data-act="${act}" data-v="${esc(s)}">${esc(s)} <small>${count(s)}</small></button>`).join('')}</div>`;
+const listRow = (col, r, meta) => `<div class="row-item"><div class="ri-main"><div class="ri-t">${esc(r.title)}</div>${meta}</div><button class="btn-outline btn-sm" data-act="edit" data-col="${col}" data-id="${r.id}">${ic('edit')} Edit</button></div>`;
 function viewKnowledge(mod) {
   const list = state.knowledge.filter(k => ui.kFilter === 'All' || k.status === ui.kFilter)
     .filter(k => !ui.q || (k.title + ' ' + (k.body || '')).toLowerCase().includes(ui.q.toLowerCase()));
-  return header(mod, `<div class="row" style="margin:12px 0"><span class="sub" style="margin:0">${state.knowledge.length} entries</span><button class="btn" data-act="add" data-col="knowledge">+ New entry</button></div>`) +
-    `<input class="search" id="kSearch" placeholder="Search knowledge…" value="${esc(ui.q)}">` +
-    `<div class="filters">${['All', ...INFO_STATUSES].map(s => `<button data-act="kfilter" data-v="${s}" class="${ui.kFilter === s ? 'on' : ''}">${s} (${s === 'All' ? state.knowledge.length : state.knowledge.filter(k => k.status === s).length})</button>`).join('')}</div>` +
-    `<div class="card list" style="padding:0">${list.map(k => `<div class="item"><div class="main"><div class="title">${esc(k.title)}</div>
-      ${k.body ? `<div class="meta" style="white-space:pre-wrap">${esc(k.body)}</div>` : ''}<div class="meta">${statusChip(k.status)}${pillarChip(k.pillar)}</div></div>
-      <button class="btn sm ghost" data-act="edit" data-col="knowledge" data-id="${k.id}">Edit</button></div>`).join('') || '<div class="empty">No entries for this filter</div>'}</div>` +
-    `<h2>Information workflow</h2><div class="filters">${INFO_STATUSES.map(s => chip(s, STATUS_COLOR[s])).join(' → ')}</div>`;
+  return header(mod, toolbar(`${state.knowledge.length} entries`, `<button class="btn-primary" data-act="add" data-col="knowledge">${ic('plus')} New entry</button>`)) +
+    `<label class="field">${ic('search')}<input id="kSearch" placeholder="Search knowledge…" value="${esc(ui.q)}"></label>` +
+    tabsHtml('kfilter', ui.kFilter, ['All', ...INFO_STATUSES], s => s === 'All' ? state.knowledge.length : state.knowledge.filter(k => k.status === s).length) +
+    `<section class="card"><div class="rows pad">${list.map(k => listRow('knowledge', k, `${k.body ? `<div class="hint pre">${esc(k.body)}</div>` : ''}<div class="badges">${statusChip(k.status)}${pillarChip(k.pillar)}</div>`)).join('') || '<div class="empty">No entries for this filter</div>'}</div></section>` +
+    `<section class="card card-pad">${cardHead('Information workflow', 'layers')}<div class="flow">${INFO_STATUSES.map(s => statusChip(s)).join(`<span class="arrow">${ic('chev')}</span>`)}</div></section>`;
 }
 function viewFiles(mod) {
   const list = state.files.filter(f => ui.fFilter === 'All' || f.category === ui.fFilter);
-  return header(mod, `<div class="row" style="margin:12px 0"><span class="sub" style="margin:0">${state.files.length} file records</span><button class="btn" data-act="add" data-col="files">+ New file</button></div>`) +
-    `<div class="filters">${['All', ...FILE_CATS].map(s => `<button data-act="ffilter" data-v="${s}" class="${ui.fFilter === s ? 'on' : ''}">${s} (${s === 'All' ? state.files.length : state.files.filter(f => f.category === s).length})</button>`).join('')}</div>` +
-    `<div class="card list" style="padding:0">${list.map(f => `<div class="item"><div class="main"><div class="title">📄 ${esc(f.title)}</div>
-      <div class="meta"><span class="chip">${esc(f.category)}</span>${pillarChip(f.pillar)}${f.link ? (/^https?:\/\//.test(f.link) ? `<a href="${esc(f.link)}" target="_blank" rel="noopener" style="color:var(--accent-text)">Open ↗</a>` : `<span>${esc(f.link)}</span>`) : ''}</div>
-      ${f.notes ? `<div class="meta">${esc(f.notes)}</div>` : ''}</div>
-      <button class="btn sm ghost" data-act="edit" data-col="files" data-id="${f.id}">Edit</button></div>`).join('') || '<div class="empty">No files in this category</div>'}</div>`;
+  return header(mod, toolbar(`${state.files.length} file records`, `<button class="btn-primary" data-act="add" data-col="files">${ic('plus')} New file</button>`)) +
+    tabsHtml('ffilter', ui.fFilter, ['All', ...FILE_CATS], s => s === 'All' ? state.files.length : state.files.filter(f => f.category === s).length) +
+    `<section class="card"><div class="rows pad">${list.map(f => listRow('files', f, `<div class="badges">${badge(f.category)}${pillarChip(f.pillar)}${f.link ? (/^https?:\/\//.test(f.link) ? `<a class="link" href="${esc(f.link)}" target="_blank" rel="noopener">Open ${ic('link')}</a>` : `<span class="hint">${esc(f.link)}</span>`) : ''}</div>${f.notes ? `<div class="hint">${esc(f.notes)}</div>` : ''}`)).join('') || '<div class="empty">No files in this category</div>'}</div></section>`;
 }
 function viewProjects(mod) {
-  return header(mod, `<div class="row" style="margin:12px 0"><span class="sub" style="margin:0">${state.projects.length} projects</span><button class="btn" data-act="add" data-col="projects">+ New project</button></div>`) +
-    `<div class="grid g3">${state.projects.map(p => `<div class="card"><div class="row"><div class="title" style="font-weight:800">${esc(p.title)}</div>
-      <button class="btn sm ghost" data-act="edit" data-col="projects" data-id="${p.id}">Edit</button></div>
-      <div class="meta" style="margin-top:6px">${statusChip(p.status)}${pillarChip(p.pillar)}${p.deadline ? `<span class="chip">📅 ${fmtDate(p.deadline)}</span>` : ''}</div>
-      <div class="bar"><i style="width:${Math.max(0, Math.min(100, +p.progress || 0))}%"></i></div><div class="meta">${+p.progress || 0}% complete</div>
-      ${p.notes ? `<div class="meta">${esc(p.notes)}</div>` : ''}</div>`).join('') || '<div class="card empty">No projects yet</div>'}</div>`;
+  return header(mod, toolbar(`${state.projects.length} projects`, `<button class="btn-primary" data-act="add" data-col="projects">${ic('plus')} New project</button>`)) +
+    `<div class="proj-grid">${state.projects.map(p => { const pr = Math.max(0, Math.min(100, +p.progress || 0)); return `<section class="card card-pad proj">
+      <div class="card-head"><h3 class="h2">${esc(p.title)}</h3><button class="btn-outline btn-sm" data-act="edit" data-col="projects" data-id="${p.id}">${ic('edit')} Edit</button></div>
+      <div class="badges">${statusChip(p.status)}${pillarChip(p.pillar)}${p.deadline ? badge(fmtDate(p.deadline)) : ''}</div>
+      <div class="prog"><span class="hint">Progress</span><b>${pr}%</b></div><div class="track"><i style="width:${pr}%"></i></div>
+      ${p.notes ? `<div class="hint">${esc(p.notes)}</div>` : ''}</section>`; }).join('') || '<div class="card card-pad empty">No projects yet</div>'}</div>`;
 }
 function itemList(col, mod) {
   const items = getCol(col);
-  return `<h2>${esc(mod.name)} items <button class="btn sm" data-act="add" data-col="${col}" data-preset-pillar="${mod.pillar || ''}">+ Add</button></h2>
-  <div class="card list" style="padding:0">${items.map(it => `<div class="item"><div class="main"><div class="title">${esc(it.title)}</div>
-    ${it.notes ? `<div class="meta" style="white-space:pre-wrap">${esc(it.notes)}</div>` : ''}<div class="meta">${statusChip(it.status)}${pillarChip(it.pillar)}</div></div>
-    <button class="btn sm ghost" data-act="edit" data-col="${col}" data-id="${it.id}">Edit</button></div>`).join('') || '<div class="empty">Nothing here yet. Tap “+ Add” to create the first item.</div>'}</div>`;
+  return `<section class="card card-pad">${cardHead(`${mod.name} items`, MOD_ICON[mod.id], `<button class="btn-primary btn-sm" data-act="add" data-col="${col}" data-preset-pillar="${mod.pillar || ''}">${ic('plus')} Add</button>`)}
+  <div class="rows">${items.map(it => listRow(col, it, `${it.notes ? `<div class="hint pre">${esc(it.notes)}</div>` : ''}<div class="badges">${statusChip(it.status)}${pillarChip(it.pillar)}</div>`)).join('') || '<div class="empty">Nothing here yet. Tap “Add” to create the first item.</div>'}</div></section>`;
 }
 function viewGeneric(mod) {
   let extra = '';
-  if (mod.pillar) { const p = pillarById(mod.pillar); extra = `<div class="card pillar" style="--c:${p.color};margin-top:10px"><div class="t">${esc(p.name)}</div><div class="s">${esc(p.sub)}</div></div>`; }
+  if (mod.pillar) { const p = pillarById(mod.pillar); extra = `<section class="card alert-card pillar static" style="--edge:${p.color}"><div class="alert-row"><div class="icon-box">${ic(MOD_ICON[mod.id])}</div><div class="alert-body"><div class="eyebrow-edge">${esc(p.sub)}</div><h3 class="h2">${esc(p.name)}</h3></div></div></section>`; }
   return header(mod, extra) + itemList('m' + mod.id, mod);
 }
 function viewSettings(mod) {
   const total = DATABASES.reduce((n, d) => n + dbCount(d), 0);
-  return header(mod) + themeSection() + `<h2>Data & backup</h2><div class="card">
-    <p class="sub">All data is stored on this device only (${total} records). Export a backup regularly, and import it on another device.</p>
-    <div class="row" style="flex-wrap:wrap;justify-content:flex-start"><button class="btn" data-act="export">⬇ Export JSON</button>
-    <label class="btn ghost" style="cursor:pointer">⬆ Import JSON<input type="file" id="importFile" accept="application/json,.json" hidden></label>
-    <button class="btn ghost" data-act="hard-reload">↻ Refresh app</button>
-    <button class="btn danger" data-act="reset">Reset all data</button></div></div>
-    <h2>System workflows</h2><div class="card">
-    <div class="meta"><b style="color:var(--text)">Tasks:</b> ${TASK_STATUSES.join(' → ')}</div>
-    <div class="meta"><b style="color:var(--text)">Information:</b> ${INFO_STATUSES.join(' → ')}</div>
-    <div class="meta"><b style="color:var(--text)">Files:</b> ${FILE_CATS.join(' · ')}</div></div>` + itemList('m14', { ...mod, name: 'Archive' });
+  return header(mod) + themeSection() + `<section class="card card-pad">${cardHead('Data & backup', 'db')}
+    <p class="hint">All data is stored on this device only (${total} records). Export a backup regularly, and import it on another device.</p>
+    <div class="btn-row wrap"><button class="btn-primary" data-act="export">${ic('down')} Export JSON</button>
+    <label class="btn-outline">${ic('up')} Import JSON<input type="file" id="importFile" accept="application/json,.json" hidden></label>
+    <button class="btn-outline" data-act="hard-reload">${ic('refresh')} Refresh app</button>
+    <button class="btn-outline danger" data-act="reset">${ic('trash')} Reset all data</button></div></section>
+    <section class="card card-pad">${cardHead('System workflows', 'layers')}
+    <div class="rows">
+    <div class="row-item"><div class="ri-main"><div class="ri-t">Tasks</div><div class="flow">${TASK_STATUSES.map(s => badge(s, KIND[s] || 'grey')).join(`<span class="arrow">${ic('chev')}</span>`)}</div></div></div>
+    <div class="row-item"><div class="ri-main"><div class="ri-t">Information</div><div class="flow">${INFO_STATUSES.map(s => statusChip(s)).join(`<span class="arrow">${ic('chev')}</span>`)}</div></div></div>
+    <div class="row-item"><div class="ri-main"><div class="ri-t">Files</div><div class="flow">${FILE_CATS.map(s => badge(s)).join('')}</div></div></div></div></section>` + itemList('m14', { ...mod, name: 'Archive' });
 }
 
 /* ===== Custom colors ===== */
@@ -268,22 +328,20 @@ function contrastNote(t) {
 }
 function themeSection() {
   const t = THPTheme.load();
-  return `<h2>Custom colors</h2><div class="card" id="themeCard">
-    <p class="sub">Pick your own brand colors. Changes apply instantly and are saved on this device.</p>
-    <div class="kicker" style="margin-bottom:6px">Preset themes</div>
+  return `<section class="card card-pad" id="themeCard">${cardHead('Custom colors', 'palette', `<button type="button" class="btn-ghost btn-sm" data-act="theme-reset">${ic('reset')} Reset</button>`)}
+    <p class="hint">Pick your own brand colors. Changes apply instantly and are saved on this device.</p>
+    <div class="eyebrow sm-gap">Preset themes</div>
     <div class="theme-presets">${THPTheme.PRESETS.map(p => `<button type="button" class="preset ${sameTheme(p, t) ? 'on' : ''}" data-act="preset" data-v="${p.id}">
-      <span class="sw"><i style="background:${p.bg}"></i><i style="background:${p.surface}"></i><i style="background:${p.text}"></i><i style="background:${p.accent}"></i></span>${esc(p.name)}</button>`).join('')}</div>
-    <div class="kicker" style="margin-bottom:6px">Your colors</div>
+      <span class="sw"><i style="background:${p.bg}"></i><i style="background:${p.surface}"></i><i style="background:${p.text}"></i><i style="background:${p.accent}"></i></span><span>${esc(p.name)}</span></button>`).join('')}</div>
+    <div class="eyebrow sm-gap">Your colors</div>
     <div class="color-grid">${COLOR_FIELDS.map(([k, l]) => `<label class="color-field"><input type="color" data-color="${k}" value="${t[k]}" aria-label="${l} color"><span>${l}<small data-hex="${k}">${t[k].toUpperCase()}</small></span></label>`).join('')}</div>
-    <div class="preview" aria-label="Live preview"><div class="kicker">Live preview</div>
-      <div style="font-weight:900;font-size:20px;margin:4px 0">Feel the Pulse</div>
-      <div class="sub" style="margin-bottom:8px">Secondary text looks like this.</div>
-      <div class="meta" style="margin-bottom:10px">${chip('Final', 'var(--accent-text)')}${chip('Draft', 'var(--text)')}<span class="chip">Neutral</span></div>
-      <div class="bar"><i style="width:65%"></i></div>
-      <div class="row" style="justify-content:flex-start;margin-top:12px"><button type="button" class="btn">Primary</button><button type="button" class="btn ghost">Secondary</button></div></div>
+    <div class="preview card-soft" aria-label="Live preview"><div class="eyebrow-accent">Live preview</div>
+      <div class="h2">Feel the Pulse</div><div class="hint">Secondary text looks like this.</div>
+      <div class="badges">${badge('Final', 'accent')}${badge('Approved', 'white')}${badge('Draft')}<span class="tag">Academy</span></div>
+      <div class="track"><i style="width:65%"></i></div>
+      <div class="btn-row"><button type="button" class="btn-primary">Primary</button><button type="button" class="btn-outline">Secondary</button></div></div>
     <div id="contrastNote">${contrastNote(t) ? `<div class="contrast-warn">${contrastNote(t)}</div>` : ''}</div>
-    <div class="row" style="margin-top:12px;justify-content:flex-start"><button type="button" class="btn ghost" data-act="theme-reset">↺ Reset to default</button></div>
-  </div>`;
+  </section>`;
 }
 function setTheme(t, rerender) {
   t = THPTheme.apply(t); THPTheme.save(t);
@@ -291,6 +349,10 @@ function setTheme(t, rerender) {
   COLOR_FIELDS.forEach(([k]) => { const h = document.querySelector(`[data-hex="${k}"]`); if (h) h.textContent = t[k].toUpperCase(); });
   document.querySelectorAll('[data-act=preset]').forEach(b => b.classList.toggle('on', sameTheme(THPTheme.PRESETS.find(p => p.id === b.dataset.v), t)));
   const n = document.getElementById('contrastNote'); if (n) { const msg = contrastNote(t); n.innerHTML = msg ? `<div class="contrast-warn">${msg}</div>` : ''; }
+}
+function toggleLightDark() {
+  const t = THPTheme.load(), dark = THPTheme.contrast(t.bg, '#000000') < THPTheme.contrast(t.bg, '#ffffff');
+  setTheme(THPTheme.PRESETS.find(p => p.id === (dark ? 'light' : 'default')), true);
 }
 
 /* ===== Modal form ===== */
@@ -305,9 +367,10 @@ function openForm(col, id, presets = {}) {
     return `<label>${f.label}<input name="${f.k}" type="${f.type}" value="${esc(v)}" ${f.req ? 'required' : ''} ${f.min != null ? `min="${f.min}" max="${f.max}"` : ''}></label>`;
   };
   const form = $('#modalForm');
-  form.innerHTML = `<h3>${rec ? 'Edit' : 'New'} ${sc.label.toLowerCase()}</h3>${sc.fields.map(field).join('')}
-    <div class="form-acts">${rec ? '<button type="button" class="btn danger" id="delBtn">Delete</button>' : ''}<span class="spacer"></span>
-    <button type="button" class="btn ghost" id="cancelBtn">Cancel</button><button type="submit" class="btn">Save</button></div>`;
+  form.innerHTML = `<div class="modal-head"><div><div class="eyebrow-accent">${rec ? 'Edit' : 'New'}</div><h3 class="h2">${esc(sc.label)}</h3></div><button type="button" class="icon-btn" id="xBtn" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="fields">${sc.fields.map(field).join('')}</div>
+    <div class="form-acts">${rec ? `<button type="button" class="btn-outline danger" id="delBtn">${ic('trash')} Delete</button>` : ''}<span class="spacer"></span>
+    <button type="button" class="btn-ghost" id="cancelBtn">Cancel</button><button type="submit" class="btn-primary">Save</button></div>`;
   form.onsubmit = e => {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(form));
@@ -317,7 +380,7 @@ function openForm(col, id, presets = {}) {
     else list.unshift({ id: uid(), created: Date.now(), ...data });
     save(); $('#modal').close(); render();
   };
-  $('#cancelBtn').onclick = () => $('#modal').close();
+  $('#cancelBtn').onclick = $('#xBtn').onclick = () => $('#modal').close();
   if (rec) $('#delBtn').onclick = () => {
     if (!confirm(`Delete “${rec.title}”?`)) return;
     list.splice(list.indexOf(rec), 1); save(); $('#modal').close(); render();
@@ -340,6 +403,7 @@ document.addEventListener('click', e => {
   else if (act === 'ffilter') { ui.fFilter = b.dataset.v; render(); }
   else if (act === 'preset') { const p = THPTheme.PRESETS.find(x => x.id === b.dataset.v); if (p) setTheme(p, true); }
   else if (act === 'hard-reload') { hardReload(); }
+  else if (act === 'theme-toggle') { toggleLightDark(); }
   else if (act === 'theme-reset') { setTheme(THPTheme.DEFAULT, true); }
   else if (act === 'export') {
     const blob = new Blob([JSON.stringify({ ...state, theme: THPTheme.load() }, null, 2)], { type: 'application/json' });
@@ -374,7 +438,8 @@ document.addEventListener('drop', e => {
   const t = state.tasks.find(x => x.id === e.dataTransfer.getData('text/plain'));
   if (t) { t.status = c.dataset.drop; save(); render(); }
 });
-window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
+window.addEventListener('hashchange', () => { openDrawer(false); render(); window.scrollTo(0, 0); });
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') $('#modal').close(); });
 
 buildDrawer();
 if (!location.hash) history.replaceState(null, '', '#/m/00');
