@@ -106,8 +106,9 @@ const WW_SECTIONS = () => [
     'Snelkoppelingen (lang drukken op het app-icoon: Nieuwe taak, Nieuwe note, Pulse AI, Cloud) werken op Android en desktop; iOS ondersteunt ze niet.',
     'Admin: <b>Settings → Meldingen → Pushbericht</b> stuurt zelf een pushmelding naar leden (onderwerp, pijler, minimale rol), na bevestiging.']) },
   { id: 'courses', icon: 'academy', title: 'Courses (admin)', body: WW_UL([
-    '<b>THP Academy → Courses</b>: alle courses van het ledenplatform, ook concepten. Namen en teksten komen uit de database (bijv. Intro Protocol, The Pulse Within, THP Experiences).',
+    '<b>THP Academy → Courses</b>: alle courses van het ledenplatform, ook concepten. Namen en teksten komen uit de database (bijv. Intro Protocol, The Pulse Within, THP Experience).',
     'Course: titel, slug, beschrijving, cover-URL, pijler, minimale rol en lidmaatschap (free/paid), volgorde en <b>Gepubliceerd</b>. Een course met lessen kan pas weg als de lessen weg zijn.',
+    'Modules en volgorde volgen de Notion-structuur zoals die is geïmporteerd: de module van elke les en de volgorde in de database. Een nieuwe module ontstaat door hem bij een les in te vullen.',
     'Les: module (groepeert lessen), titel, tekst (markdown), video-URL, minuten, volgorde, bestand en <b>Gepubliceerd</b>. Volgorde wijzig je ook met de pijltjes in de lijst.',
     'Bestanden staan privé in <b>course-media</b> en openen via een tijdelijke link. Leden zien een bestand alleen als het bij een gepubliceerde les hoort die ze mogen zien.',
     'Een bestand vervangen of loskoppelen verwijdert het oude bestand pas na Opslaan; Annuleren ruimt een net geüpload bestand op.',

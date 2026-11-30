@@ -117,6 +117,11 @@ The app is now a small **OS / launcher** (`#/home`): status bar, glance card, ap
   - YouTube, TikTok, Instagram, Facebook, Vimeo, SoundCloud → "Video niet beschikbaar" + thumbnail/cover saved as JPG. No protection circumvention.
 - `supabase/functions/thp-media` v3: returns `media` (real files), `images` (thumbnails/covers) and `videoBlocked`.
 
+## v42 — THP Experience
+- Course name **THP Experience** (no s) in UI/docs (Omar, 30 nov); slugs, URLs and data unchanged. Course modules and order follow the imported Notion structure (data-driven, nothing hardcoded); Werkwijze says so.
+- Auth links that land on the site root are forwarded by the new root page (repo `TruziqScripting.github.io`) to the members app.
+- SW `thp-cc-v42`, all assets `?v=42`.
+
 ## v41 — Ecosysteem → Widgets
 - THP Widget's widgets page (`ecosystem-widgets.js`, branch `feat/ecosystem-widgets` fa08781): CC-, Quote- and Ledenwidget as equal cards with live preview, install, key management and status at `#/ecosystem/widgets`; the CC card keeps the S/M/L size preview. Old `#/widget` redirects.
 - Drawer group **Ecosysteem** (Ledenapp, Widgets, Leden); hub renamed Ecosysteem. UI copy trimmed (how-to on Werkwijze).
