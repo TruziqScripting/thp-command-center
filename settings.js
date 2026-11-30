@@ -50,7 +50,7 @@ function viewSettingsList(mod) {
       inA && sRow('logout', 'Uitloggen', '', { attrs: ' data-acct="out"', danger: true })]) +
     sGroup('Meldingen', [sRow('bell', 'Meldingen', ntStateText(), { href: '#/m/14/notif' })]) +
     sGroup('Weergave', [sRow('palette', 'Thema', esc(setThemeName()), { href: '#/m/14/theme' }), sSwitch('moon', 'Donker', setIsDark(), 'data-set="dark"')]) +
-    sGroup('Ecosystem', [sRow('users', 'Ledenapp', '', { href: '#/ecosystem/members' }), sRow('phone', 'Widgets', typeof wgStatusHtml === 'function' ? `<span class="set-wg" data-wgstatus>${wgStatusHtml()}</span>` : '', { href: '#/ecosystem/widgets' })]) +
+    sGroup('Ecosysteem', [sRow('users', 'Ledenapp', '', { href: '#/ecosystem/members' }), sRow('phone', 'Widgets', typeof wgStatusHtml === 'function' ? `<span class="set-wg" data-wgstatus>${wgStatusHtml()}</span>` : '', { href: '#/ecosystem/widgets' })]) +
     sGroup('Cloud & sync', inA ? [sSwitch('sync', 'Cloud sync', !sy || sy.enabled(), 'data-acct-sync'),
       sRow('refresh', 'Sync nu', sy ? syncStatusHtml() : '—', { attrs: ' data-acct="sync"', id: 'syncStatus' }),
       sRow('cloud', 'Cloud', '', { href: '#/cloud' })] : [sRow('cloud', 'Cloud & sync', 'Inloggen', { href: '#/m/14/account' })]) +

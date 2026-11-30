@@ -117,6 +117,11 @@ The app is now a small **OS / launcher** (`#/home`): status bar, glance card, ap
   - YouTube, TikTok, Instagram, Facebook, Vimeo, SoundCloud → "Video niet beschikbaar" + thumbnail/cover saved as JPG. No protection circumvention.
 - `supabase/functions/thp-media` v3: returns `media` (real files), `images` (thumbnails/covers) and `videoBlocked`.
 
+## v41 — Ecosysteem → Widgets
+- THP Widget's widgets page (`ecosystem-widgets.js`, branch `feat/ecosystem-widgets` fa08781): CC-, Quote- and Ledenwidget as equal cards with live preview, install, key management and status at `#/ecosystem/widgets`; the CC card keeps the S/M/L size preview. Old `#/widget` redirects.
+- Drawer group **Ecosysteem** (Ledenapp, Widgets, Leden); hub renamed Ecosysteem. UI copy trimmed (how-to on Werkwijze).
+- SW `thp-cc-v41`, all assets `?v=41`.
+
 ## v40 — iOS polish
 - Splash screens (apple-touch-startup-image, 13 iPhone sizes), manifest shortcuts (`?action=new-task|new-note|search|cloud`), `launch_handler`.
 - Deep links `#/task/<id>`; share sheet (`navigator.share`, clipboard fallback); `.ics` export per task and for all open deadlines.

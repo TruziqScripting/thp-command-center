@@ -57,7 +57,7 @@ async function wgDisable() {
 /* fetch a script once and keep it (o.script), so a later copy can run synchronously inside the tap */
 const wgGet = (o, url) => o.p || (o.p = fetch(url, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
   .then(t => (o.script = t), e => { o.p = null; throw e; }));
-const wgFetchScript = () => wgGet(WG, WG.SCRIPT_URL + '?v=40');
+const wgFetchScript = () => wgGet(WG, WG.SCRIPT_URL + '?v=41');
 const wgFill = (src, key) => src.replace(/const DEVICE_KEY = "[^"]*";/, `const DEVICE_KEY = "${key}";`);
 /* ---------- Tasks widget options (configurator) ---------- */
 const WGO_KEY = 'thp-widget-opts-v1';
@@ -113,7 +113,7 @@ function wgCopy(btn) {
       const o2 = btn.dataset.label || (btn.dataset.label = btn.innerHTML);
       btn.classList.toggle('ok', !!ok); btn.classList.toggle('err', !ok);
       btn.innerHTML = ok ? `${ic('check')} Gekopieerd ✓ — plak in Scriptable` : `${ic('x')} Kopiëren mislukt — kopieer hieronder`;
-      clearTimeout(btn._t); btn._t = setTimeout(() => { btn.innerHTML = o2; btn.classList.remove('ok', 'err'); if (enabled && location.hash.startsWith('#/ecosystem/widgets')) render(); }, 2600);
+      clearTimeout(btn._t); btn._t = setTimeout(() => { btn.innerHTML = o2; btn.classList.remove('ok', 'err'); if (enabled && /^#\/(widget|ecosystem\/widgets)(\/|$)/.test(location.hash)) render(); }, 2600);
     }
     wgStatusPaint();
     return ok;

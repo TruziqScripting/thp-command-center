@@ -23,7 +23,7 @@ const ecoVerTxt = () => ECO.ver ? 'v' + ECO.ver + ' live' : ECO.ver === '' ? 'Of
 function ecoHub() {
   ecoVersion();
   const st = typeof LD !== 'undefined' && LD.stats, wg = (() => { try { return JSON.parse(localStorage.getItem('thp-widget-v1') || '{}').on; } catch (e) { return false; } })();
-  return `<div class="page-head app-head"><h1 class="h1">Ecosystem</h1></div><div class="thp-grid eco-grid">
+  return `<div class="page-head app-head"><h1 class="h1">Ecosysteem</h1></div><div class="thp-grid eco-grid">
     ${ecoTile('#/ecosystem/members', 'users', 'Ledenapp', [ecoVerTxt(), st && st.members != null ? st.members + ' leden' : ''].filter(Boolean).join(' · '))}
     ${ecoTile('#/ecosystem/widgets', 'phone', 'Widgets', '3 widgets' + (wg ? ' · sync aan' : ''))}
     ${ecoTile('#/leden', 'users', 'Leden', 'Admin')}</div>`;
@@ -32,7 +32,7 @@ function ecoMembers() {
   ecoVersion(); const adm = ecoAdmin(); if (adm && ECO.content === null && !ECO.busy) ecoLoad();
   const L = typeof LD !== 'undefined' ? LD : {}, s = L.stats || {}, c = ECO.content, f = ECO.feed, dash = '–';
   const dels = (L.members || []).filter(m => m.deletion_requested_at).length;
-  return `<div class="page-head app-head"><div class="eyebrow">${ic('layers')} Ecosystem</div><h1 class="h1">Ledenapp</h1></div>
+  return `<div class="page-head app-head"><div class="eyebrow">${ic('layers')} Ecosysteem</div><h1 class="h1">Ledenapp</h1></div>
     <div class="thp-grid eco-grid">${ecoTile(ECO_URL, 'link', 'Open ledenapp', ecoVerTxt(), { wide: true, ext: true, id: 'open' })}</div>
     ${adm && typeof ldKpi === 'function' ? ldKpi() : ''}
     <div class="hub-sec"><span>Beheer</span></div><div class="thp-grid eco-grid">

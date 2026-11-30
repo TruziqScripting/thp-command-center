@@ -76,9 +76,8 @@ function osParent(mod, h) {
   { const m = h.match(/^#\/academy\/courses\/([^/]+)(\/([^/]+))?(\/edit)?$/); if (m) return m[1] === 'new' ? { href: '#/academy/courses', label: 'Courses' } : m[3] && m[3] !== 'edit' && m[4] ? { href: `#/academy/courses/${m[1]}/${m[3]}`, label: 'Les' } : m[3] && m[3] !== 'edit' && m[3] !== 'new' ? { href: '#/academy/courses/' + m[1], label: 'Course' } : m[3] ? { href: '#/academy/courses/' + m[1], label: 'Course' } : { href: '#/academy/courses', label: 'Courses' }; }
   if (/^#\/brand\/./.test(h)) return { href: '#/brand', label: 'Brand Kit' };
   if (/^#\/m\/14\/./.test(h)) return { href: '#/m/14', label: 'Settings' };
-  if (mod.id === 'widget') return { href: '#/ecosystem', label: 'Ecosystem' };
   if (/^#\/ecosystem\/members\/preview/.test(h)) return { href: '#/ecosystem/members', label: 'Ledenapp' };
-  if (/^#\/leden$/.test(h)) return { href: '#/ecosystem', label: 'Ecosystem' };
+  if (/^#\/leden$/.test(h)) return { href: '#/ecosystem', label: 'Ecosysteem' };
   if (/^#\/werkwijze\/widget/.test(h)) return { href: '#/ecosystem/widgets', label: 'Widgets' };
   if (mod.id === 'werkwijze') return { href: '#/m/14', label: 'Settings' };
   { const ap = appById(mod.id); if (ap && ap.parent) { const pa = appById(ap.parent); return { href: pa ? pa.route : '#/home', label: pa ? pa.name : 'Home' }; } }
