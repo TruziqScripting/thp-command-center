@@ -17,6 +17,7 @@ const DL_PLATFORMS = [
   ['YouTube', 'Title, channel', 'No (against YouTube terms) — thumbnail as JPG'],
   ['TikTok', 'Title, creator', 'No — cover image as JPG'],
   ['Instagram / Facebook', 'Preview (when public)', 'No — preview image as JPG when available'],
+  ['Spotify (track, album, playlist, artist, show, episode)', 'Title, artist, type', 'Audio: no (DRM) — cover art as JPG (up to 1500×1500)'],
   ['Vimeo / SoundCloud', 'Title, creator', 'No (only on their own site when the owner allows it) — thumbnail / artwork as JPG']
 ];
 const dlRecent = () => { try { return JSON.parse(localStorage.getItem(DL_RECENT) || '[]'); } catch (e) { return []; } };
@@ -34,6 +35,21 @@ function viewDownloader() {
     ${r ? dlResultCard(r) : ''}
     ${rec.length && !r ? `<section class="card card-pad"><div class="ns-h">${ic('history')} Recent links</div><div class="kb-recent">${rec.map(x => `<button type="button" class="chip" data-dl="recent" data-url="${esc(x.url)}">${esc(x.platform || '')} · ${esc(String(x.title).slice(0, 40))}</button>`).join('')}</div></section>` : ''}`;
 }
+function dlDefaultName(r) {
+  const d = r.date ? new Date(r.date) : null, ds = d && !isNaN(d) ? d.toISOString().slice(0, 10) : '';
+  let n = '';
+  if (r.platform === 'spotify') n = r.author && r.title ? `${r.author} - ${r.title}` : r.title || 'Spotify';
+  else if (r.platform === 'x') n = [r.handle || r.author || 'X', ds].filter(Boolean).join('-');
+  else if (r.platform === 'direct') n = fnSplit(decodeURIComponent(String(r.url).split(/[?#]/)[0].split('/').pop() || 'file'))[0];
+  else n = r.author && r.title && !String(r.title).includes(r.author) ? `${r.author} - ${r.title}` : r.title || r.platformName || 'download';
+  return fnClean(String(n).slice(0, 90)) || 'download';
+}
+const dlExt = blob => (blob.type.split('/')[1] || 'bin').split(';')[0].replace('jpeg', 'jpg').replace('mpeg', 'mp3').replace('quicktime', 'mov').replace('x-m4a', 'm4a').replace('svg+xml', 'svg');
+function dlFileName(r, a, blob) {
+  const as = dlAssets(r), base = fnClean(DL.name) || dlDefaultName(r);
+  const suffix = as.length > 1 ? '-' + fnClean(a.label).toLowerCase().replace(/[\s()]+/g, '-').replace(/-+/g, '-').replace(/-$/, '') : '';
+  return fnJoin(base + suffix, a.thumb ? 'jpg' : dlExt(blob));
+}
 const DL_KIND = t => /^video/.test(t) ? 'Video' : /^audio/.test(t) ? 'Audio' : 'Image';
 function dlAssets(r) {
   const media = (r.media || []).map((m, i) => ({ ...m, k: 'm', i }));
@@ -46,8 +62,9 @@ const dlAsset = (r, k, i) => dlAssets(r).find(a => a.k === k && a.i === +i);
 function dlResultCard(r) {
   const as = dlAssets(r), last = DL.last;
   return `<section class="card dl-res"><div class="dl-top">${r.thumbnail ? `<img class="dl-thumb" src="${esc(r.thumbnail)}" alt="" referrerpolicy="no-referrer" loading="lazy">` : `<div class="dl-thumb ph">${ic(r.platform === 'direct' ? 'dl' : 'chain')}</div>`}
-    <div class="dl-meta"><span class="badge badge-accent">${esc(r.platformName || 'Link')}</span><b class="dl-title">${esc(r.title || r.url)}</b>${r.author ? `<span class="hint">${esc(r.author)}</span>` : ''}</div></div>
-    ${r.videoBlocked ? `<div class="dl-blocked">${ic('x')}<span>Video niet beschikbaar</span></div>` : ''}
+    <div class="dl-meta"><span class="badge badge-accent">${esc(r.platformName || 'Link')}${r.spotifyType ? ' · ' + esc(r.spotifyType) : ''}</span><b class="dl-title">${esc(r.title || r.url)}</b>${r.author ? `<span class="hint">${esc(r.author)}</span>` : ''}</div></div>
+    ${r.videoBlocked || r.audioBlocked ? `<div class="dl-blocked">${ic('x')}<span>${r.audioBlocked ? 'Audio' : 'Video'} niet beschikbaar</span></div>` : ''}
+    ${as.length ? `<label class="fren-row dl-name"><input id="dlName" class="fren-base" value="${esc(DL.name || dlDefaultName(r))}" aria-label="File name" autocomplete="off" enterkeyhint="done"></label>` : ''}
     ${as.length ? `<div class="dl-media">${as.map(a => `<div class="dl-m"><span class="dl-ml">${ic(/^audio/.test(a.type) ? 'cc' : /^image/.test(a.type) ? 'image' : 'dl')}<b>${esc(a.label)}</b><small>${a.thumb ? 'JPG' : esc((a.type.split('/')[1] || '').replace('mpeg', 'mp3').replace('jpeg', 'jpg').toUpperCase())}${a.size ? ' · ' + fmtSize(a.size) : ''}</small></span><button type="button" class="btn-primary btn-sm" data-dl="get" data-k="${a.k}" data-i="${a.i}">${ic('down')} Download</button></div>`).join('')}</div>` : `<div class="dl-note">${ic('x')}<span>No file</span></div>`}
     <div class="dl-msg">${esc(DL.msg)}</div>
     ${last ? `<div class="btn-row wrap dl-done"><a class="btn-outline btn-sm" href="#/m/11">${ic('files')} Files</a><button type="button" class="btn-outline btn-sm" data-dl="device">${ic('down')} Save to device</button>${/^video|^audio\/(mp4|ogg|wav|flac|webm)/.test(last.type) ? `<button type="button" class="btn-outline btn-sm" data-dl="mp3">${ic('cc')} Make MP3</button>` : ''}</div>` : ''}
@@ -83,7 +100,7 @@ async function dlCheck(url) {
     const r = await dlApi({ url });
     const j = await r.json(); if (!r.ok || j.error) throw new Error(j.error || ('Helper error ' + r.status));
     if (j.platform === 'reddit' && !(j.media || []).length) await dlRedditClient(j);
-    DL.res = j; DL.last = null; dlRemember(j);
+    DL.res = j; DL.last = null; DL.name = dlDefaultName(j); dlRemember(j);
   } catch (e) {
     // Offline or helper unavailable: direct media links still work client-side
     if (MEDIA_RE.test(url)) { DL.res = { url, platform: 'direct', platformName: 'Direct file', title: decodeURIComponent(url.split('?')[0].split('/').pop()), media: [{ url, type: 'application/octet-stream', label: 'File' }] }; }
@@ -100,6 +117,14 @@ async function dlFetchBlob(url) {
 }
 const dlName = (r, m, blob) => { const ext = (blob.type.split('/')[1] || 'bin').replace('jpeg', 'jpg').replace('mpeg', 'mp3').replace('quicktime', 'mov').split(';')[0]; const n = (m && /\.[a-z0-9]{2,4}$/i.test(decodeURIComponent(m.url.split('?')[0].split('/').pop())) ? decodeURIComponent(m.url.split('?')[0].split('/').pop()) : safeName((r.title || r.platformName || 'download').slice(0, 60)) + '.' + ext); return safeName(n); };
 function dlSetMsg(m) { DL.msg = m; const el = document.querySelector('.dl-msg'); if (el) el.textContent = m; else render(); }
+document.addEventListener('change', async e => {
+  if (e.target.id !== 'dlName') return;
+  const v = fnClean(e.target.value); if (!v) { e.target.value = DL.name || ''; return; }
+  DL.name = v; const L = DL.last; if (!L || !L.id) return;
+  const f = NFILES.find(x => x.id === L.id), n = fnJoin(v, fnSplit(L.name)[1]);
+  if (f && await fileRename(f, n)) { L.name = n; dlSetMsg(`✓ ${n} (${fmtSize(L.blob.size)}) saved in Files`); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'dlName') { e.preventDefault(); e.target.blur(); } });
 document.addEventListener('submit', e => { const f = e.target.closest('[data-dlform]'); if (!f) return; e.preventDefault(); dlCheck(document.getElementById('dlUrl').value); });
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-dl]'); if (!b) return;
@@ -108,7 +133,7 @@ document.addEventListener('click', async e => {
   if (a === 'recent') { dlCheck(b.dataset.url); return; }
   if (a === 'clear') { DL.res = null; DL.url = ''; DL.msg = ''; render(); setTimeout(() => document.getElementById('dlUrl')?.focus(), 50); return; }
   if (!r) return;
-  if (a === 'device') { if (DL.last) saveBlob(DL.last.blob, DL.last.name); return; }
+  if (a === 'device') { const L = DL.last; if (L) { const f = L.id && NFILES.find(x => x.id === L.id); saveBlob(L.blob, f ? f.name : L.name); } return; }
   b.disabled = true;
   try {
     if (a === 'get') {
@@ -117,20 +142,19 @@ document.addEventListener('click', async e => {
       let blob = await dlFetchBlob(m.url);
       if (m.thumb) blob = await dlToJpg(blob);
       else if ((!blob.type || /octet/.test(blob.type)) && m.type && !/octet/.test(m.type)) blob = new Blob([blob], { type: m.type });
-      let name = dlName(r, m.thumb ? null : m, blob);
-      if (m.thumb) name = safeName((r.title || r.platformName || 'image').slice(0, 50)) + '-' + safeName(m.label.toLowerCase()) + '.jpg';
-      else if (!/\.[a-z0-9]{2,4}$/i.test(name) || /\.(php|html?|aspx?)$/i.test(name)) name = name.replace(/\.[^.]*$/, '') + '.' + ((blob.type.split('/')[1] || 'bin').replace('jpeg', 'jpg').replace('mpeg', 'mp3').split(';')[0]);
+      const ni = document.getElementById('dlName'); if (ni) DL.name = ni.value;
+      const name = dlFileName(r, m, blob);
       const f = await saveToFiles(blob, name, 'Downloader');
       DL.last = { blob, name, type: blob.type, id: f.id }; DL.msg = `✓ ${name} (${fmtSize(blob.size)}) saved in Files`; render();
     } else if (a === 'mp3') {
       const L = DL.last; if (!L) return; dlSetMsg('Making MP3…');
       const ab = await decodeAudio(new File([L.blob], L.name, { type: L.type }), 2), mp3 = await toMp3(ab, 2, 192), name = baseName(L.name) + '.mp3';
-      await saveToFiles(mp3, name, 'Downloader'); DL.last = { blob: mp3, name, type: mp3.type }; DL.msg = `✓ ${name} (${fmtSize(mp3.size)}) saved in Files`; render();
+      const mf = await saveToFiles(mp3, name, 'Downloader'); DL.last = { blob: mp3, name, type: mp3.type, id: mf.id }; DL.msg = `✓ ${name} (${fmtSize(mp3.size)}) saved in Files`; render();
     } else if (a === 'library') {
       dlSetMsg('Saving…');
-      const d = await createDoc({ title: r.title ? String(r.title).slice(0, 120) : r.url, folder: 'Content Library', status: 'Draft', html: '' });
-      let img = ''; if (r.thumbnail) { try { const blob = await dlFetchBlob(r.thumbnail); const [f] = await addDocFiles(d, [new File([blob], 'thumbnail.' + ((blob.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg')), { type: blob.type })], true); img = `<p><img data-file="${f.id}" alt="thumbnail"></p>`; } catch (er) {} }
-      d.html = docSanitize(`${img}<table><tbody><tr><th>Platform</th><td>${esc(r.platformName || '')}</td></tr>${r.author ? `<tr><th>Creator</th><td>${r.authorUrl ? `<a href="${esc(r.authorUrl)}">${esc(r.author)}</a>` : esc(r.author)}</td></tr>` : ''}<tr><th>Link</th><td><a href="${esc(r.url)}">${esc(r.url)}</a></td></tr><tr><th>Saved</th><td>${new Date().toLocaleString('nl-NL')}</td></tr></tbody></table>${r.text || r.description ? `<h2>Text</h2><p>${esc(r.text || r.description)}</p>` : ''}<h2>Notes</h2><p><br></p>`);
+      const d = await createDoc({ title: r.platform === 'spotify' && r.author ? `${r.author} - ${r.title}`.slice(0, 120) : r.title ? String(r.title).slice(0, 120) : r.url, folder: 'Content Library', status: 'Draft', html: '' });
+      let img = ''; if (r.thumbnail) { try { const blob = await dlFetchBlob(r.thumbnail); const [f] = await addDocFiles(d, [new File([blob], fnJoin(fnClean(DL.name) || dlDefaultName(r), (blob.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg')), { type: blob.type })], true); img = `<p><img data-file="${f.id}" alt="thumbnail"></p>`; } catch (er) {} }
+      d.html = docSanitize(`${img}<table><tbody><tr><th>Platform</th><td>${esc(r.platformName || '')}</td></tr>${r.spotifyType ? `<tr><th>Type</th><td>${esc(r.spotifyType)}</td></tr><tr><th>Embed</th><td><a href="${esc(String(r.url).replace('open.spotify.com/', 'open.spotify.com/embed/').split('?')[0])}">Spotify player</a></td></tr>` : ''}${r.author ? `<tr><th>Creator</th><td>${r.authorUrl ? `<a href="${esc(r.authorUrl)}">${esc(r.author)}</a>` : esc(r.author)}</td></tr>` : ''}<tr><th>Link</th><td><a href="${esc(r.url)}">${esc(r.url)}</a></td></tr><tr><th>Saved</th><td>${new Date().toLocaleString('nl-NL')}</td></tr></tbody></table>${r.text || r.description ? `<h2>Text</h2><p>${esc(r.text || r.description)}</p>` : ''}<h2>Notes</h2><p><br></p>`);
       await saveDoc(d); location.hash = '#/doc/' + d.id;
     }
   } catch (er) { dlSetMsg('⚠ ' + (er.message || er)); }

@@ -75,13 +75,13 @@ function viewPreview() {
 const PV_TEXT = /^(text\/|application\/(json|xml|javascript|x-sh|x-yaml))/;
 const PV_TEXT_EXT = /^(txt|md|markdown|csv|tsv|json|xml|log|yml|yaml|ini|js|css|html?|svg|srt|vtt)$/;
 function pvAttHtml(f) {
-  const url = fileUrl(f), ext = extOf(f.name), head = `<div class="pa-head"><span class="pa-n">${esc(f.name)}</span><small>${fmtSize(f.size || 0)}</small><button type="button" class="icon-btn sm" data-nact="fdown" data-id="${f.id}" aria-label="Download ${esc(f.name)}">${ic('down')}</button></div>`;
+  const url = fileUrl(f), ext = extOf(f.name), head = `<div class="pa-head"><span class="pa-n" data-fname="${f.id}">${esc(f.name)}</span><small>${fmtSize(f.size || 0)}</small><button type="button" class="icon-btn sm" data-fren="${f.id}" aria-label="Rename ${esc(f.name)}">${ic('pen')}</button><button type="button" class="icon-btn sm" data-nact="fdown" data-id="${f.id}" aria-label="Download ${esc(f.name)}">${ic('down')}</button></div>`;
   if (isImg(f) && ext !== 'heic' && ext !== 'heif') return `<figure class="pa pa-img"><button type="button" data-nact="fopen" data-id="${f.id}" aria-label="Open ${esc(f.name)}"><img src="${url}" alt="${esc(f.name)}" loading="lazy"></button>${head}</figure>`;
   if (/^video\//.test(f.type)) return `<figure class="pa"><video controls playsinline preload="metadata" src="${url}"></video>${head}</figure>`;
   if (/^audio\//.test(f.type)) return `<figure class="pa pa-audio">${head}<audio controls preload="metadata" src="${url}"></audio></figure>`;
   if (f.type === 'application/pdf' || ext === 'pdf') return `<figure class="pa pa-pdf"><button type="button" class="pa-pdfbox" data-nact="fopen" data-id="${f.id}" data-pdf="${f.id}" aria-label="Open ${esc(f.name)}"><span class="pa-wait">${ic('doc')} PDF preview…</span></button>${head}</figure>`;
   if ((PV_TEXT.test(f.type) || PV_TEXT_EXT.test(ext)) && (f.size || 0) < 2e6) return `<figure class="pa pa-txt">${head}<pre data-txt="${f.id}">…</pre></figure>`;
-  return `<figure class="pa pa-other"><span class="fc-ext">${esc(ext.slice(0, 4).toUpperCase() || 'FILE')}</span><div class="pa-om"><b>${esc(f.name)}</b><small>${fmtSize(f.size || 0)} · no preview for this type</small></div><div class="btn-row"><button type="button" class="btn-outline btn-sm" data-nact="fopen" data-id="${f.id}">${ic('ext')} Open</button><button type="button" class="btn-primary btn-sm" data-nact="fdown" data-id="${f.id}">${ic('down')} Download</button></div></figure>`;
+  return `<figure class="pa pa-other"><span class="fc-ext">${esc(ext.slice(0, 4).toUpperCase() || 'FILE')}</span><div class="pa-om"><b data-fname="${f.id}">${esc(f.name)}</b><small>${fmtSize(f.size || 0)} · no preview for this type</small></div><div class="btn-row"><button type="button" class="btn-outline btn-sm" data-nact="fopen" data-id="${f.id}">${ic('ext')} Open</button><button type="button" class="btn-primary btn-sm" data-nact="fdown" data-id="${f.id}">${ic('down')} Download</button></div></figure>`;
 }
 /* after render: text + PDF previews */
 async function pvAfterRender() {

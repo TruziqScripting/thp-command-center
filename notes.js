@@ -212,13 +212,14 @@ function renderSheetFiles() {
   const fs = filesOf(n.id), imgs = fs.filter(isImg), others = fs.filter(f => !isImg(f));
   document.getElementById('nsFileCount').textContent = fs.length ? fs.length : '';
   box.innerHTML = (imgs.length ? `<div class="thumbs">${imgs.map(f => `<div class="thumb"><button type="button" class="th-img" data-nact="fopen" data-id="${f.id}" aria-label="Open ${esc(f.name)}"><img src="${fileUrl(f)}" alt="${esc(f.name)}"></button>
-      <button type="button" class="th-x" data-nact="fdel" data-id="${f.id}" aria-label="Delete ${esc(f.name)}">${ic('x')}</button></div>`).join('')}</div>` : '') +
+      <button type="button" class="th-ren" data-fren="${f.id}" aria-label="Rename ${esc(f.name)}">${ic('pen')}</button><button type="button" class="th-x" data-nact="fdel" data-id="${f.id}" aria-label="Delete ${esc(f.name)}">${ic('x')}</button></div>`).join('')}</div>` : '') +
     (others.length ? `<div class="fchips">${others.map(fileChip).join('')}</div>` : '') +
     (fs.length ? '' : `<div class="empty sm">No files</div>`);
 }
 function fileChip(f) {
-  return `<div class="fchip"><button type="button" class="fc-main" data-nact="fopen" data-id="${f.id}"><span class="fc-ext">${esc(extOf(f.name).slice(0, 4).toUpperCase() || 'FILE')}</span>
-    <span class="fc-txt"><span class="fc-n">${esc(f.name)}</span><span class="fc-m">${fmtSize(f.size)} · ${esc(f.type.split('/').pop() || 'file')}</span></span></button>
+  return `<div class="fchip"><button type="button" class="fc-main" data-nact="fopen" data-id="${f.id}"><span class="fc-ext" data-fext="${f.id}">${esc(extOf(f.name).slice(0, 4).toUpperCase() || 'FILE')}</span>
+    <span class="fc-txt"><span class="fc-n" data-fname="${f.id}">${esc(f.name)}</span><span class="fc-m">${fmtSize(f.size)} · ${esc(f.type.split('/').pop() || 'file')}</span></span></button>
+    <button type="button" class="icon-btn sm" data-fren="${f.id}" aria-label="Rename ${esc(f.name)}">${ic('pen')}</button>
     <button type="button" class="icon-btn sm" data-nact="fdown" data-id="${f.id}" aria-label="Download ${esc(f.name)}">${ic('down')}</button>
     <button type="button" class="icon-btn sm" data-nact="fdel" data-id="${f.id}" aria-label="Delete ${esc(f.name)}">${ic('trash')}</button></div>`;
 }

@@ -934,3 +934,13 @@ main{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env
 .hub-sec{display:flex;align-items:center;justify-content:space-between;margin:18px 2px 8px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--sec)}
 .hub-sec small{font-weight:700;letter-spacing:0}
 .hub-edit + .hub-sec{margin-top:16px}
+.nf-row.renaming .fe-acts{display:none}
+.nf-row.renaming .nf-main{flex:1}
+.fren-row .fren-base{flex:1 1 0;width:0}
+.nf-row.renaming .nf-n{overflow:visible;white-space:normal;text-overflow:clip}
+.nf-n .fren-row{width:100%}
+.fren-row input.fren-ext{flex:0 0 60px!important;width:60px!important}
+.fren-row input.fren-base{flex:1 1 auto!important;width:auto!important;min-width:0}
+.dl-name{display:flex!important;width:100%}
+.dl-name input.fren-base{flex:1 1 auto!important;width:100%!important;height:42px;border:1px solid var(--line)!important;border-radius:12px!important;background:var(--bg);padding:0 12px}
+.fren-row input.fren-ext{border:1px solid var(--line)!important;border-radius:10px!important}

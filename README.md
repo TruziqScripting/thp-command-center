@@ -104,3 +104,9 @@ The app is now a small **OS / launcher** (`#/home`): status bar, glance card, ap
   - X photos (original size, via X's public embed data), Pinterest pin images (originals), Imgur media, Reddit media (i.redd.it, galleries, v.redd.it video-without-sound + audio track; post JSON read in the browser because Reddit blocks servers) → the real file.
   - YouTube, TikTok, Instagram, Facebook, Vimeo, SoundCloud → "Video niet beschikbaar" + thumbnail/cover saved as JPG. No protection circumvention.
 - `supabase/functions/thp-media` v3: returns `media` (real files), `images` (thumbnails/covers) and `videoBlocked`.
+
+## v32 — Rename files everywhere + Spotify
+- One stored file, renamed everywhere it is linked (`fileRename` in `fileedit.js`): File Center (tap the name or ✎ for inline rename; base name and extension in separate fields), attachments in Notes (chips and image thumbs), Docs editor and preview (✎ opens a small Rename dialog).
+- Converter: every result has an editable name before Download/Save; renaming after saving renames the file in Files.
+- Downloader: editable name field, prefilled with a clean default (`Artist - Title`, `account-YYYY-MM-DD`, original file name …); renaming after saving renames the stored file; *Save to device* uses the current name.
+- Spotify (track, album, playlist, artist, show, episode): title, artist, type and cover art via Spotify's public oEmbed + page meta (thp-media v5). Download saves the cover as JPG (album art up to 1500×1500, playlists 640×640). "Audio niet beschikbaar" — no audio ripping.

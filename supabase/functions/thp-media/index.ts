@@ -30,6 +30,7 @@ const PLATFORMS: { id: string; name: string; re: RegExp; oembed?: (u: string) =>
   { id: "threads", name: "Threads", re: /(^|\.)threads\.(net|com)$/, note: "Public preview tags only." },
   { id: "linkedin", name: "LinkedIn", re: /(^|\.)linkedin\.com$/, note: "Public preview tags only." },
   { id: "imgur", name: "Imgur", re: /(^|\.)imgur\.com$/, note: "Public Imgur media." },
+  { id: "spotify", name: "Spotify", re: /(^|\.)(spotify\.com|spotify\.link)$/, oembed: (u) => `https://open.spotify.com/oembed?url=${enc(u)}`, note: "Title, artist and cover art. Spotify audio is DRM-protected and is never downloaded." },
 ];
 function badHost(h: string) {
   return /^(localhost|.*\.local|.*\.internal|metadata\.google\.internal)$/i.test(h) || /^(127\.|10\.|192\.168\.|169\.254\.|0\.|172\.(1[6-9]|2\d|3[01])\.|\[?::1|\[?f[cd])/i.test(h);
@@ -129,7 +130,7 @@ async function resolve(u: URL) {
       if (id) {
         const token = ((Number(id) / 1e15) * Math.PI).toString(36).replace(/(0+|\.)/g, "");
         const d = await getJson(`https://cdn.syndication.twimg.com/tweet-result?id=${id}&lang=en&token=${token}`);
-        res.text ||= d.text || ""; res.author ||= d.user?.name || ""; res.title ||= (d.user?.name ? d.user.name + " on X" : "Post on X");
+        res.text ||= d.text || ""; res.author ||= d.user?.name || ""; res.handle = d.user?.screen_name || ""; res.date = d.created_at || ""; res.title ||= (d.user?.name ? d.user.name + " on X" : "Post on X");
         (d.photos || []).forEach((ph: { url: string }, i: number) => { const base = ph.url.replace(/\?.*$/, ""); const ext = (base.match(/\.(jpg|jpeg|png|webp)$/i) || [])[1] || "jpg"; addMedia({ url: `${base.replace(/\.(jpg|jpeg|png|webp)$/i, "")}?format=${ext}&name=orig`, type: ext === "png" ? "image/png" : "image/jpeg", label: `Photo ${i + 1}` }); });
         if (d.video) { res.hasVideo = true; addImg(d.video.poster || "", "Video cover"); }
         if (!res.thumbnail) res.thumbnail = d.photos?.[0]?.url || d.video?.poster || d.mediaDetails?.[0]?.media_url_https || "";
@@ -157,7 +158,7 @@ async function resolve(u: URL) {
     try {
       const r = await fetchText(u.toString());
       if (/html/i.test(r.type)) {
-        const m = meta(r.text);
+        const m = meta(r.text); res.finalUrl = r.url; res.ogImage = m["og:image"] || "";
         res.title ||= m["og:title"] || m["twitter:title"] || m["html:title"] || "";
         res.description ||= m["og:description"] || m["twitter:description"] || m["description"] || "";
         res.thumbnail ||= m["og:image:secure_url"] || m["og:image"] || m["twitter:image"] || m["twitter:image:src"] || "";
@@ -171,10 +172,21 @@ async function resolve(u: URL) {
     } catch (e) { res.pageError = String(e); }
   }
   if (typeof res.thumbnail === "string" && res.thumbnail.startsWith("//")) res.thumbnail = "https:" + res.thumbnail;
+  if (p?.id === "spotify") {
+    // Spotify: metadata + cover art only (audio is DRM-protected; no ripping, no matching)
+    const kind = (new URL(String(res.finalUrl || u.toString())).pathname.match(/\/(track|album|playlist|episode|show|artist)\//) || [])[1] || "";
+    res.spotifyType = kind; res.author = ""; res.audioBlocked = true;
+    const parts = String(res.description || "").split(" · ").map((s) => s.trim()).filter(Boolean);
+    if (["track", "album", "episode"].includes(kind) && parts.length > 1) res.author = parts[0];
+    if (res.ogImage) res.thumbnail = res.ogImage; // og:image is the 640px cover
+    const t = String(res.thumbnail || ""), id = (t.match(/\/image\/([0-9a-f]{40})$/) || [])[1] || "";
+    const up = id.startsWith("ab67616d") ? "ab67616d000082c1" + id.slice(16) : id.startsWith("ab676161") ? "ab6761610000e5eb" + id.slice(16) : id.startsWith("ab67706f00000002") ? "ab67706f00000003" + id.slice(16) : "";
+    if (up && up !== id) { const big = "https://i.scdn.co/image/" + up; if ((await head(big)).ok) res.thumbnail = big; }
+  }
   if (/abs\.twimg\.com\/.*default-og|redditstatic\.com/.test(String(res.thumbnail || ""))) res.thumbnail = "";
-  if (res.thumbnail) addImg(String(res.thumbnail), ["youtube", "vimeo"].includes(String(res.platform)) ? "Thumbnail" : "Cover image");
+  if (res.thumbnail) addImg(String(res.thumbnail), ["youtube", "vimeo"].includes(String(res.platform)) ? "Thumbnail" : res.platform === "spotify" ? "Cover art" : "Cover image");
   // Platforms whose video/audio is never exposed as a file
-  res.videoBlocked = BLOCKED.includes(String(res.platform)) || ["vimeo", "soundcloud"].includes(String(res.platform)) || (res.platform === "x" && !!res.hasVideo);
+  res.videoBlocked = res.platform !== "spotify" && BLOCKED.includes(String(res.platform)) || ["vimeo", "soundcloud"].includes(String(res.platform)) || (res.platform === "x" && !!res.hasVideo);
   return res;
 }
 async function proxy(u: URL) {

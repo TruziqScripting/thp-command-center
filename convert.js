@@ -50,9 +50,18 @@ function cvPanel(t) {
 const cvGo = label => `<div class="btn-row"><button type="button" class="btn-primary" data-cv="go">${ic('convert')} ${label}</button></div><div class="cv-status" id="cvStatus" role="status"></div>`;
 function cvOutRow(o) {
   const prev = /^image\//.test(o.blob.type) ? `<img src="${o.url}" alt="">` : /^audio\//.test(o.blob.type) ? `<audio controls src="${o.url}"></audio>` : /^video\//.test(o.blob.type) ? `<video controls playsinline src="${o.url}"></video>` : `<span class="fc-ext">${esc(extOf(o.name).toUpperCase())}</span>`;
-  return `<div class="cv-o" data-o="${o.id}"><div class="cv-prev">${prev}</div><div class="cv-om"><b>${esc(o.name)}</b><small>${fmtSize(o.blob.size)}${o.note ? ' · ' + esc(o.note) : ''}</small>
-    <div class="btn-row"><a class="btn-primary btn-sm" href="${o.url}" download="${esc(o.name)}">${ic('down')} Download</a>${o.saved ? `<span class="badge badge-accent">Saved in Files</span>` : `<button type="button" class="btn-outline btn-sm" data-cv="save" data-o="${o.id}">${ic('files')} Save to Files</button>`}${navigator.canShare ? `<button type="button" class="btn-ghost btn-sm" data-cv="share" data-o="${o.id}">Share</button>` : ''}</div></div></div>`;
+  return `<div class="cv-o" data-o="${o.id}"><div class="cv-prev">${prev}</div><div class="cv-om">${cvNameField(o)}<small>${fmtSize(o.blob.size)}${o.note ? ' · ' + esc(o.note) : ''}</small>
+    <div class="btn-row"><a class="btn-primary btn-sm" href="${o.url}" download="${esc(o.name)}" data-cvdl="${o.id}">${ic('down')} Download</a>${o.saved ? `<span class="badge badge-accent">Saved in Files</span>` : `<button type="button" class="btn-outline btn-sm" data-cv="save" data-o="${o.id}">${ic('files')} Save to Files</button>`}${navigator.canShare ? `<button type="button" class="btn-ghost btn-sm" data-cv="share" data-o="${o.id}">Share</button>` : ''}</div></div></div>`;
 }
+const cvNameField = o => { const [b, e] = fnSplit(o.name); return `<span class="fren-row cv-name" data-cvname="${o.id}"><input class="fren-base" value="${esc(b)}" aria-label="File name" autocomplete="off" enterkeyhint="done"><span class="fren-dot">.</span><input class="fren-ext" value="${esc(e)}" aria-label="Extension" autocomplete="off" enterkeyhint="done"></span>`; };
+document.addEventListener('change', async e => {
+  const w = e.target.closest && e.target.closest('[data-cvname]'); if (!w) return;
+  const o = CV.out.find(x => x.id === w.dataset.cvname); if (!o) return;
+  const n = fnJoin(w.querySelector('.fren-base').value, w.querySelector('.fren-ext').value); if (!n) { const [b, x] = fnSplit(o.name); w.querySelector('.fren-base').value = b; w.querySelector('.fren-ext').value = x; return; }
+  o.name = n; const a = document.querySelector(`[data-cvdl="${o.id}"]`); if (a) a.setAttribute('download', n);
+  if (o.fileId) { const f = NFILES.find(x => x.id === o.fileId); if (f) await fileRename(f, n); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest && e.target.closest('[data-cvname]')) { e.preventDefault(); e.target.blur(); } });
 function cvAdd(blob, name, note) {
   const o = { id: uid(), blob, name, note, url: URL.createObjectURL(blob) }; CV.out.unshift(o);
   const box = document.getElementById('cvOut'), sec = document.getElementById('cvResults');
@@ -253,7 +262,7 @@ document.addEventListener('input', e => { if (e.target.id === 'mkBody' && $('#mk
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-cv]'); if (!b) return;
   const a = b.dataset.cv;
-  if (a === 'save') { const o = CV.out.find(x => x.id === b.dataset.o); if (!o) return; await saveToFiles(o.blob, o.name); o.saved = true; b.outerHTML = `<span class="badge badge-accent">Saved in Files</span>`; return; }
+  if (a === 'save') { const o = CV.out.find(x => x.id === b.dataset.o); if (!o) return; const sf = await saveToFiles(o.blob, o.name); o.saved = true; o.fileId = sf.id; b.outerHTML = `<span class="badge badge-accent">Saved in Files</span>`; return; }
   if (a === 'share') { const o = CV.out.find(x => x.id === b.dataset.o); if (!o) return; try { await navigator.share({ files: [new File([o.blob], o.name, { type: o.blob.type })], title: o.name }); } catch (er) {} return; }
   if (a.startsWith('make')) {
     try { const m = makerBlob();

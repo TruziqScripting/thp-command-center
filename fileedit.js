@@ -7,10 +7,10 @@ function feRow(f) {
   return `<div class="nf-row${on ? ' picked' : ''}" data-fid="${f.id}">
     ${FE.sel ? `<label class="fe-check"><input type="checkbox" data-fe="pick" data-id="${f.id}" ${on ? 'checked' : ''} aria-label="Select ${esc(f.name)}"></label>` : ''}
     <button type="button" class="nf-prev" data-nact="fopen" data-id="${f.id}" aria-label="Open ${esc(f.name)}">${isImg(f) ? `<img src="${fileUrl(f)}" alt="" loading="lazy">` : `<span class="fc-ext">${esc(extOf(f.name).slice(0, 4).toUpperCase() || 'FILE')}</span>`}</button>
-    <div class="nf-main"><div class="nf-n">${esc(f.name)}</div>
+    <div class="nf-main"><div class="nf-n"${FE.sel ? '' : ` data-fren="${f.id}" role="button" tabindex="0"`} data-fname="${f.id}">${esc(f.name)}</div>
       <div class="hint">${fmtSize(f.size || 0)} · ${esc(f.cat || 'Documents')}${o ? ` · <a class="link" href="${typeof pvHref === 'function' ? pvHref(o.type, o.item.id) : '#/' + o.type + '/' + o.item.id}">${ic(o.type === 'doc' ? 'doc' : 'note')}${esc(o.label)}</a>` : ` · ${esc(f.src || 'Library')}`}</div>
       ${f.desc || tags.length ? `<div class="fe-extra">${tags.map(t => `<span class="fe-tag">#${esc(t)}</span>`).join('')}${f.desc ? `<span class="fe-desc">${esc(f.desc)}</span>` : ''}</div>` : ''}</div>
-    ${FE.sel ? '' : `<div class="fe-acts"><button type="button" class="icon-btn sm" data-nact="fdown" data-id="${f.id}" aria-label="Download ${esc(f.name)}">${ic('down')}</button><button type="button" class="icon-btn sm" data-fe="edit" data-id="${f.id}" aria-label="Edit ${esc(f.name)}">${ic('edit')}</button><button type="button" class="icon-btn sm" data-fe="del" data-id="${f.id}" aria-label="Delete ${esc(f.name)}">${ic('trash')}</button></div>`}
+    ${FE.sel ? '' : `<div class="fe-acts"><button type="button" class="icon-btn sm" data-fren="${f.id}" aria-label="Rename ${esc(f.name)}">${ic('pen')}</button><button type="button" class="icon-btn sm" data-nact="fdown" data-id="${f.id}" aria-label="Download ${esc(f.name)}">${ic('down')}</button><button type="button" class="icon-btn sm" data-fe="edit" data-id="${f.id}" aria-label="Edit ${esc(f.name)}">${ic('settings')}</button><button type="button" class="icon-btn sm" data-fe="del" data-id="${f.id}" aria-label="Delete ${esc(f.name)}">${ic('trash')}</button></div>`}
   </div>`;
 }
 function feSection(cat) {
@@ -106,3 +106,49 @@ document.addEventListener('change', async e => {
   else if (t.dataset.fe === 'move' && t.value) { for (const id of FE.picked) { const f = NFILES.find(x => x.id === id); if (f) { f.cat = t.value; await NDB.put('files', f); } } FE.sel = false; FE.picked.clear(); render(); }
 });
 window.addEventListener('hashchange', () => { if (!/^#\/m\/11/.test(location.hash)) { FE.sel = false; FE.picked.clear(); } });
+
+/* ---------- v32 Rename: one stored file, renamed everywhere it is linked ---------- */
+const fnSplit = n => { const m = String(n || '').match(/^(.*?)(?:\.([a-z0-9]{1,5}))?$/i); return [m[1] || String(n || ''), (m[2] || '').toLowerCase()]; };
+const fnClean = s => String(s || '').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '-').replace(/\s+/g, ' ').trim().replace(/^\.+/, '').slice(0, 120);
+const fnJoin = (base, ext) => { base = fnClean(base); ext = String(ext || '').replace(/^\.+/, '').replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 5); return base ? base + (ext ? '.' + ext : '') : ''; };
+function fnPaint(f) {
+  document.querySelectorAll(`[data-fname="${f.id}"]`).forEach(el => { el.textContent = f.name; });
+  const ext = (extOf(f.name).slice(0, 4).toUpperCase() || 'FILE');
+  document.querySelectorAll(`[data-fext="${f.id}"]`).forEach(el => { el.textContent = ext; });
+}
+async function fileRename(f, name) {
+  name = fnClean(name); if (!f || !name || name === f.name) return false;
+  f.name = name; f.updated = Date.now(); await NDB.put('files', f);
+  const live = NFILES.find(x => x.id === f.id); if (live && live !== f) live.name = name;
+  fnPaint(f); return true;
+}
+function feRenameSheet(f) {
+  const form = $('#modalForm'), dlg = $('#modal'), [b, e] = fnSplit(f.name);
+  form.innerHTML = `<div class="modal-head"><h3 class="h2">Rename</h3><button type="button" class="icon-btn" id="xBtn" aria-label="Close">${ic('x')}</button></div>
+    <div class="fren-row"><input name="base" class="fren-base" value="${esc(b)}" required autocomplete="off" aria-label="File name"><span class="fren-dot">.</span><input name="ext" class="fren-ext" value="${esc(e)}" autocomplete="off" aria-label="Extension"></div>
+    <div class="form-acts"><span class="spacer"></span><button type="button" class="btn-ghost" id="cancelBtn">Cancel</button><button type="submit" class="btn-primary">${ic('check')} Save</button></div>`;
+  const close = () => { if (dlg.open) dlg.close(); };
+  form.querySelector('#xBtn').onclick = close; form.querySelector('#cancelBtn').onclick = close;
+  form.onsubmit = async ev => { ev.preventDefault(); const fd = new FormData(form), n = fnJoin(fd.get('base'), fd.get('ext')); if (!n) { form.querySelector('.fren-base').focus(); return; } await fileRename(f, n); close(); if (/^#\/m\/11/.test(location.hash) || /^#\/view\//.test(location.hash)) render(); };
+  dlg.showModal(); setTimeout(() => { const i = form.querySelector('.fren-base'); i.focus(); i.select(); }, 30);
+}
+/* inline rename (File Center): tap the name or ✎ */
+function feInline(row, f) {
+  const box = row.querySelector('.nf-n'); if (!box || box.querySelector('input')) return;
+  const [b, e] = fnSplit(f.name);
+  box.innerHTML = `<span class="fren-row inline"><input class="fren-base" value="${esc(b)}" aria-label="File name" enterkeyhint="done"><span class="fren-dot">.</span><input class="fren-ext" value="${esc(e)}" aria-label="Extension" enterkeyhint="done"></span>`;
+  const wrap = box.firstChild, ib = wrap.querySelector('.fren-base'); row.classList.add('renaming');
+  let done = false;
+  const fin = async ok => { if (done) return; done = true; const n = fnJoin(ib.value, wrap.querySelector('.fren-ext').value); if (ok && n) await fileRename(f, n); box.textContent = f.name; row.classList.remove('renaming'); };
+  wrap.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); fin(true); } else if (ev.key === 'Escape') { ev.preventDefault(); fin(false); } });
+  wrap.addEventListener('focusout', ev => { if (!wrap.contains(ev.relatedTarget)) setTimeout(() => fin(true), 0); });
+  ib.focus(); ib.select();
+}
+document.addEventListener('click', e => {
+  if (e.target.closest('.fren-row')) return;
+  const b = e.target.closest('[data-fren]'); if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  const f = NFILES.find(x => x.id === b.dataset.fren); if (!f) return;
+  const row = b.closest('.nf-row[data-fid]');
+  if (row && row.querySelector('.nf-n')) feInline(row, f); else feRenameSheet(f);
+}, true);
