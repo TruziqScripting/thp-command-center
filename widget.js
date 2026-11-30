@@ -61,10 +61,11 @@ const wgFetchScript = () => wgGet(WG, WG.SCRIPT_URL + '?v=39');
 const wgFill = (src, key) => src.replace(/const DEVICE_KEY = "[^"]*";/, `const DEVICE_KEY = "${key}";`);
 /* ---------- Tasks widget options (configurator) ---------- */
 const WGO_KEY = 'thp-widget-opts-v1';
-const WGO_OPTS = { lang: ['en', 'nl'], theme: ['auto', 'dark', 'light', 'offwhite'], list: ['all', 'due', 'active'], tasks: [2, 3, 4, 5, 6], notes: [true, false], size: ['small', 'medium', 'large'] };
+const WGO_OPTS = { lang: ['en', 'nl'], theme: ['auto', 'dark', 'light'], list: ['all', 'due', 'active'], tasks: [2, 3, 4, 5, 6], notes: [true, false], size: ['small', 'medium', 'large'] };
 const WGO_DEFAULT = { lang: 'en', theme: 'auto', list: 'all', tasks: 4, notes: true, size: 'medium' };
 function wgOpts() {
   let o = {}; try { o = JSON.parse(localStorage.getItem(WGO_KEY)) || {}; } catch (e) {}
+  if (o.theme === 'offwhite') o.theme = 'light'; // off-white retired → white
   const r = {}; Object.keys(WGO_DEFAULT).forEach(k => { r[k] = WGO_OPTS[k].includes(o[k]) ? o[k] : WGO_DEFAULT[k]; }); return r;
 }
 function wgOptsSave(o) { try { localStorage.setItem(WGO_KEY, JSON.stringify(o)); } catch (e) {} }
@@ -174,11 +175,10 @@ function wgPreview(o) {
   return `<div class="wgx-stage${th === 'dark' ? ' dark' : ''}"><div class="wgx w-${o.size} t-${th}" aria-hidden="true">${inner}</div></div>`;
 }
 const WGX_CSS = `
-.wgx-stage{display:flex;justify-content:center;align-items:center;padding:14px 8px;border-radius:20px;background:#e4e4e9;margin-bottom:10px}
-.wgx-stage.dark{background:#1c1c1e}
+.wgx-stage{display:flex;justify-content:center;align-items:center;padding:14px 8px;border-radius:20px;background:#F2F2F2;margin-bottom:10px}
+.wgx-stage.dark{background:#1C1C1C}
 .wgx{--b:#000;--f:#fff;--s:rgba(255,255,255,.62);--m:rgba(255,255,255,.42);--t:rgba(255,255,255,.16);--c:#1c1c1c;box-sizing:border-box;display:flex;flex-direction:column;background:var(--b);color:var(--f);border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.18);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;overflow:hidden;text-align:left}
 .wgx.t-light{--b:#fff;--f:#000;--s:rgba(0,0,0,.6);--m:rgba(0,0,0,.42);--t:rgba(0,0,0,.08);--c:#f2f2f2}
-.wgx.t-offwhite{--b:#f5f3ee;--f:#000;--s:rgba(0,0,0,.6);--m:rgba(0,0,0,.42);--t:rgba(0,0,0,.08);--c:#e9e6df}
 .wgx.w-small{width:170px;height:170px;padding:14px 14px 12px}
 .wgx.w-medium{width:min(364px,100%);height:170px;padding:12px 15px}
 .wgx.w-large{width:min(364px,100%);height:382px;padding:16px 16px 14px}
@@ -218,7 +218,7 @@ const WGX_CSS = `
 .wgx-seg button[aria-checked=true]{background:var(--accent);color:var(--on-accent)}
 .wgx-note-t{margin:8px 2px 0;font-size:12px;color:var(--mute);line-height:1.35}
 .wgx-copy{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;margin-top:10px;border:0;border-radius:14px;background:var(--accent);color:var(--on-accent);font:600 16px var(--display);cursor:pointer;box-shadow:var(--glow-shadow)}
-.wgx-copy.ok{background:#00a152;color:#fff}.wgx-copy.err{background:#c62828;color:#fff}
+.wgx-copy.ok{background:#fff;color:#000;box-shadow:inset 0 0 0 2px #000}.wgx-copy.err{background:#1C1C1C;color:#fff}
 .wgx-sum{text-align:center;margin:6px 0 0;font-weight:600;font-size:13px}.wgx-sum span{color:var(--mute);font-weight:500}
 .wgx-how{margin-top:8px}.wgx-how>summary{cursor:pointer;padding:8px 2px;font-weight:600;font-size:13.5px;color:var(--sec)}
 .wgx-steps{margin:2px 0 0;padding-left:20px;font-size:14px;line-height:1.45;color:var(--sec)}.wgx-steps li+li{margin-top:6px}
@@ -233,11 +233,11 @@ const WGX_CSS = `
 @media (hover:hover){.wgx-card:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.10);border-color:var(--mute)}}
 .wgx-copy{transition:transform .16s ease,filter .16s ease}.wgx-copy:active,.wgx-seg button:active{transform:scale(.98)}
 .wgx-more{margin-top:12px}.wgx-card .thp-tile{font:inherit;line-height:1.45;text-align:left}.wgx-card button.thp-tile{padding:10px;border:1px solid var(--line)}.wgx-card .thp-tile__label{min-height:2.4em} /* 1- and 2-line labels start on the same line */
-.thp-tile.is-ok .thp-tile__icon{background:#00a152;color:#fff}
+.thp-tile.is-ok .thp-tile__icon{background:var(--panel);color:var(--text);box-shadow:inset 0 0 0 2px currentColor}
 @media (prefers-reduced-motion:reduce){.wgx-card,.wgx-copy{transition:none}.wgx-card:hover,.wgx-copy:active,.wgx-seg button:active{transform:none}}`;
 function wgxStyle() { if (!document.getElementById('wgxStyle')) { const st = document.createElement('style'); st.id = 'wgxStyle'; st.textContent = WGX_CSS; document.head.appendChild(st); } }
 const WGO_LABELS = {
-  lang: ['Taal', { en: 'English', nl: 'Nederlands' }], theme: ['Kleur', { auto: 'Auto', dark: 'Dark', light: 'Light', offwhite: 'Off-white' }],
+  lang: ['Taal', { en: 'English', nl: 'Nederlands' }], theme: ['Kleur', { auto: 'Auto', dark: 'Dark', light: 'Light' }],
   list: ['Lijst', { all: 'Alle open', due: 'Deadlines', active: 'Bezig' }], tasks: ['Taken', { 2: '2', 3: '3', 4: '4', 5: '5', 6: '6' }],
   notes: ['Notities', { true: 'Aan', false: 'Uit' }], size: ['Preview', { small: 'S', medium: 'M', large: 'L' }]
 };

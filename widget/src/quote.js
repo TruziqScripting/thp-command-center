@@ -6,16 +6,16 @@
 // Then: long-press home screen → + → Scriptable → pick a size → Edit widget → Script: THP-Quote.
 // Optional widget Parameter (Edit widget → Parameter) overrides the defaults below: colour and/or language,
 //   in any order, separated by a space, comma, semicolon or slash. Case doesn't matter. Unknown words are ignored.
-//   Colour:   auto | light | dark | offwhite   (auto = follows iPhone light/dark mode)
+//   Colour:   auto | light | dark   (auto = follows iPhone light/dark mode)
 //   Language: en | nl                          ("english"/"nederlands"/"dutch" also work)
-//   Examples: "nl"   "dark,nl"   "offwhite nl"   "light"   "en dark"
+//   Examples: "nl"   "dark,nl"   "light nl"   "light"   "en dark"
 // "DAILY PULSE", the tagline and the brand terms Moment/Shock/Pulse stay English in both languages.
 // Latest version: https://truziqscripting.github.io/thp-command-center/widget/THP-Quote.js
 // Works offline: the 50 official THP quotes live inside this script; a new one appears every day at midnight.
 
 // Your defaults (filled in by the configurator; a widget Parameter still overrides them)
 const DEFAULT_LANG = "en";    // "en" | "nl"
-const DEFAULT_THEME = "auto"; // "auto" | "dark" | "light" | "offwhite"
+const DEFAULT_THEME = "auto"; // "auto" | "dark" | "light"
 // ---- end of header (kept readable; the code below is minified by build.js) ----
 const APP_URL = "https://truziqscripting.github.io/thp-command-center/"; // tap opens THP Command Center
 const QUOTES = /*QUOTES*/; // PROJECT THP — 50 Official Quotes v1.0: [chapter, English, Nederlands]

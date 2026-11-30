@@ -72,7 +72,7 @@ const WW_SECTIONS = () => [
     WW_UL([
       'iOS bepaalt zelf wanneer widgets verversen (meestal elke 15–30 minuten). De widget toont de laatste data, ook offline.',
       '<b>Sync</b>: terwijl de app open is, gaat elke wijziging binnen een paar seconden mee — geen knoppen nodig. Alleen wat de widget toont wordt verstuurd: taaktitels, status en deadline, en je 5 laatste notetitels. Geen beschrijvingen, notetekst of bestanden. Het staat in je eigen gratis Supabase-project onder een willekeurige privésleutel die alleen deze app en je widgetscript kennen. <b>Turn off</b> verwijdert die kopie.',
-      '<b>Daily Pulse</b>: elke dag een van de 50 officiële THP-quotes (Engels of Nederlands), ook offline. Geen sync of sleutel nodig. Maak in Scriptable een nieuw script <b>THP-Quote</b>, plak het script en kies het bij <b>Wijzig widget</b>. Bij <b>Parameter</b> kun je kleur en taal zetten, bijv. <b>nl</b>, <b>dark,nl</b> of <b>offwhite nl</b>.',
+      '<b>Daily Pulse</b>: elke dag een van de 50 officiële THP-quotes (Engels of Nederlands), ook offline. Geen sync of sleutel nodig. Maak in Scriptable een nieuw script <b>THP-Quote</b>, plak het script en kies het bij <b>Wijzig widget</b>. Bij <b>Parameter</b> kun je kleur en taal zetten, bijv. <b>nl</b>, <b>dark,nl</b> of <b>light nl</b>.',
       'Lukt kopiëren niet? Gebruik <b>Copy by hand</b> en selecteer alles in het tekstvak.']) },
   { id: 'settings', icon: 'settings', title: 'Settings & backup', body: WW_UL([
     'Alle data — taken, notes en hun bestanden — staat <b>alleen op dit apparaat</b>. Maak regelmatig een backup (Export) en importeer die op een ander apparaat.',

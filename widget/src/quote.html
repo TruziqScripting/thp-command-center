@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700&display=swap">
 <style>
-/* THP Daily Pulse widget. Brand: black & white + off-white, Clash Display (headings) + Urbanist (body),
+/* THP Daily Pulse widget. Brand: pure black & white, Clash Display (headings) + Urbanist (body),
    minimalist layout, geometric pulse lines. "Less decoration. More meaning." */
 :root{--display:"Clash Display","Inter Display",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
   --body:Urbanist,Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
@@ -21,7 +21,6 @@
   font-family:var(--body);display:flex;flex-direction:column;padding:18px 20px 16px;
   box-shadow:0 10px 30px rgba(0,0,0,.18);-webkit-font-smoothing:antialiased}
 .thp-quote[data-theme=light]{--bg:#fff;--fg:#000;--sec:rgba(0,0,0,.6);--mute:rgba(0,0,0,.4);--line:rgba(0,0,0,.1);--chip:#f2f2f2;border:1px solid rgba(0,0,0,.08)}
-.thp-quote[data-theme=offwhite]{--bg:#f5f3ee;--fg:#000;--sec:rgba(0,0,0,.6);--mute:rgba(0,0,0,.42);--line:rgba(0,0,0,.1);--chip:#e9e6df}
 .thp-quote[data-size=small]{width:170px;height:170px;padding:14px 15px 13px;border-radius:22px}
 .thp-quote[data-size=medium]{width:364px;height:170px;padding:15px 18px 14px;border-radius:22px}
 .thp-quote[data-size=large]{width:364px;height:382px;padding:18px 20px 16px}
@@ -49,11 +48,11 @@ body.cfg{margin:0;background:#f2f2f2;color:#000;font-family:var(--body);-webkit-
 .cf{max-width:460px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));display:grid;gap:10px}
 .cf-top{display:flex;align-items:center;gap:10px}
 .cf-top>svg{width:30px;height:15px;flex:none}
-.cf-tabs{flex:1;display:flex;gap:3px;padding:3px;background:#e4e4e9;border-radius:12px}
+.cf-tabs{flex:1;display:flex;gap:3px;padding:3px;background:#F2F2F2;border-radius:12px}
 .cf-tabs a{flex:1;display:grid;place-items:center;min-height:44px;border-radius:9px;color:#000;text-decoration:none;font:600 13px var(--body)}
 .cf-tabs a[aria-current]{background:#000;color:#fff}
-.cf-stage{display:flex;align-items:center;justify-content:center;padding:14px 8px;border-radius:20px;background:#e4e4e9}
-.cf-stage.dark{background:#1c1c1e}
+.cf-stage{display:flex;align-items:center;justify-content:center;padding:14px 8px;border-radius:20px;background:#F2F2F2}
+.cf-stage.dark{background:#1C1C1C}
 .cf-card{background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:16px;padding:10px}
 .cf-row{display:grid;grid-template-columns:62px 1fr;align-items:center;gap:8px}
 .cf-row+.cf-row{margin-top:6px}
@@ -65,7 +64,7 @@ body.cfg{margin:0;background:#f2f2f2;color:#000;font-family:var(--body);-webkit-
 .cf-note{margin:8px 2px 0;font-size:11.5px;color:rgba(0,0,0,.5);line-height:1.35}
 .cf-copy{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:50px;border:0;border-radius:14px;background:#000;color:#fff;font:600 16px var(--display);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .cf-copy svg{width:19px;height:19px}
-.cf-copy.ok{background:#00a152}.cf-copy.err{background:#c62828}
+.cf-copy.ok{background:#fff;color:#000;box-shadow:inset 0 0 0 2px #000}.cf-copy.err{background:#1C1C1C}
 .cf-sum{text-align:center;margin:-4px 0 0;font-weight:600;font-size:13px}.cf-sum span{color:rgba(0,0,0,.5);font-weight:500}
 .cf-how{background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:16px;padding:0 12px}
 .cf-how summary{cursor:pointer;min-height:44px;display:flex;align-items:center;padding:0;font:600 13px var(--display);letter-spacing:.04em;text-transform:uppercase;color:rgba(0,0,0,.6)}
@@ -79,7 +78,7 @@ body.cfg{margin:0;background:#f2f2f2;color:#000;font-family:var(--body);-webkit-
 .cf-copy:active,.seg button:active,.cf-tabs a:active{transform:scale(.98)}
 @media (prefers-reduced-motion:reduce){.cf-card,.cf-how,.cf-copy,.seg button,.cf-tabs a{transition:none}.cf-card:hover,.cf-how:hover,.cf-copy:active,.seg button:active,.cf-tabs a:active{transform:none}}
 /* THP dialog/toast fallback (shared ui.js API) — dark sheet on phones, modal on wider screens */
-.thp-dialog{box-sizing:border-box;width:min(92vw,420px);max-width:none;max-height:90vh;margin:auto;padding:0;border:1px solid rgba(255,255,255,.12);border-radius:22px;background:#0d0d0d;color:#fff;box-shadow:0 24px 48px rgba(0,0,0,.45);font:500 15px/1.45 Urbanist,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;overflow:auto}
+.thp-dialog{box-sizing:border-box;width:min(92vw,420px);max-width:none;max-height:90vh;margin:auto;padding:0;border:1px solid rgba(255,255,255,.12);border-radius:22px;background:#000000;color:#fff;box-shadow:0 24px 48px rgba(0,0,0,.45);font:500 15px/1.45 Urbanist,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;overflow:auto}
 .thp-dialog::backdrop{background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 .thp-dialog__box{padding:22px 20px 18px}
 .thp-dialog__eyebrow{margin:0 0 6px;font:600 11px Urbanist,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.55)}
@@ -89,7 +88,7 @@ body.cfg{margin:0;background:#f2f2f2;color:#000;font-family:var(--body);-webkit-
 .thp-dialog__btn{flex:1 1 0;min-width:0;min-height:48px;padding:0 12px;border-radius:14px;border:1px solid rgba(255,255,255,.22);background:transparent;color:#fff;font:600 15px "Clash Display",Urbanist,system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .16s ease,background-color .16s ease,border-color .16s ease}
 .thp-dialog__btn--primary{background:#fff;border-color:#fff;color:#000}
 .thp-dialog__btn--danger{background:#c62828;border-color:#c62828;color:#fff}
-@media (hover:hover){.thp-dialog__btn:hover{border-color:#fff}.thp-dialog__btn--danger:hover{background:#d93636;border-color:#d93636}}
+@media (hover:hover){.thp-dialog__btn:hover{border-color:#fff}.thp-dialog__btn--danger:hover{filter:brightness(1.1)}}
 .thp-dialog__btn:active{transform:scale(.98)}
 .thp-dialog__btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .thp-dialog[open]{animation:thpDlgIn .2s ease}
@@ -98,7 +97,7 @@ body.cfg{margin:0;background:#f2f2f2;color:#000;font-family:var(--body);-webkit-
 @media (prefers-reduced-motion:reduce){.thp-dialog[open]{animation:none}.thp-dialog__btn{transition:none}.thp-dialog__btn:active{transform:none}}
 .thp-dialog__input{box-sizing:border-box;width:100%;min-height:48px;margin-top:14px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,.22);background:#000;color:#fff;font:500 16px Urbanist,system-ui,sans-serif}
 .thp-dialog__input:focus{outline:2px solid #fff;outline-offset:1px}
-.thp-toast{position:fixed;left:50%;bottom:max(20px,calc(12px + env(safe-area-inset-bottom)));z-index:1000;transform:translateX(-50%);max-width:calc(100vw - 32px);padding:12px 18px;border-radius:14px;background:#0d0d0d;color:#fff;border:1px solid rgba(255,255,255,.12);box-shadow:0 12px 30px rgba(0,0,0,.35);font:600 14px Urbanist,system-ui,sans-serif;animation:thpDlgIn .2s ease;transition:opacity .25s}
+.thp-toast{position:fixed;left:50%;bottom:max(20px,calc(12px + env(safe-area-inset-bottom)));z-index:1000;transform:translateX(-50%);max-width:calc(100vw - 32px);padding:12px 18px;border-radius:14px;background:#000000;color:#fff;border:1px solid rgba(255,255,255,.12);box-shadow:0 12px 30px rgba(0,0,0,.35);font:600 14px Urbanist,system-ui,sans-serif;animation:thpDlgIn .2s ease;transition:opacity .25s}
 .thp-toast.out{opacity:0}
 @media (prefers-reduced-motion:reduce){.thp-toast{animation:none;transition:none}}
 html.bare .cf>*:not(.cf-stage){display:none}
@@ -110,7 +109,7 @@ html.bare body,html.bare .cf,html.bare .cf-stage{background:none!important;paddi
 <main class="cf">
   <div class="cf-top"><svg viewBox="127.92 278.66 84.16 42.68" fill="currentColor" role="img" aria-label="THP – The Heart Pulse"><use href="#tqMarkPaths"/></svg><nav class="cf-tabs" aria-label="Widgets"><a href="./quote.html" aria-current="page">Daily Pulse</a><a href="../#/widget" data-t="tasksTab"></a></nav></div>
   <div class="cf-stage" id="cfStage">
-<!-- The widget. Options via URL: ?size=small|medium|large  &theme=auto|dark|light|offwhite  &lang=en|nl  &date=YYYY-MM-DD  &bare -->
+<!-- The widget. Options via URL: ?size=small|medium|large  &theme=auto|dark|light  &lang=en|nl  &date=YYYY-MM-DD  &bare -->
 <article class="thp-quote" id="thpQuote" data-size="large" data-theme="dark" aria-live="polite">
   <header class="tq-head">
     <svg class="tq-mark" viewBox="127.92 278.66 84.16 42.68" fill="currentColor" role="img" aria-label="THP – The Heart Pulse"><use href="#tqMarkPaths"/></svg>
@@ -132,7 +131,7 @@ html.bare body,html.bare .cf,html.bare .cf-stage{background:none!important;paddi
   </div>
   <section class="cf-card" aria-label="Options">
     <div class="cf-row"><span class="cf-label" id="lbLang" data-t="lang"></span><div class="seg" role="radiogroup" aria-labelledby="lbLang" data-opt="lang"><button type="button" role="radio" data-v="en">English</button><button type="button" role="radio" data-v="nl">Nederlands</button></div></div>
-    <div class="cf-row"><span class="cf-label" id="lbTheme" data-t="theme"></span><div class="seg" role="radiogroup" aria-labelledby="lbTheme" data-opt="theme"><button type="button" role="radio" data-v="auto">Auto</button><button type="button" role="radio" data-v="dark">Dark</button><button type="button" role="radio" data-v="light">Light</button><button type="button" role="radio" data-v="offwhite">Off-white</button></div></div>
+    <div class="cf-row"><span class="cf-label" id="lbTheme" data-t="theme"></span><div class="seg" role="radiogroup" aria-labelledby="lbTheme" data-opt="theme"><button type="button" role="radio" data-v="auto">Auto</button><button type="button" role="radio" data-v="dark">Dark</button><button type="button" role="radio" data-v="light">Light</button></div></div>
     <div class="cf-row"><span class="cf-label" id="lbSize" data-t="size"></span><div class="seg" role="radiogroup" aria-labelledby="lbSize" data-opt="size"><button type="button" role="radio" data-v="small">S</button><button type="button" role="radio" data-v="medium">M</button><button type="button" role="radio" data-v="large">L</button></div></div>
     <p class="cf-note"><span data-t="autoNote"></span> <span data-t="sizeNote"></span></p>
   </section>
@@ -164,7 +163,7 @@ html.bare body,html.bare .cf,html.bare .cf-stage{background:none!important;paddi
           sizeNote: 'Preview size only — on your iPhone you pick the size when you place the widget.',
           copy: 'Copy my script', ok: 'Copied ✓ — paste it in Scriptable', err: 'Copy failed — try again', loading: 'Loading script…',
           sum: 'Script', install: 'Install in Scriptable',
-          names: { en: 'English', nl: 'Dutch', auto: 'Auto', dark: 'Dark', light: 'Light', offwhite: 'Off-white' },
+          names: { en: 'English', nl: 'Dutch', auto: 'Auto', dark: 'Dark', light: 'Light' },
           steps: ['Open the free <b>Scriptable</b> app, tap <b>+</b>, name the script <b>THP-Quote</b> and paste.',
                   'Run it once to see a preview.',
                   'Long-press your home screen → <b>+</b> → <b>Scriptable</b> → choose a size → <b>Edit widget</b> → Script: <b>THP-Quote</b>.'] },
@@ -173,13 +172,13 @@ html.bare body,html.bare .cf,html.bare .cf-stage{background:none!important;paddi
           sizeNote: 'Formaat alleen voor de preview — op je iPhone kies je de maat bij het plaatsen van de widget.',
           copy: 'Kopieer mijn script', ok: 'Gekopieerd ✓ — plak het in Scriptable', err: 'Kopiëren mislukt — probeer opnieuw', loading: 'Script laden…',
           sum: 'Script', install: 'Installeren in Scriptable',
-          names: { en: 'Engels', nl: 'Nederlands', auto: 'Auto', dark: 'Dark', light: 'Light', offwhite: 'Off-white' },
+          names: { en: 'Engels', nl: 'Nederlands', auto: 'Auto', dark: 'Dark', light: 'Light' },
           steps: ['Open de gratis app <b>Scriptable</b>, tik op <b>+</b>, noem het script <b>THP-Quote</b> en plak.',
                   'Draai het één keer om de preview te zien.',
                   'Houd je beginscherm ingedrukt → <b>+</b> → <b>Scriptable</b> → kies een formaat → <b>Wijzig widget</b> → Script: <b>THP-Quote</b>.'] }
   };
   var STEP = 37; /* coprime with 50 → every quote shows exactly once per 50-day cycle, neighbours differ */
-  var OPTS = { lang: ['en', 'nl'], theme: ['auto', 'dark', 'light', 'offwhite'], size: ['small', 'medium', 'large'] };
+  var OPTS = { lang: ['en', 'nl'], theme: ['auto', 'dark', 'light'], size: ['small', 'medium', 'large'] };
   var DEFAULTS = { lang: 'en', theme: 'dark', size: 'large' };
   var STORE = 'thp-dailypulse-v1';
   var p = new URLSearchParams(location.search), bare = p.has('bare');
@@ -187,9 +186,11 @@ html.bare body,html.bare .cf,html.bare .cf-stage{background:none!important;paddi
 
   /* Options: URL first (shareable), then the last choice on this device, then defaults */
   var saved = {}; try { saved = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) {}
+  if (/^off/.test(saved.theme || '')) saved.theme = 'light'; /* off-white retired → white */
   var state = {};
   Object.keys(OPTS).forEach(function (k) {
     var v = (p.get(k) || '').toLowerCase();
+    if (k === 'theme' && /^off/.test(v)) v = 'light'; /* off-white retired */
     state[k] = OPTS[k].indexOf(v) >= 0 ? v : (!bare && OPTS[k].indexOf(saved[k]) >= 0 ? saved[k] : DEFAULTS[k]);
   });
 

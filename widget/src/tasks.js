@@ -4,13 +4,13 @@
 // Sizes: small, medium, large + lock screen (circular, rectangular, inline). Refreshes about every 15 min.
 // Optional widget Parameter (Edit widget → Parameter) overrides the options below, words in any order,
 //   separated by a space, comma, semicolon or slash:
-//   colour auto|dark|light|offwhite · language en|nl · list all|due|active · a number 2–6 (tasks in the list)
-//   · notes|nonotes (large widget).  Examples: "nl"  "dark,nl"  "offwhite due 5"  "active nonotes"
+//   colour auto|dark|light · language en|nl · list all|due|active · a number 2–6 (tasks in the list)
+//   · notes|nonotes (large widget).  Examples: "nl"  "dark,nl"  "light due 5"  "active nonotes"
 
 const DEVICE_KEY = ""; // filled in by the THP app; keep it private
 
 // Your options (filled in by the THP app's widget configurator; a widget Parameter still overrides them)
-const DEFAULT_THEME = "auto"; // "auto" (follows iPhone light/dark) | "dark" | "light" | "offwhite"
+const DEFAULT_THEME = "auto"; // "auto" (follows iPhone light/dark) | "dark" | "light"
 const DEFAULT_LANG = "en";    // "en" | "nl"
 const DEFAULT_LIST = "all";   // "all" open tasks | "due" only tasks with a deadline | "active" In Progress + Review
 const DEFAULT_TASKS = 4;      // tasks in the list: 2–6 on large (medium shows up to 3, small 1)

@@ -7,12 +7,12 @@ const markImage = () => Image.fromData(Data.fromBase64String(MARK));
 // Defaults + widget Parameter → options. Colour and language words are shared; extra(word, o) handles the rest.
 function parseOpts(raw, o, extra) {
   const t = String(o.theme).toLowerCase();
-  o.theme = ["dark", "light", "offwhite"].includes(t) ? t : "auto";
+  o.theme = ["dark", "light"].includes(t) ? t : ["offwhite", "off-white", "off"].includes(t) ? "light" : "auto"; // off-white retired → white
   o.lang = String(o.lang).toLowerCase() === "nl" ? "nl" : "en";
   String(raw || "").toLowerCase().split(/[\s,;\/|]+/).forEach(w => {
     if (["auto", "system"].includes(w)) o.theme = "auto";
-    else if (["dark", "light", "offwhite"].includes(w)) o.theme = w;
-    else if (["off-white", "off"].includes(w)) o.theme = "offwhite";
+    else if (["dark", "light"].includes(w)) o.theme = w;
+    else if (["offwhite", "off-white", "off"].includes(w)) o.theme = "light"; // old Parameter words keep working
     else if (["nl", "nederlands", "dutch"].includes(w)) o.lang = "nl";
     else if (["en", "english", "engels"].includes(w)) o.lang = "en";
     else if (extra) extra(w, o);
@@ -20,13 +20,12 @@ function parseOpts(raw, o, extra) {
   return o;
 }
 
-// THP colours: auto follows iPhone light/dark; dark, light and off-white are fixed.
+// THP colours, pure black & white: auto follows iPhone light/dark; dark and light are fixed. Neutrals #F2F2F2 / #1C1C1C.
 function palette(theme) {
   const C = (h, a) => new Color(h, a), D = (l, d) => Color.dynamic(l, d);
   const fixed = (bg, fg, chip) => ({ BG: C(bg), FG: C(fg), SEC: C(fg, 0.6), MUTE: C(fg, 0.42), TRACK: C(fg, fg === "#FFFFFF" ? 0.16 : 0.08), CHIP: C(chip) });
   if (theme === "dark") return fixed("#000000", "#FFFFFF", "#1C1C1C");
   if (theme === "light") return fixed("#FFFFFF", "#000000", "#F2F2F2");
-  if (theme === "offwhite") return fixed("#F5F3EE", "#000000", "#E9E6DF");
   return { BG: D(C("#FFFFFF"), C("#000000")), FG: D(C("#000000"), C("#FFFFFF")), SEC: D(C("#000000", 0.6), C("#FFFFFF", 0.62)),
     MUTE: D(C("#000000", 0.4), C("#FFFFFF", 0.42)), TRACK: D(C("#000000", 0.08), C("#FFFFFF", 0.16)), CHIP: D(C("#F2F2F2"), C("#1C1C1C")) };
 }

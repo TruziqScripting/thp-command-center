@@ -40,12 +40,12 @@ Home-screen (small / medium / large) and lock-screen widgets via the free iOS ap
 | Option | Values | Default |
 |---|---|---|
 | Language | `en`, `nl` | `en` |
-| Colour | `auto` (follows iPhone light/dark), `dark`, `light`, `offwhite` | `auto` |
+| Colour | `auto` (follows iPhone light/dark), `dark`, `light` (pure black & white; old `offwhite` = `light`) | `auto` |
 | List | `all` open tasks, `due` (only tasks with a deadline), `active` (In Progress + Review) | `all` |
 | Tasks in the list | `2`–`6`. Large shows up to 4 with notes and up to 6 without; medium shows up to 3; small shows 1 | `4` |
 | Notes | on / off (large widget) | on |
 
-The counts always cover all open tasks. The widget **Parameter** in Scriptable still overrides the options, using words in any order, e.g. `dark,nl`, `offwhite due 5`, `active nonotes`.
+The counts always cover all open tasks. The widget **Parameter** in Scriptable still overrides the options, using words in any order, e.g. `dark,nl`, `light due 5`, `active nonotes`.
 
 Script: [`widget/THP-Widget.js`](widget/THP-Widget.js) (hosted at `/widget/THP-Widget.js`, without a key).
 **Sync (opt-in):** while the app is open, a compact snapshot (task titles, status, deadline; latest 5 note titles — no descriptions, note text or files) is upserted to the `widget_snapshots` table in the free Supabase project, keyed by a random 192-bit device key. Row Level Security only lets a request with that same key (header `x-widget-key`) read or write the row. Turning sync off deletes the row. See `supabase/migrations/20261130_widget_snapshots.sql`.
@@ -59,7 +59,7 @@ One quote a day from **PROJECT THP — 50 Official Quotes v1.0** (English verbat
 |---|---|---|
 | `lang` | `en`, `nl` | `en` |
 | `size` | `small`, `medium`, `large` | `large` |
-| `theme` | `dark`, `light`, `offwhite`, `auto` (follows the device) | `dark` |
+| `theme` | `dark`, `light`, `auto` (follows the device) | `dark` |
 | `date` | `YYYY-MM-DD` (preview another day) | today |
 | `bare` | (no value) hides the option links and page background, for embedding in an `<iframe>` | off |
 
@@ -69,9 +69,9 @@ Example: `widget/quote.html?lang=nl&size=medium&theme=light`.
 1. In Scriptable: **+** → name it `THP-Quote` → paste the script → run once.
 2. Add a Scriptable widget → **Edit widget → Script: THP-Quote**.
 3. Optional **Parameter**: colour and/or language in any order, separated by a space, comma, semicolon or `/`. Case doesn't matter.
-   - Colour: `light`, `dark`, `offwhite`. If you leave it empty, the widget follows iPhone light/dark mode.
+   - Colour: `light`, `dark` (pure black & white; the old `offwhite` now shows white). If you leave it empty, the widget follows iPhone light/dark mode.
    - Language: `en` or `nl` (`english`, `nederlands`, `dutch` also work). Default is `en`.
-   - Examples: `nl`, `dark,nl`, `offwhite nl`, `en dark`.
+   - Examples: `nl`, `dark,nl`, `light nl`, `en dark`.
 
 In Dutch, the quotes, theme labels and date are localised. "DAILY PULSE", the tagline and the brand terms Moment / Shock / Pulse stay English on purpose.
 
