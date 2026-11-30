@@ -11,6 +11,14 @@ Object.assign(ICON, {
   up: '<path d="M6.5 14.5 12 9l5.5 5.5"/>',
   down2: '<path d="M6.5 9.5 12 15l5.5-5.5"/>',
   pen: '<path d="M4.5 19.5h4l10.2-10.2a2.1 2.1 0 0 0-3-3L5.5 16.5z"/><path d="M13.8 8.2l3 3M13 19.5h6.5"/>',
+  lock: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
+  users: '<circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.6-3.2 3-5 6-5s5.4 1.8 6 5"/><path d="M15.5 5.2a3 3 0 0 1 0 5.6M17.5 14.8c1.8.6 3 2.2 3.4 4.7"/>',
+  cloud: '<path d="M7 18.5h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 9.1 4.7 4.7 0 0 0 7 18.5z"/>',
+  logout: '<path d="M14 4.5H6.5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1H14M10.5 12H20M16.5 8.5 20 12l-3.5 3.5"/>',
+  eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+  eyeoff: '<path d="M4 4l16 16M9.9 5.8A9.6 9.6 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-2.6 3.4M6.3 7.6A16 16 0 0 0 2.5 12S6 18.5 12 18.5a9 9 0 0 0 4-.9"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+  mega: '<path d="M4 10v4h3l7 4V6L7 10zM17.5 9a4 4 0 0 1 0 6"/>',
+  upload: '<path d="M12 15.5v-11M7.5 9 12 4.5 16.5 9"/><path d="M4 15.5v3A2 2 0 0 0 6 20.5h12a2 2 0 0 0 2-2v-3"/>',
   apps: '<rect x="4" y="4" width="6" height="6" rx="1.8"/><rect x="14" y="4" width="6" height="6" rx="1.8"/><rect x="4" y="14" width="6" height="6" rx="1.8"/><rect x="14" y="14" width="6" height="6" rx="1.8"/>'
 });
 const OS_KEY = 'thp-os-v1';
@@ -33,7 +41,7 @@ function osHide(id, hide) { const s = osLoad(), h = new Set(s.hidden || []); hid
 
 /* Lazy add-on code: heavy add-ons load on first open (all are precached by the SW for offline). */
 const THP_V = ((document.currentScript && /[?&]v=(\w+)/.exec(document.currentScript.src)) || [])[1] || '';
-const LAZY = { convert: ['convert.js'], dl: ['convert.js', 'dl.js'], kb: ['kb.js'], werkwijze: ['convert.js', 'dl.js', 'werkwijze.js'] };
+const LAZY = { convert: ['convert.js'], dl: ['convert.js', 'dl.js'], kb: ['kb.js'], werkwijze: ['convert.js', 'dl.js', 'werkwijze.js'], leden: ['leden.js'] };
 const _lz = {}, LZ = {};
 function thpLoad(src) {
   return _lz[src] || (_lz[src] = new Promise((ok, no) => { const s = document.createElement('script'); s.src = src + (THP_V ? '?v=' + THP_V : ''); s.async = false;
@@ -62,6 +70,8 @@ function osModule(h) {
 function osParent(mod, h) {
   if (mod.reader || mod.id === 'home' || /^#\/doc\//.test(h)) return null;
   if (/^#\/convert\/\w/.test(h)) return { href: '#/convert', label: 'Converter' };
+  if (/^#\/leden\/m\//.test(h)) return { href: '#/leden', label: 'Leden' };
+  if (/^#\/cloud\/./.test(h)) return { href: '#/cloud', label: 'Cloud' };
   if (mod.id === 'widget') return { href: '#/m/14', label: 'Settings' };
   if (/^#\/werkwijze\/widget/.test(h)) return { href: '#/widget', label: 'Widget' };
   if (mod.id === 'werkwijze') return { href: '#/m/14', label: 'Settings' };

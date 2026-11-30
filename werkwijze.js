@@ -6,7 +6,7 @@ const WW_UL = items => `<ul class="ww-ul">${items.map(x => `<li>${x}</li>`).join
 const WW_SECTIONS = () => [
   { id: 'home', icon: 'apps', title: 'Home', body: WW_UL([
     'Home is het startscherm met al je apps. Tik op een tegel om de app te openen.',
-    'Home heeft twee secties: <b>Apps</b> (Command Center, Docs, Tasks, Files, Widget, Settings) en <b>Add-ons</b> (Notes, Pulse AI, Converter, Downloader, Academy). Nieuwe apps komen automatisch in de juiste sectie.',
+    'Home heeft twee secties: <b>Apps</b> (Command Center, Docs, Tasks, Files, Widget, Settings) en <b>Add-ons</b> (Notes, Pulse AI, Converter, Downloader, THP Academy). Nieuwe apps komen automatisch in de juiste sectie.',
     'Bovenaan staan de datum en je live cijfers: open taken, te laat of vandaag, notes en docs. Tik op een cijfer om die lijst te openen.',
     '<b>Edit</b>: sleep ≡ of gebruik ↑ ↓ om de volgorde binnen een sectie te wijzigen. Zet een app uit om hem van Home te verbergen — hij blijft in het ☰ menu. <b>Reset to default</b> zet alles terug.',
     'Kleine regels onder een tegel zijn live waarden (bijv. aantal notes, “Sync on”).']) },
@@ -79,6 +79,13 @@ const WW_SECTIONS = () => [
     'De regel onder Data & backup toont het aantal records, notes, bestanden en de gebruikte opslag.',
     'Theme: kies je eigen merkkleuren. Wijzigingen gelden direct en worden op dit apparaat bewaard.',
     'Archive: historische informatie (module 14).']) },
+  { id: 'leden', icon: 'users', title: 'Leden (admin)', body: WW_UL([
+    'Log in met je THP-account (wachtwoord, of een code per e-mail). Alleen accounts met de rol <b>admin</b> krijgen toegang.',
+    'Bovenaan: totaal leden, betaald, actief in 7 dagen en nieuw in 7 dagen.',
+    '<b>Leden</b>: zoeken en filteren op rol, pijler en plan. Tik op een lid voor details: rol en lidmaatschap wijzigen, habit-reeksen en aantallen. Inhoud van notes, to-do’s en THP Tools blijft privé; je ziet alleen aantallen.',
+    '<b>Feed</b>: post naar de hele community of één pijler, eventueel als aankondiging of vastgezet.',
+    '<b>Moderatie</b>: posts en reacties verbergen, tonen of verwijderen; chatberichten verwijderen.',
+    '<b>Verzoeken</b>: verwijderverzoeken van leden. <b>Sluiten</b> haalt alleen het verzoek weg; het account zelf verwijder je in Supabase.']) },
   ...(typeof ACADEMY_WW === 'function' ? [ACADEMY_WW()] : [])
 ];
 function viewWerkwijze() {

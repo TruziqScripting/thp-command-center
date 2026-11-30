@@ -117,6 +117,14 @@ The app is now a small **OS / launcher** (`#/home`): status bar, glance card, ap
   - YouTube, TikTok, Instagram, Facebook, Vimeo, SoundCloud → "Video niet beschikbaar" + thumbnail/cover saved as JPG. No protection circumvention.
 - `supabase/functions/thp-media` v3: returns `media` (real files), `images` (thumbnails/covers) and `videoBlocked`.
 
+## v37 — Leden (admin) + THP Academy structure
+
+- New core app **Leden** (`leden.js`, lazy): admin-only members dashboard on the THP member database. KPIs from `rpc('admin_stats')`, member list from `rpc('admin_members')` (search; filter by role, pillar, plan), member detail with `rpc('admin_member_progress')` (THP Tools counts per tool, habit streaks and checks, to-do/note counts — never content), role/membership/membership_until via `PATCH profiles`, feed composer (`feed_posts`, whole community or one pillar, announcement/pinned), moderation (hide/unhide/delete posts and comments, delete chat messages) and the deletion-request queue.
+- `sb.js`: one small Supabase client (auth session, REST, RPC, Storage incl. resumable uploads) shared as `window.THP_SB`; `auth.js`: the sign-in form (password, e-mail code, reset link). Session persists in localStorage. Publishable key only.
+- THP Academy is now the parent: its tile opens **Courses** (empty until the course tables exist) and **THP Tools** (the 6 former Academy tools). Internal ids and data keys are unchanged.
+- Includes THP Widget's 50 official Daily Pulse quotes (branch `feat/official-quotes`).
+- SW `thp-cc-v37`, all assets `?v=37`.
+
 ## v36 — THP Academy add-on
 
 - THP Tools' Academy add-on (`academy/`): one **Academy** tile under Add-ons, 6 sub-tools with `parent: 'academy'` (Pulse Mapping, Challenges, Moment Timeline, Trigger Journal, Story Reflection, Daily Reflection). A small stub always loads; `academy.min.js`/`.min.css` load on the first visit to `#/academy` (still precached for offline use). Data lives in `state.academy` (included in Export/backup). See `academy/README.md`.

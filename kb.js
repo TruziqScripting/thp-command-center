@@ -30,10 +30,10 @@ function corpus() {
   { const ac = window.ACADEMY ? ACADEMY.data() : state.academy, SKIP = /^(id|created|updated|links|momentId|x|y|intensity|level|v)$/, flat = o => Object.entries(o || {}).filter(([k]) => !SKIP.test(k)).map(([, v]) => v).flatMap(v => typeof v === 'string' ? [v] : Array.isArray(v) ? v.flatMap(x => typeof x === 'string' ? [x] : x && typeof x === 'object' ? flat(x) : []) : v && typeof v === 'object' ? flat(v) : []);
     if (ac) {
       [['maps', 'map', 'Pulse Mapping'], ['moments', 'timeline', 'Moment Timeline'], ['triggers', 'triggers', 'Trigger Journal'], ['stories', 'story', 'Story Reflection']].forEach(([k, r, n]) => (ac[k] || []).forEach(x =>
-        add('academy', '#/academy/' + r + (r === 'map' || r === 'story' ? '/' + x.id : ''), x.title || x.situation || n, flat(x).join('. '), 'Academy · ' + n)));
-      Object.entries(ac.daily || {}).forEach(([d, x]) => add('academy', '#/academy/daily/' + d, 'Daily Reflection ' + d, flat(x).join('. '), 'Academy · Daily Reflection'));
+        add('academy', '#/academy/' + r + (r === 'map' || r === 'story' ? '/' + x.id : ''), x.title || x.situation || n, flat(x).join('. '), 'THP Tools · ' + n)));
+      Object.entries(ac.daily || {}).forEach(([d, x]) => add('academy', '#/academy/daily/' + d, 'Daily Reflection ' + d, flat(x).join('. '), 'THP Tools · Daily Reflection'));
     }
-    if (window.ACADEMY && typeof ACADEMY.chAll === 'function') ACADEMY.chAll().forEach(c => add('academy', '#/academy/challenges', c.title, [c.text, c.vraag, c.cat].filter(Boolean).join('. '), 'Academy · Challenge'));
+    if (window.ACADEMY && typeof ACADEMY.chAll === 'function') ACADEMY.chAll().forEach(c => add('academy', '#/academy/challenges', c.title, [c.text, c.vraag, c.cat].filter(Boolean).join('. '), 'THP Tools · Challenge'));
   }
   PILLARS.forEach(p => add('pillar', p.id, p.name, `${p.sub}. Module ${p.module}.`, 'Pillar'));
   MODULES.forEach(m => add('module', m.id, `${m.id} · ${m.name}`, `${m.fn}. ${m.desc}`, 'Module'));
@@ -59,7 +59,7 @@ function snippetOf(d, q) {
   const st = Math.max(0, (pos < 0 ? 0 : pos) - 140); return (st ? '…' : '') + t.slice(st, st + 420) + '…';
 }
 
-const TYPE_LABEL = { academy: 'Academy', doc: 'Doc', knowledge: 'Knowledge', note: 'Note', project: 'Project', task: 'Task', file: 'File', item: 'Item', pillar: 'Pillar', module: 'Module', brand: 'Brand' };
+const TYPE_LABEL = { academy: 'THP Tools', doc: 'Doc', knowledge: 'Knowledge', note: 'Note', project: 'Project', task: 'Task', file: 'File', item: 'Item', pillar: 'Pillar', module: 'Module', brand: 'Brand' };
 const TYPE_ICON = { academy: 'academy', doc: 'doc', knowledge: 'knowledge', note: 'note', project: 'projects', task: 'tasks', file: 'files', item: 'layers', pillar: 'eco', module: 'grid', brand: 'brand' };
 function openSource(s) {
   if (!s) return;

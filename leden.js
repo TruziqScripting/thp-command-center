@@ -1,0 +1,156 @@
+/* THP OS · Leden: admin members dashboard on the THP member database (Supabase, via THP_SB; admin only via RLS/RPC).
+   Private member content (notes, to-dos, Academy entries) is never read — only counts from admin RPCs. */
+'use strict';
+const LD = { tab: 'members', q: '', role: '', pillar: '', mem: '', members: null, stats: null, err: '', prog: {}, mod: 'posts', posts: null, comments: null, chats: null, dels: null, busy: false, draft: { body: '', pillar: '', announcement: false, pinned: false }, msg: '' };
+const LD_PILLARS = ['Academy', 'Lifestyle', 'Movement', 'Apparel'], LD_ROLES = ['lid', 'leader', 'admin'], LD_TOOLS = { map: 'Pulse Mapping', moment: 'Moment Timeline', trigger: 'Trigger Journal', story: 'Story Reflection', daily: 'Daily Reflection', challenge: 'Challenges' };
+const ldAgo = t => { if (!t) return '—'; const s = (Date.now() - new Date(t)) / 1000; return s < 3600 ? Math.max(1, Math.round(s / 60)) + 'm' : s < 86400 ? Math.round(s / 3600) + 'u' : s < 86400 * 60 ? Math.round(s / 86400) + 'd' : new Date(t).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: '2-digit' }); };
+const ldDate = t => t ? new Date(t).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+const ldName = m => m ? (m.display_name || (m.email || '').split('@')[0] || 'Lid') : 'Lid';
+const ldErr = e => { const m = String(e && e.message || e); return /admin only|42501|permission/i.test(m) ? 'Geen admin-rechten voor deze gegevens.' : /failed to fetch|network/i.test(m) ? 'Geen verbinding.' : m; };
+async function ldLoad(force) {
+  if (LD.busy || (!force && LD.members)) return;
+  LD.busy = true; LD.err = '';
+  try { [LD.members, LD.stats] = await Promise.all([THP_SB.rpc('admin_members'), THP_SB.rpc('admin_stats')]); }
+  catch (e) { LD.err = ldErr(e); LD.members = LD.members || []; }
+  LD.busy = false; render();
+}
+async function ldTab(force) {
+  try {
+    if (LD.tab === 'mod') {
+      const k = LD.mod; if (!force && LD[k]) return;
+      const q = { posts: 'feed_posts?select=id,body,pillar,hidden,announcement,pinned,created_at,member_id,author:profiles!feed_posts_member_id_fkey(display_name)&order=pinned.desc,created_at.desc&limit=60',
+        comments: 'feed_comments?select=id,body,hidden,created_at,post_id,author:profiles!feed_comments_member_id_fkey(display_name)&order=created_at.desc&limit=60',
+        chats: 'chat_messages?select=id,body,deleted,created_at,channel:chat_channels!chat_messages_channel_id_fkey(name),author:profiles!chat_messages_member_id_fkey(display_name)&order=created_at.desc&limit=60' }[k];
+      LD[k] = await THP_SB.rest(q);
+    } else if (LD.tab === 'del') { if (!force && LD.dels) return; LD.dels = await THP_SB.rest('deletion_requests?select=member_id,requested_at&order=requested_at.asc'); }
+    else if (LD.tab === 'feed') { if (!force && LD.posts) return; LD.posts = await THP_SB.rest('feed_posts?select=id,body,pillar,hidden,announcement,pinned,created_at,member_id,author:profiles!feed_posts_member_id_fkey(display_name)&order=pinned.desc,created_at.desc&limit=20'); }
+  } catch (e) { LD.err = ldErr(e); const k = LD.tab === 'mod' ? LD.mod : LD.tab === 'del' ? 'dels' : 'posts'; LD[k] = LD[k] || []; }
+  render();
+}
+function ldKpi() {
+  const s = LD.stats || {}, t = (n, l) => `<div class="ts"><b>${n == null ? '–' : n}</b><span>${l}</span></div>`;
+  return `<div class="tc-stats ld-kpi">${t(s.members, 'Leden')}${t(s.paid, 'Betaald')}${t(s.active_7d, 'Actief 7d')}${t(s.new_7d, 'Nieuw 7d')}</div>`;
+}
+function ldTabs() {
+  const n = (LD.members || []).filter(m => m.deletion_requested_at).length;
+  const T = [['members', 'Leden', '#/leden'], ['feed', 'Feed', '#/leden/feed'], ['mod', 'Moderatie', '#/leden/mod'], ['del', 'Verzoeken' + (n ? ` <small>${n}</small>` : ''), '#/leden/del']];
+  return `<div class="chips ld-tabs" role="tablist">${T.map(([k, l, h]) => `<a class="chip" role="tab" href="${h}" aria-selected="${LD.tab === k}">${l}</a>`).join('')}</div>`;
+}
+const ldSel = (k, label, opts) => `<label class="ld-sel"><span class="sr-only">${label}</span><select data-ldf="${k}">${[['', label], ...opts].map(([v, l]) => `<option value="${esc(v)}"${LD[k] === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`;
+function ldList() {
+  const q = LD.q.trim().toLowerCase();
+  const list = (LD.members || []).filter(m => (!q || [m.display_name, m.email].some(x => String(x || '').toLowerCase().includes(q)))
+    && (!LD.role || m.role === LD.role) && (!LD.pillar || (m.pillars || []).includes(LD.pillar)) && (!LD.mem || m.membership === LD.mem));
+  return `<div class="ld-filters"><label class="field ld-q">${ic('search')}<input type="search" id="ldQ" placeholder="Zoek lid" value="${esc(LD.q)}" aria-label="Zoek lid"></label>
+    ${ldSel('role', 'Rol', LD_ROLES.map(r => [r, r]))}${ldSel('pillar', 'Pijler', LD_PILLARS.map(p => [p, p]))}${ldSel('mem', 'Plan', [['free', 'Free'], ['paid', 'Paid']])}</div>
+    <section class="card ld-list">${list.length ? list.map(m => `<a class="ld-row" href="#/leden/m/${esc(m.id)}"><span class="ld-av">${m.avatar_url && /^https:\/\//.test(m.avatar_url) ? `<img src="${esc(m.avatar_url)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : esc(ldName(m).charAt(0).toUpperCase())}</span>
+      <span class="ld-main"><b>${esc(ldName(m))}${m.deletion_requested_at ? ` ${ic('trash', 'ld-flag')}` : ''}</b><small>${esc(m.email || '')}</small>
+      <span class="ld-tags">${badge(m.role || 'lid', m.role === 'admin' ? 'accent' : m.role === 'leader' ? 'white' : 'grey')}${badge(m.membership === 'paid' ? 'Paid' + (m.membership_until ? ' · ' + ldDate(m.membership_until) : '') : 'Free', m.membership === 'paid' ? 'accent' : 'grey')}${(m.pillars || []).map(p => `<span class="ld-pil">${esc(p)}</span>`).join('')}</span></span>
+      <span class="ld-act">${ldAgo(m.last_activity_at)}</span></a>`).join('') : `<div class="empty">${LD.busy ? 'Laden…' : 'Geen leden'}</div>`}</section>`;
+}
+function ldDetail(id) {
+  const m = (LD.members || []).find(x => x.id === id);
+  if (!m) return `<div class="empty">${LD.busy ? 'Laden…' : 'Lid niet gevonden'}</div>`;
+  const p = LD.prog[id];
+  if (p === undefined) { LD.prog[id] = null; THP_SB.rpc('admin_member_progress', { p_member: id }).then(r => { LD.prog[id] = r || {}; render(); }, e => { LD.prog[id] = { err: ldErr(e) }; render(); }); }
+  const kv = (l, v) => `<div class="ld-kv"><span>${l}</span><b>${v}</b></div>`;
+  const ac = p && p.academy ? Object.entries(p.academy) : [];
+  const habits = p && Array.isArray(p.habits) ? p.habits : [];
+  const best = habits.reduce((s, h) => Math.max(s, +h.streak || 0), 0), checks = habits.reduce((s, h) => s + (+h.checks_7d || 0), 0);
+  return `<div class="ld-head"><span class="ld-av lg">${esc(ldName(m).charAt(0).toUpperCase())}</span><div><h1 class="h1">${esc(ldName(m))}</h1><small>${esc(m.email || '')}</small></div></div>
+    ${m.deletion_requested_at ? `<div class="ld-warn">${ic('trash')} Verwijderverzoek · ${ldDate(m.deletion_requested_at)}</div>` : ''}
+    <form class="card card-pad ld-edit" data-ldedit="${esc(m.id)}"><div class="ld-grid3">
+      <label><span>Rol</span><select name="role">${LD_ROLES.map(r => `<option${m.role === r ? ' selected' : ''}>${r}</option>`).join('')}</select></label>
+      <label><span>Lidmaatschap</span><select name="membership">${['free', 'paid'].map(r => `<option value="${r}"${m.membership === r ? ' selected' : ''}>${r === 'paid' ? 'Paid' : 'Free'}</option>`).join('')}</select></label>
+      <label><span>Tot</span><input type="date" name="until" value="${m.membership_until ? String(m.membership_until).slice(0, 10) : ''}"></label></div>
+      <div class="form-acts"><span class="ld-msg" id="ldEditMsg"></span><span class="spacer"></span><button class="btn-primary btn-sm">${ic('check')} Opslaan</button></div></form>
+    <section class="card card-pad"><div class="ld-kvs">${kv('Lid sinds', ldDate(m.joined_at))}${kv('Laatst ingelogd', ldAgo(m.last_sign_in_at))}${kv('Laatst actief', ldAgo(m.last_activity_at))}${kv('Pijlers', esc((m.pillars || []).join(', ') || '—'))}
+      ${kv('Open to-do’s', p && p.todos_open != null ? p.todos_open : m.todos_open)}${kv('Afgerond', p && p.todos_done != null ? p.todos_done : m.todos_done)}${kv('Notes', p && p.notes != null ? p.notes : m.notes)}${kv('Posts', m.feed_posts)}${kv('Chat 7d', m.chat_messages_7d)}${kv('Widget-keys', m.widget_keys_active)}</div></section>
+    <section class="card card-pad">${cardHead('Habits', 'checklist', `<span class="ld-sum">${habits.length} · beste reeks ${best} · ${checks}× 7d</span>`)}
+      ${p === null || p === undefined ? '<div class="empty">Laden…</div>' : p.err ? `<p class="au-err">${esc(p.err)}</p>` : habits.length ? habits.map(h => `<div class="ld-hab"><span>${esc(h.title)}${h.pillar ? ` <small>${esc(h.pillar)}</small>` : ''}</span><b>${+h.streak || 0}d</b><small>${+h.checks_7d || 0}×/7d</small></div>`).join('') : '<div class="empty">Geen habits</div>'}</section>
+    <section class="card card-pad">${cardHead('THP Tools', 'academy', `<span class="ld-sum">${ac.length ? ac.reduce((t, [, n]) => t + +n, 0) : m.academy_entries} · ${p && p.academy_last ? ldAgo(p.academy_last) : '—'}</span>`)}
+      ${ac.length ? `<div class="ld-kvs">${ac.map(([k, n]) => kv(esc(LD_TOOLS[k] || k), n)).join('')}</div>` : `<div class="empty">${p ? 'Geen items' : 'Laden…'}</div>`}</section>`;
+}
+const ldPostRow = (x, mod) => `<div class="ld-post${x.hidden ? ' is-hidden' : ''}"><div class="ld-pm"><b>${esc(x.author && x.author.display_name || 'Lid')}</b><span>${ldAgo(x.created_at)}${x.pillar ? ' · ' + esc(x.pillar) : ''}${x.channel ? ' · #' + esc(x.channel.name || '') : ''}</span>
+  ${x.pinned ? `<span class="badge badge-accent">${ic('pin')}</span>` : ''}${x.announcement ? badge('Aankondiging', 'white') : ''}${x.hidden ? badge('Verborgen', 'grey') : ''}</div>
+  <p class="ld-body">${esc(x.body || '')}</p><div class="ld-acts">${mod === 'chats' ? '' : `<button type="button" class="btn-ghost btn-sm" data-ldm="hide" data-k="${mod}" data-id="${x.id}">${ic(x.hidden ? 'eye' : 'eyeoff')} ${x.hidden ? 'Tonen' : 'Verbergen'}</button>`}
+  ${mod === 'posts' ? `<button type="button" class="btn-ghost btn-sm" data-ldm="pinned" data-k="posts" data-id="${x.id}" aria-pressed="${!!x.pinned}">${ic('pin')} ${x.pinned ? 'Losmaken' : 'Vastzetten'}</button><button type="button" class="btn-ghost btn-sm" data-ldm="announcement" data-k="posts" data-id="${x.id}" aria-pressed="${!!x.announcement}">${ic('mega')} ${x.announcement ? 'Geen aankondiging' : 'Aankondiging'}</button>` : ''}
+  <button type="button" class="btn-ghost btn-sm ld-del" data-ldm="del" data-k="${mod}" data-id="${x.id}">${ic('trash')} Verwijderen</button></div></div>`;
+function ldFeed() {
+  const d = LD.draft;
+  return `<form class="card card-pad ld-comp" data-ldpost><textarea name="body" rows="4" maxlength="5000" placeholder="Bericht" required>${esc(d.body)}</textarea>
+    <div class="ld-cr">${ldSel2('pillar', [['', 'Hele community'], ...LD_PILLARS.map(p => [p, p])], d.pillar)}
+    <label class="ld-sw"><span>Aankondiging</span><span class="switch"><input type="checkbox" name="announcement"${d.announcement ? ' checked' : ''}><i></i></span></label>
+    <label class="ld-sw"><span>Vastzetten</span><span class="switch"><input type="checkbox" name="pinned"${d.pinned ? ' checked' : ''}><i></i></span></label></div>
+    <div class="form-acts"><span class="ld-msg">${esc(LD.msg)}</span><span class="spacer"></span><button class="btn-primary">${ic('share')} Plaatsen</button></div></form>
+    <div class="hub-sec"><span>Recent</span></div><section class="card ld-mod">${LD.posts ? LD.posts.map(x => ldPostRow(x, 'posts')).join('') || '<div class="empty">Geen posts</div>' : '<div class="empty">Laden…</div>'}</section>`;
+}
+const ldSel2 = (name, opts, v) => `<select name="${name}" aria-label="Doelgroep">${opts.map(([k, l]) => `<option value="${esc(k)}"${v === k ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+function ldMod() {
+  const k = LD.mod, list = LD[k];
+  return `<div class="ld-seg" role="tablist">${[['posts', 'Posts'], ['comments', 'Reacties'], ['chats', 'Chat']].map(([v, l]) => `<button type="button" role="tab" aria-selected="${k === v}" data-ldmod="${v}">${l}</button>`).join('')}</div>
+    <section class="card ld-mod">${list ? list.map(x => ldPostRow(x, k)).join('') || '<div class="empty">Leeg</div>' : '<div class="empty">Laden…</div>'}</section>`;
+}
+function ldDels() {
+  const by = id => (LD.members || []).find(m => m.id === id);
+  return `<section class="card ld-list">${LD.dels ? LD.dels.map(d => { const m = by(d.member_id); return `<div class="ld-row"><a class="ld-main" href="#/leden/m/${esc(d.member_id)}"><b>${esc(ldName(m))}</b><small>${esc(m ? m.email : d.member_id)}</small><span class="ld-tags">${badge(ldDate(d.requested_at), 'white')}</span></a>
+    <button type="button" class="btn-ghost btn-sm ld-del" data-ldd="${esc(d.member_id)}">${ic('x')} Sluiten</button></div>`; }).join('') || '<div class="empty">Geen verzoeken</div>' : '<div class="empty">Laden…</div>'}</section>`;
+}
+function viewLeden() {
+  const SB = window.THP_SB, h = location.hash;
+  if (!SB || !SB.session || !SB.isAdmin()) return `<div class="page-head"><h1 class="h1">Leden</h1></div>${authForm('Leden')}`;
+  const mm = h.match(/^#\/leden\/m\/([\w-]+)/);
+  LD.tab = mm ? 'member' : /^#\/leden\/feed/.test(h) ? 'feed' : /^#\/leden\/mod/.test(h) ? 'mod' : /^#\/leden\/del/.test(h) ? 'del' : 'members';
+  ldLoad(); if (LD.tab !== 'members' && LD.tab !== 'member') ldTab();
+  if (mm) return ldDetail(mm[1]);
+  return `<div class="page-head ld-top"><h1 class="h1">Leden</h1><span class="ld-tb"><button type="button" class="icon-btn" data-ldr aria-label="Vernieuwen">${ic('refresh')}</button><button type="button" class="icon-btn" data-ldout aria-label="Uitloggen">${ic('logout')}</button></span></div>${ldKpi()}${ldTabs()}
+    ${LD.err ? `<p class="au-err" role="alert">${esc(LD.err)}</p>` : ''}${LD.tab === 'feed' ? ldFeed() : LD.tab === 'mod' ? ldMod() : LD.tab === 'del' ? ldDels() : ldList()}`;
+}
+/* ---------- events ---------- */
+document.addEventListener('input', e => { if (e.target.id === 'ldQ') { LD.q = e.target.value; const p = e.target.selectionStart; render(); const i = document.getElementById('ldQ'); if (i) { i.focus(); try { i.setSelectionRange(p, p); } catch (er) {} } } });
+document.addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.ldf; if (k) { LD[k] = e.target.value; render(); } });
+document.addEventListener('click', async e => {
+  if (e.target.closest('[data-ldout]')) { if (confirm('Uitloggen?')) { LD.members = LD.stats = null; THP_SB.signOut(); } return; }
+  if (e.target.closest('[data-ldr]')) { LD.members = LD.posts = LD.comments = LD.chats = LD.dels = null; LD.prog = {}; ldLoad(true); return; }
+  const sg = e.target.closest('[data-ldmod]'); if (sg) { LD.mod = sg.dataset.ldmod; render(); ldTab(); return; }
+  const dd = e.target.closest('[data-ldd]');
+  if (dd) { if (!confirm('Verwijderverzoek sluiten? Het account en de gegevens blijven bestaan.')) return;
+    try { await THP_SB.rest('deletion_requests?member_id=eq.' + dd.dataset.ldd, { method: 'DELETE' }); LD.dels = LD.dels.filter(x => x.member_id !== dd.dataset.ldd); const m = (LD.members || []).find(x => x.id === dd.dataset.ldd); if (m) m.deletion_requested_at = null; } catch (er) { LD.err = ldErr(er); } render(); return; }
+  const b = e.target.closest('[data-ldm]'); if (!b) return;
+  const k = b.dataset.k, id = b.dataset.id, act = b.dataset.ldm, table = { posts: 'feed_posts', comments: 'feed_comments', chats: 'chat_messages' }[k];
+  const lists = [LD[k], k === 'posts' ? LD.posts : null].filter(Boolean), x = lists.map(l => l.find(r => r.id === id)).find(Boolean); if (!x) return;
+  try {
+    if (act === 'del') {
+      if (!confirm('Definitief verwijderen?')) return;
+      await THP_SB.rest(`${table}?id=eq.${id}`, { method: 'DELETE' });
+      if (LD[k]) LD[k] = LD[k].filter(r => r.id !== id); if (k === 'posts' && LD.posts) LD.posts = LD.posts.filter(r => r.id !== id);
+    } else {
+      const f = act === 'hide' ? 'hidden' : act, v = !x[f];
+      const r = await THP_SB.rest(`${table}?id=eq.${id}`, { method: 'PATCH', body: { [f]: v }, prefer: 'return=representation' });
+      if (!r || !r.length || r[0][f] !== v) throw new Error('Niet opgeslagen');
+      lists.forEach(l => { const y = l.find(q => q.id === id); if (y) y[f] = v; });
+    }
+  } catch (er) { LD.err = ldErr(er); }
+  render();
+});
+document.addEventListener('submit', async e => {
+  const ed = e.target.closest('[data-ldedit]');
+  if (ed) {
+    e.preventDefault(); const id = ed.dataset.ldedit, msg = document.getElementById('ldEditMsg');
+    const body = { role: ed.role.value, membership: ed.membership.value, membership_until: ed.until.value ? new Date(ed.until.value + 'T23:59:59').toISOString() : null };
+    try {
+      const r = await THP_SB.rest('profiles?id=eq.' + id + '&select=id,role,membership,membership_until', { method: 'PATCH', body, prefer: 'return=representation' });
+      const row = r && r[0]; if (!row || row.role !== body.role || row.membership !== body.membership) throw new Error('Niet opgeslagen');
+      Object.assign((LD.members || []).find(x => x.id === id) || {}, row); THP_SB.rpc('admin_stats').then(s => { LD.stats = s; }, () => {});
+      if (msg) { msg.textContent = '✓ Opgeslagen'; msg.className = 'ld-msg ok'; }
+    } catch (er) { if (msg) { msg.textContent = ldErr(er); msg.className = 'ld-msg err'; } }
+    return;
+  }
+  const pf = e.target.closest('[data-ldpost]'); if (!pf) return;
+  e.preventDefault();
+  const d = { body: pf.body.value.trim(), pillar: pf.pillar.value || null, announcement: pf.announcement.checked, pinned: pf.pinned.checked };
+  LD.draft = { ...d, pillar: d.pillar || '' }; if (!d.body) return;
+  try { const r = await THP_SB.rest('feed_posts?select=id,body,pillar,hidden,announcement,pinned,created_at,member_id', { method: 'POST', body: d, prefer: 'return=representation' });
+    LD.draft = { body: '', pillar: '', announcement: false, pinned: false }; LD.msg = '✓ Geplaatst'; LD.posts = null; LD.feed = null; ldTab(true); setTimeout(() => { LD.msg = ''; }, 3000); void r;
+  } catch (er) { LD.msg = ldErr(er); render(); }
+});

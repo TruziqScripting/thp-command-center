@@ -1,4 +1,4 @@
-/* THP Academy Tools: 01 Pulse Mapping · 02 Challenges · 03 Moment Timeline · 04 Pulse Trigger Journal · 05 Story Reflection · 06 Daily Reflection.
+/* THP Tools (onder THP Academy): 01 Pulse Mapping · 02 Challenges · 03 Moment Timeline · 04 Pulse Trigger Journal · 05 Story Reflection · 06 Daily Reflection.
    Self-contained: gebruikt alleen window.ACADEMY_HOST (opslag, render, modal, iconen/escape) en ACADEMY_DATA. Exporteert window.ACADEMY. */
 (() => {
 'use strict';
@@ -58,7 +58,7 @@ const tally = (arr, key) => { const m = {}; arr.forEach(x => [].concat(x[key]).f
 const rm = (arr, x) => { const i = arr.indexOf(x); if (i >= 0) arr.splice(i, 1); };
 const pct = (n, of) => of ? Math.round(n / of * 100) : 0;
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-const head = (icon, nr, title, sub = '') => `<div class="page-head app-head"><div class="eyebrow">${ic(icon)} THP Academy · ${nr}${sub && ' · ' + esc(sub)}</div><h1 class="h1">${esc(title)}</h1></div>`;
+const head = (icon, nr, title, sub = '') => `<div class="page-head app-head"><div class="eyebrow">${ic(icon)} THP Tools · ${nr}${sub && ' · ' + esc(sub)}</div><h1 class="h1">${esc(title)}</h1></div>`;
 const empty = t => `<div class="empty">${esc(t)}</div>`;
 const btn = (ac, label, { cls = 'btn-outline btn-sm', icon, attrs = '' } = {}) => `<button type="button" class="${cls}" data-ac="${ac}" ${attrs}>${icon ? ic(icon) + ' ' : ''}${label}</button>`;
 const bar = (...b) => `<div class="ac-bar">${b.join('')}</div>`;
@@ -282,7 +282,7 @@ function vStory() {
   if (seg(3)) {
     const s = stOf(); if (!s) return notFound('acstory', '05', 'Story Reflection', 'Reflectie', '#/academy/story');
     const mo = D().moments.find(m => m.id === s.momentId);
-    return `<div class="page-head app-head"><div class="eyebrow">${ic('acstory')} THP Academy · 05</div><textarea class="st-title" id="stTitle" data-st="title" rows="1" placeholder="Titel" aria-label="Titel">${esc(s.title)}</textarea></div>
+    return `<div class="page-head app-head"><div class="eyebrow">${ic('acstory')} THP Tools · 05</div><textarea class="st-title" id="stTitle" data-st="title" rows="1" placeholder="Titel" aria-label="Titel">${esc(s.title)}</textarea></div>
       <div class="st-meta"><label class="st-ml">Datum <input type="date" data-st="date" value="${esc(s.date)}"></label>
         <label class="st-ml">Moment <select data-st="momentId"><option value="">— Geen —</option>${tlSorted().reverse().map(m => `<option value="${m.id}"${m.id === s.momentId ? ' selected' : ''}>${esc(fdate(m.date, SHORT))} · ${esc(snip(m.title, 40))}</option>`).join('')}</select></label></div>
       <section class="card card-pad st-prog"><div class="ch-pn"><b id="stN">${stN(s)}</b><span>/ ${STEPS.length} stappen</span><span class="spacer"></span>${stBadge(s)}<span class="hint st-saved" id="stSaved">Opgeslagen</span></div>${meter(stP(s), '', 'stBar')}
@@ -341,7 +341,7 @@ const TOOLS = [
   ['story', '05', 'Story Reflection', 'acstory', vStory, () => { const s = D().stories; return s.length ? `${s.filter(x => x.status === 'Afgerond').length}/${s.length} afgerond` : ''; }],
   ['daily', '06', 'Daily Reflection', 'acday', vDaily, () => DAILY[dlyIndex(today())].titel + (answered(D().daily[today()]) ? ' ✓' : '')]
 ].map(([k, nr, name, icon, view, line]) => ({ k, nr, name, icon, view, line }));
-const vHub = () => `<div class="page-head app-head"><div class="eyebrow">${ic('academy')} THP Academy</div><h1 class="h1">Academy</h1></div><div class="hub-grid ac-hub">${TOOLS.map(t => { let l = ''; try { l = t.line(); } catch (e) {}
+const vHub = () => `<div class="page-head app-head"><h1 class="h1">THP Academy</h1></div><div class="hub-sec"><span>Courses</span><small>0</small></div><section class="card ac-courses"><div class="empty">—</div></section><div class="hub-sec"><span>THP Tools</span></div><div class="hub-grid ac-hub">${TOOLS.map(t => { let l = ''; try { l = t.line(); } catch (e) {}
   return `<a class="hub-tile" href="#/academy/${t.k}" data-app="ac-${t.k}"><span class="ht-ic">${ic(t.icon)}</span><span class="ht-tx"><b>${esc(t.name)}</b>${l ? `<small>${esc(l)}</small>` : ''}</span><span class="ht-go">${ic('chev')}</span></a>`; }).join('')}</div>`;
 
 const FILTER = { 'ch-tab': 'chTab', 'ch-cat': 'chCat', 'tl-tab': 'tlType', 'tr-emo': 'trEmo' };
