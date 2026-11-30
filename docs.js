@@ -64,10 +64,11 @@ function docHtmlForView(html) {
 }
 
 /* ---------- List ---------- */
-const docSnippet = d => textOf(d.html).slice(0, 150);
+const docSnippet = d => typeof pvSnippet === 'function' ? pvSnippet(d.html, 180) : textOf(d.html).slice(0, 150);
 function docRow(d) {
   const fc = docFiles(d.id).filter(f => !f.inline).length, sn = docSnippet(d);
-  return `<a class="doc-row" href="#/doc/${d.id}"><span class="dr-ic">${ic(d.seedKey ? 'cc' : 'doc')}</span><span class="dr-main">
+  const tf = typeof pvThumbFile === 'function' ? pvThumbFile('doc', d) : null;
+  return `<a class="doc-row" href="${typeof pvHref === 'function' ? pvHref('doc', d.id) : '#/doc/' + d.id}"><span class="dr-ic${tf ? ' img' : ''}">${tf ? `<img src="${fileUrl(tf)}" alt="" loading="lazy">` : ic(d.seedKey ? 'cc' : 'doc')}</span><span class="dr-main">
     <span class="dr-t">${d.pinned ? `<span class="nr-pin">${ic('pin')}</span>` : ''}${esc(d.title || 'Untitled document')}</span>
     ${sn ? `<span class="dr-s">${esc(sn)}</span>` : ''}
     <span class="dr-meta"><span>${fmtShort(d.updated)}</span>${statusChip(d.status)}${pillarChip(d.pillar)}${fc ? `<span class="nr-fc">${ic('clip')}${fc}</span>` : ''}</span></span><span class="ri-chev">${ic('chev')}</span></a>`;
@@ -81,10 +82,10 @@ function viewDocs() {
   const list = DOCS.filter(d => (ui.dFolder === 'All' || (d.folder || 'General') === ui.dFolder) && (ui.dStatus === 'All' || d.status === ui.dStatus) && (!q || (d.title + ' ' + textOf(d.html)).toLowerCase().includes(q)))
     .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (a.folder === b.folder ? (a.order ?? 99) - (b.order ?? 99) || (b.updated - a.updated) : 0));
   const folders = docFolders(), cnt = f => f === 'All' ? DOCS.length : DOCS.filter(d => (d.folder || 'General') === f).length;
-  const groups = (ui.dFolder === 'All' ? folders : [ui.dFolder]).map(f => { const items = list.filter(d => (d.folder || 'General') === f); return items.length ? `<section class="card doc-group"><div class="dg-head">${ic('folder')}<span>${esc(f)}</span><small>${items.length}</small></div>${items.map(docRow).join('')}</section>` : ''; }).join('');
+  const groups = (ui.dFolder === 'All' ? folders : [ui.dFolder]).map(f => { const items = list.filter(d => (d.folder || 'General') === f); const grid = typeof pvMode === 'function' && pvMode('docs') === 'grid'; return items.length ? `<section class="card doc-group${grid ? ' as-grid' : ''}"><div class="dg-head">${ic('folder')}<span>${esc(f)}</span><small>${items.length}</small></div>${grid ? `<div class="pv-grid">${items.map(d => pvCard('doc', d)).join('')}</div>` : items.map(docRow).join('')}</section>` : ''; }).join('');
   return head + toolbar(`${DOCS.length} documents · ${folders.length} folders`, `<button class="btn-primary" data-dact="new">${ic('plus')} New doc</button>`) +
     `<div class="notes-filters"><label class="field">${ic('search')}<input id="dSearch" type="search" placeholder="Search documents" value="${esc(ui.dq)}" autocomplete="off" aria-label="Search documents"></label>
-    <select id="dStatus" class="nsel" aria-label="Filter by status">${['All', ...INFO_STATUSES].map(s => `<option value="${s}" ${ui.dStatus === s ? 'selected' : ''}>${s === 'All' ? 'All statuses' : s}</option>`).join('')}</select></div>
+    <select id="dStatus" class="nsel" aria-label="Filter by status">${['All', ...INFO_STATUSES].map(s => `<option value="${s}" ${ui.dStatus === s ? 'selected' : ''}>${s === 'All' ? 'All statuses' : s}</option>`).join('')}</select>${typeof pvToggle === 'function' ? pvToggle('docs') : ''}</div>
     <div class="chips" role="tablist">${['All', ...folders].map(f => `<button type="button" class="chip" role="tab" aria-selected="${ui.dFolder === f}" data-dact="folder" data-v="${esc(f)}">${f === 'All' ? '' : ic('folder')}${esc(f)} <small>${cnt(f)}</small></button>`).join('')}</div>
     ${groups || `<div class="card card-pad empty">${DOCS.length ? 'No documents match.' : 'No documents yet. Tap “New doc”.'}</div>`}`;
 }
@@ -100,7 +101,7 @@ function viewDocEditor(id) {
   const tb = (f, label, inner) => `<button type="button" data-dfmt="${f}" aria-label="${label}" title="${label}">${inner}</button>`;
   const linkedTasks = (d.taskIds || []).map(i => state.tasks.find(t => t.id === i)).filter(Boolean), linkedNotes = (d.noteIds || []).map(noteById).filter(Boolean);
   return `<div class="doc-ed" data-doc="${d.id}">
-    <div class="de-bar"><a class="btn-ghost de-back" href="#/docs">${ic('back')} Docs</a><span class="ns-saved" id="dSaved">Saved</span>
+    <div class="de-bar"><a class="btn-ghost de-back" href="${typeof pvBackFor === 'function' ? pvBackFor('doc', d.id, '#/docs') : '#/docs'}">${ic('back')} ${typeof pvBackFor === 'function' && pvBackFor('doc', d.id, '') ? 'Preview' : 'Docs'}</a><span class="ns-saved" id="dSaved">Saved</span>
       <button type="button" class="icon-btn${d.pinned ? ' on' : ''}" data-dact="pin" aria-pressed="${!!d.pinned}" aria-label="Pin document">${ic('pin')}</button>
       <button type="button" class="icon-btn" data-dact="export" aria-label="Export">${ic('down')}</button>
       <button type="button" class="icon-btn" data-dact="more" aria-label="More">${ic('more')}</button></div>
@@ -289,9 +290,9 @@ function printHtml(title, html) {
   const done = () => { document.body.classList.remove('printing'); window.removeEventListener('afterprint', done); };
   window.addEventListener('afterprint', done); setTimeout(() => { try { window.print(); } catch (e) {} setTimeout(done, 1500); }, 60);
 }
-function openSheetMenu(title, opts) {
+function openSheetMenu(title, opts, eyebrow = 'Docs') {
   const form = $('#modalForm');
-  form.innerHTML = `<div class="modal-head"><div><div class="eyebrow-accent">Docs</div><h3 class="h2">${esc(title)}</h3></div><button type="button" class="icon-btn" id="xBtn" aria-label="Close">${ic('x')}</button></div>
+  form.innerHTML = `<div class="modal-head"><div><div class="eyebrow-accent">${esc(eyebrow)}</div><h3 class="h2">${esc(title)}</h3></div><button type="button" class="icon-btn" id="xBtn" aria-label="Close">${ic('x')}</button></div>
     <div class="status-pick">${opts.map((o, i) => `<button type="button" class="sp-opt${o.danger ? ' danger' : ''}" data-i="${i}"><span class="tg-ic">${ic(o.icon)}</span><span>${esc(o.label)}</span>${o.hint ? `<span class="sp-cur">${esc(o.hint)}</span>` : ''}</button>`).join('')}</div>`;
   form.onsubmit = e => e.preventDefault(); $('#xBtn').onclick = () => $('#modal').close();
   form.querySelectorAll('[data-i]').forEach(b => { b.onclick = () => { $('#modal').close(); opts[+b.dataset.i].run(); }; });

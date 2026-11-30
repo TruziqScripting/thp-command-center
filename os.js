@@ -29,6 +29,7 @@ function osHide(id, hide) { const s = osLoad(), h = new Set(s.hidden || []); hid
 /* Routing hook used by app.js currentModule() */
 const isHomeHash = h => !h || h === '#' || h === '#/' || /^#\/home(\/|$)/.test(h);
 function osModule(h) {
+  if (/^#\/view\/(doc|note)\//.test(h) && typeof viewPreview === 'function') return { id: 'preview', name: 'Preview', fn: 'Preview', db: null, desc: '', view: viewPreview, solo: true, reader: true };
   if (isHomeHash(h)) return { ...HOME_MOD, view: viewHome };
   for (const a of THP_APPS) if (a.entry && a.match && a.match.test(h)) {
     const fn = window[a.entry]; if (typeof fn !== 'function') continue;
@@ -65,6 +66,7 @@ function osAfterRender(mod) {
   const home = mod.id === 'home', b = document.body;
   b.classList.toggle('os-home', home);
   b.classList.toggle('app-solo', !!mod.solo);
+  b.classList.toggle('reading', !!mod.reader);
   const page = document.querySelector('#app > .page');
   const prev = OS.prev; OS.prev = home ? 'home' : 'app';
   if (page && prev && prev !== OS.prev) {
@@ -74,7 +76,7 @@ function osAfterRender(mod) {
   OS.origin = null;
   let hi = document.getElementById('homeInd');
   if (!hi) { hi = document.createElement('button'); hi.id = 'homeInd'; hi.type = 'button'; hi.className = 'home-ind'; hi.setAttribute('aria-label', 'Back to home'); hi.innerHTML = '<i></i>'; document.body.appendChild(hi); }
-  hi.hidden = home;
+  hi.hidden = home || !!mod.reader;
   if (home) document.title = 'THP OS';
 }
 setInterval(() => { const t = document.getElementById('osTime'), c = document.getElementById('osClock'); if (t || c) { const s = new Date().toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' }); if (t) t.textContent = s; if (c) c.textContent = s; } }, 15000);

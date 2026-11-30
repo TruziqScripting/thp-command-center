@@ -54,6 +54,7 @@ const TYPE_LABEL = { doc: 'Doc', knowledge: 'Knowledge', note: 'Note', project: 
 const TYPE_ICON = { doc: 'doc', knowledge: 'knowledge', note: 'note', project: 'projects', task: 'tasks', file: 'files', item: 'layers', pillar: 'eco', module: 'grid', brand: 'brand' };
 function openSource(s) {
   if (!s) return;
+  if ((s.type === 'doc' || s.type === 'note') && typeof pvHref === 'function') { const ids = kbLast.filter(x => x.type === s.type).map(x => x.id); PV.seq = { type: s.type, ids }; PV.fromList = true; location.hash = pvHref(s.type, s.id); return; }
   if (s.type === 'doc') { location.hash = '#/doc/' + s.id; return; }
   if (s.type === 'note') { if (typeof goNote === 'function') goNote(s.id); return; }
   if (s.type === 'module') { location.hash = '#/m/' + s.id; return; }

@@ -211,6 +211,7 @@ function render() {
   document.title = `${mod.id === 'kb' ? 'Pulse AI · Memory' : mod.name} · ${mod.solo || mod.id === 'home' ? 'THP OS' : 'THP Command Center'}`;
   if (typeof osAfterRender === 'function') osAfterRender(mod);
   const dTitle = document.getElementById('dTitle'); if (dTitle) { dTitle.style.height = 'auto'; dTitle.style.height = dTitle.scrollHeight + 'px'; }
+  if (mod.reader && typeof pvAfterRender === 'function') pvAfterRender();
   if (typeof routeNotes === 'function') routeNotes();
 }
 function header(mod, extra = '') {

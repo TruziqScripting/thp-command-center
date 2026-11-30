@@ -99,8 +99,8 @@ function noteThumb(n) {
   return img ? `<span class="nr-thumb"><img src="${fileUrl(img)}" alt="" loading="lazy"></span>` : `<span class="nr-thumb nr-ic">${ic('note')}</span>`;
 }
 function noteRow(n) {
-  const fc = filesOf(n.id).length, snip = textOf(n.html).slice(0, 140);
-  return `<a class="note-row" href="#/note/${n.id}">${noteThumb(n)}<span class="nr-main">
+  const fc = filesOf(n.id).length, snip = typeof pvSnippet === 'function' ? pvSnippet(n.html, 180) : textOf(n.html).slice(0, 140);
+  return `<a class="note-row" href="${typeof pvHref === 'function' ? pvHref('note', n.id) : '#/note/' + n.id}">${noteThumb(n)}<span class="nr-main">
     <span class="nr-t">${n.pinned ? `<span class="nr-pin">${ic('pin')}</span>` : ''}${esc(n.title || 'Untitled note')}</span>
     ${snip ? `<span class="nr-s">${esc(snip)}</span>` : ''}
     <span class="nr-meta"><span>${fmtShort(n.updated)}</span>${n.status && n.status !== 'Draft' ? statusChip(n.status) : ''}${pillarChip(n.pillar)}${fc ? `<span class="nr-fc">${ic('clip')}${fc}</span>` : ''}</span></span></a>`;
@@ -114,9 +114,9 @@ function viewNotes() {
   const cnt = s => s === 'All' ? NOTES.length : NOTES.filter(n => (n.status || 'Draft') === s).length;
   return head + toolbar(`${NOTES.length} notes · ${NFILES.length} files · <span id="storageUsed"></span>`, `<button class="btn-primary" data-nact="new">${ic('plus')} New note</button>`) +
     `<div class="notes-filters"><label class="field">${ic('search')}<input id="nSearch" type="search" placeholder="Search notes" value="${esc(ui.nq)}" autocomplete="off" aria-label="Search notes"></label>
-    <select id="nTag" class="nsel" aria-label="Filter by tag">${tagOptions().map(([v, l]) => `<option value="${esc(v)}" ${ui.nTag === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></div>
+    <select id="nTag" class="nsel" aria-label="Filter by tag">${tagOptions().map(([v, l]) => `<option value="${esc(v)}" ${ui.nTag === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>${typeof pvToggle === 'function' ? pvToggle('notes') : ''}</div>
     <div class="chips" role="tablist">${['All', ...INFO_STATUSES].map(s => `<button type="button" class="chip" role="tab" aria-selected="${ui.nStatus === s}" data-nact="nstatus" data-v="${esc(s)}">${esc(s)} <small>${cnt(s)}</small></button>`).join('')}</div>
-    <section class="card note-list">${list.map(noteRow).join('') || `<div class="empty">${NOTES.length ? 'No notes match your search.' : 'No notes yet. Tap “New note” to write your first one.'}</div>`}</section>`;
+    ${typeof pvMode === 'function' && pvMode('notes') === 'grid' && list.length ? `<div class="pv-grid notes-grid">${list.map(n => pvCard('note', n)).join('')}</div>` : ''}<section class="card note-list"${typeof pvMode === 'function' && pvMode('notes') === 'grid' && list.length ? ' hidden' : ''}>${list.map(noteRow).join('') || `<div class="empty">${NOTES.length ? 'No notes match your search.' : 'No notes yet. Tap “New note” to write your first one.'}</div>`}</section>`;
 }
 function recentNotesCard() {
   const list = sortNotes(NOTES).slice(0, 3);
@@ -247,7 +247,9 @@ async function closeNoteSheet(nav = true) {
   const s = document.getElementById('noteSheet'); if (!s || s.hidden) return;
   if (saveTimer) await flushSave();
   const n = curNote;
-  if (n && !n.title && !textOf(n.html) && !filesOf(n.id).length && !(n.taskIds || []).length) await deleteNote(n); // drop empty notes
+  let gone = false;
+  if (n && !n.title && !textOf(n.html) && !filesOf(n.id).length && !(n.taskIds || []).length) { await deleteNote(n); gone = true; } // drop empty notes
+  if (gone && /^#\/view\//.test(noteReturn)) noteReturn = '#/notes';
   curNote = null; s.classList.remove('in'); s.hidden = true; document.body.classList.remove('sheet-open');
   if (nav && /^#\/note\//.test(location.hash)) location.hash = noteReturn; else render();
 }
@@ -420,7 +422,7 @@ document.addEventListener('click', async e => {
   else if (a === 'close') closeNoteSheet(true);
   else if (a === 'nstatus') { ui.nStatus = b.dataset.v; render(); }
   else if (a === 'pin' && curNote) { curNote.pinned = !curNote.pinned; b.classList.toggle('on', curNote.pinned); b.setAttribute('aria-pressed', String(curNote.pinned)); await saveNote(curNote); }
-  else if (a === 'delnote' && curNote) { if (!confirm(`Delete this note${filesOf(curNote.id).length ? ' and its files' : ''}?`)) return; const n = curNote; clearTimeout(saveTimer); saveTimer = null; await deleteNote(n); curNote = null; const s = sheetEl(); s.hidden = true; document.body.classList.remove('sheet-open'); location.hash = noteReturn.startsWith('#/note/') ? '#/notes' : noteReturn; render(); }
+  else if (a === 'delnote' && curNote) { if (!confirm(`Delete this note${filesOf(curNote.id).length ? ' and its files' : ''}?`)) return; const n = curNote; clearTimeout(saveTimer); saveTimer = null; await deleteNote(n); curNote = null; const s = sheetEl(); s.hidden = true; document.body.classList.remove('sheet-open'); location.hash = /^#\/(note|view)\//.test(noteReturn) ? '#/notes' : noteReturn; render(); }
   else if (a === 'fopen' && f) openFile(f);
   else if (a === 'fdown' && f) downloadFile(f);
   else if (a === 'fdel' && f) { if (!confirm(`Delete “${f.name}”?`)) return; await removeFile(f); if (curNote) { await saveNote(curNote); renderSheetFiles(); } render(); }
