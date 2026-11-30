@@ -19,7 +19,7 @@ const DASH = { src: dRd(DASH_KEY, null), at: 0, busy: false, feed: null, chats: 
 const dAdmin = () => !!(window.THP_SB && THP_SB.session && THP_SB.isAdmin());
 const dNorm = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[^\w]+/g, ' ').trim();
 const dHash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; return h.toString(36); };
-const dWait = t => !!t.waiting || /wacht op omar/i.test(t.status_src || '');
+const dWait = t => isWait(t);
 const dPrio = t => ({ P1: 1, P2: 2, P3: 3 })[t.priority] || 4;
 const dTime = s => { const d = new Date(String(s).replace(' ', 'T')); if (isNaN(d)) return ''; const t = new Date(); return d.toDateString() === t.toDateString() ? d.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' }) : d.toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' }); };
 const dFirst = b => { const p = String(b || '').trim().split(/\n{2,}/); return (p.length > 1 && p[0].length <= 90 && !p[0].includes('\n') ? p[0] : p[0].split('\n')[0]).slice(0, 90); };
@@ -28,23 +28,23 @@ const dFirst = b => { const p = String(b || '').trim().split(/\n{2,}/); return (
    Bron: admin-only kb_docs-rij of een gekozen JSON-bestand { tasks, news, notion, modules: { '01': [rij, …], … } }.
    Idempotent: vaste id per kolom + titel. Nieuw = toevoegen; een eigen rij (source) die sinds de import niet is aangepast
    wordt bijgewerkt; rijen van Omar en aangepaste eigen rijen blijven onaangeroerd. Er wordt nooit iets verwijderd. */
-const OS_COL = { '01': 'm01', '02': 'm02', '03': 'm03', '04': 'm04', '05': 'm05', '06': 'm06', '07': 'm07', '08': 'projects', '09': 'tasks', '10': 'knowledge', '11': 'files', '12': 'm12', '13': 'm13', '14': 'm14' };
+const OS_COL = { '01': 'm01', '02': 'm02', '03': 'm03', '04': 'm04', '05': 'm05', '06': 'm06', '07': 'm07', '08': 'projects', '10': 'knowledge', '11': 'files', '12': 'm12', '13': 'm13', '14': 'm14' };
 const OS_SRC = ['notion-dashboard', 'os-update'];
-const OS_KEYS = { tasks: ['title', 'status', 'deadline', 'pillar', 'desc', 'priority', 'owner', 'waiting', 'notion_url'], knowledge: ['title', 'body', 'status', 'pillar'],
+const OS_KEYS = { tasks: ['title', 'status', 'deadline', 'pillar', 'desc', 'priority', 'owner', 'waiting', 'notion_url', 'group'], knowledge: ['title', 'body', 'status', 'pillar'],
   files: ['title', 'category', 'link', 'pillar', 'notes'], projects: ['title', 'pillar', 'status', 'progress', 'deadline', 'notes'], item: ['title', 'notes', 'status', 'pillar', 'link'] };
 const osKeys = col => OS_KEYS[col] || OS_KEYS.item;
 const osSum = (col, r) => dHash(JSON.stringify(osKeys(col).map(k => r[k] ?? '')));
 const pick = (v, list, d) => list.includes(v) ? v : d;
 /* geen versienummers in beeld: 'CC v45 / leden v15: …', '(na v46)', 'in CC v44' worden opgeschoond */
 const noVer = (s, cap) => { s = String(s || '').replace(/\s*\((?:na|in|vanaf|met)\s+v\d+\)/gi, '').replace(/^(?:(?:CC|leden|members)\s+v\d+\s*(?:\/\s*)?)+:?\s*/i, '')
-  .replace(/\bleden\s+v\d+\b/gi, 'ledenapp').replace(/\b(CC|ledenapp|members)\s+v\d+\b/gi, '$1').replace(/\s+v\d+(?:\.\d+)?\b/gi, '').replace(/\s{2,}/g, ' ').trim(); return cap ? s.charAt(0).toUpperCase() + s.slice(1) : s; };
+  .replace(/\bleden\s+v\d+\b/gi, 'ledenapp').replace(/\b(CC|ledenapp|members)\s+v\d+\b/gi, '$1').replace(/\s+v\d+(?:\.\d+)?\b/gi, '')  .replace(/\b(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}\b/g, '').replace(/\s{2,}/g, ' ').trim(); return cap ? s.charAt(0).toUpperCase() + s.slice(1) : s; };
 const TASK_MAP = { Done: 'Completed', Klaar: 'Completed', Gedaan: 'Completed', Bezig: 'In Progress' };
 function osRow(col, t, mod) {
   const S = String, base = { title: noVer(t.title, 1), pillar: t.pillar || (mod && mod.pillar) || '' };
   if (col === 'tasks') { const wait = /wacht op omar/i.test(t.status || '') || t.owner === 'Omar';
     return { ...base, status: pick(TASK_MAP[t.status] || t.status, TASK_STATUSES, 'Planned'), deadline: t.deadline || '',
       desc: [[t.priority, t.owner && 'Eigenaar: ' + t.owner, wait && 'Wacht op Omar'].filter(Boolean).join(' · '), noVer(t.desc), t.notion && 'Notion: ' + t.notion].filter(Boolean).join('\n'),
-      priority: t.priority || '', owner: t.owner || '', waiting: wait, notion_url: t.notion || '' }; }
+      priority: t.priority || '', owner: t.owner || '', waiting: wait, notion_url: t.notion || '', group: TASK_GROUPS.includes(t.group) ? t.group : '' }; }
   if (col === 'knowledge') return { ...base, body: noVer(t.body || t.notes || ''), status: pick(t.status, INFO_STATUSES, 'Draft') };
   if (col === 'files') return { ...base, category: pick(t.category, FILE_CATS, 'Documents'), link: t.link || '', notes: noVer(t.notes) };
   if (col === 'projects') return { ...base, status: pick(t.status, PROJECT_STATUSES, 'Planned'), progress: +t.progress || 0, deadline: t.deadline || '', notes: noVer(t.notes) };
@@ -67,7 +67,7 @@ async function dashLoad(force) {
 function dashPlan() {
   const src = DASH.src; if (!src) return [];
   const want = []; const mods = src.modules || {};
-  (src.tasks || []).forEach(t => want.push(['09', t]));
+  /* taken komen niet meer uit deze import: THP Database zet ze in admin_items (sync) */
   Object.keys(OS_COL).forEach(m => (Array.isArray(mods[m]) ? mods[m] : []).forEach(t => want.push([m, t])));
   const out = [], seen = new Set();
   want.forEach(([m, t]) => {
@@ -103,7 +103,7 @@ const dRow = (o) => `<${o.href ? `a href="${esc(o.href)}"${o.ext ? ' target="_bl
   <span class="dn-ic">${o.icon}</span><span class="dn-tx"><b>${esc(o.title)}</b>${o.sub ? `<small>${esc(o.sub)}</small>` : ''}</span>${o.right || ''}${o.ext ? ic('ext', 'dn-go') : ic('chev', 'dn-go')}</${o.href ? 'a' : 'button'}>`;
 const dCount = n => n ? `<span class="dn-n">${n}</span>` : '';
 function dashOpen() {
-  return state.tasks.filter(t => t.status !== 'Completed').sort((a, b) => (dWait(b) - dWait(a)) || (dPrio(a) - dPrio(b)) || ((b.status === 'In Progress') - (a.status === 'In Progress')) || ((b.created || 0) - (a.created || 0)));
+  return state.tasks.filter(t => stOf(t) !== 'Completed').sort((a, b) => (dWait(b) - dWait(a)) || (dPrio(a) - dPrio(b)) || ((stOf(b) === 'In Progress') - (stOf(a) === 'In Progress')) || ((b.created || 0) - (a.created || 0)));
 }
 function dashNews() {
   const n = ((DASH.src && DASH.src.news) || []).map(x => ({ title: noVer(x.title, 1), at: String(x.date || '').replace(' ', 'T'), href: '' }));
@@ -119,7 +119,7 @@ function dashNu() {
     ${plan.length ? dRow({ icon: ic('dl'), title: 'Importeren', sub: planText(plan), attrs: ' data-dash="import"', cls: 'dn-imp' }) : ''}
     ${!plan.length ? `<label class="dn-row dn-file"><span class="dn-ic">${ic('upload')}</span><span class="dn-tx"><b>Bijwerken</b><small>Bestand kiezen</small></span>${ic('chev', 'dn-go')}<input type="file" id="dashFile" accept=".json,application/json" hidden></label>` : ''}
     <div class="dn-sec"><span>Taken</span>${wait ? `<small>${wait} wacht op jou</small>` : ''}</div>
-    <div class="dn-list">${open.slice(0, 6).map(t => `<button type="button" class="dn-row dn-task" data-act="edit" data-col="tasks" data-id="${esc(t.id)}"><span class="dn-ic">${taskCircle(t.status)}</span><span class="dn-tx"><b>${esc(t.title)}</b></span>${dWait(t) ? '<span class="dn-pill">Omar</span>' : t.priority ? `<span class="dn-p">${esc(t.priority)}</span>` : ''}</button>`).join('') || '<div class="dn-empty">Geen open taken</div>'}
+    <div class="dn-list">${open.slice(0, 6).map(t => `<button type="button" class="dn-row dn-task" data-act="edit" data-col="tasks" data-id="${esc(t.id)}"><span class="dn-ic">${taskCircle(stOf(t))}</span><span class="dn-tx"><b>${esc(t.title)}</b></span>${dWait(t) ? '<span class="dn-pill">Omar</span>' : t.priority ? `<span class="dn-p">${esc(t.priority)}</span>` : ''}</button>`).join('') || '<div class="dn-empty">Geen open taken</div>'}
       ${dRow({ icon: ic('tasks'), title: 'Alle taken', href: '#/m/09', right: dCount(open.length), attrs: ' data-tf="All"' })}</div>
     <div class="dn-sec"><span>Nieuws</span></div>
     <div class="dn-list">${news.map(x => `<${x.href ? `a href="${x.href}"` : 'div'} class="dn-row dn-news"><span class="dn-dot"></span><span class="dn-tx"><b>${esc(x.title)}</b></span><small class="dn-t">${esc(dTime(x.at))}</small></${x.href ? 'a' : 'div'}>`).join('') || '<div class="dn-empty">Geen nieuws</div>'}</div>

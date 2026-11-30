@@ -34,6 +34,12 @@ const MODULES = [
   { id: '13', name: 'Quality Control', fn: 'Quality & consistency', db: 'knowledge', desc: 'Checks and checklists that keep the brand, content and products consistent.' },
   { id: '14', name: 'Settings & Archive', fn: 'Settings & history', db: 'archive', desc: 'App settings, data backup and the history archive.' }
 ];
+const TASK_GROUPS = ['Nu', 'Beslissingen Omar', 'Roadmap'], WAIT = 'Wacht op Omar';
+/* één bron voor alle tellers: status (ook afwijkende waarden van de database) en 'wacht op Omar' (veld waiting, status, tags/labels of groep) */
+const stOf = t => TASK_STATUSES.includes(t.status) ? t.status : /klaar|done|afgerond|gedaan/i.test(t.status || '') ? 'Completed' : /bezig|progress/i.test(t.status || '') ? 'In Progress' : /review/i.test(t.status || '') ? 'Review' : /backlog/i.test(t.status || '') ? 'Backlog' : 'Planned';
+const isWait = t => stOf(t) !== 'Completed' && (t.waiting === true || /wacht/i.test(t.status || '') || t.group === 'Beslissingen Omar' || [].concat(t.tags || [], t.labels || [], t.tag || [], t.label || []).some(x => /wacht[-_ ]?op[-_ ]?omar/i.test(String(x))));
+function taskStats() { const td = today(), open = state.tasks.filter(t => stOf(t) !== 'Completed');
+  return { open, td, overdue: open.filter(isOverdue).length, today: open.filter(t => t.deadline === td).length, prog: open.filter(t => stOf(t) === 'In Progress').length, wait: open.filter(isWait).length }; }
 const TASK_STATUSES = ['Backlog', 'Planned', 'In Progress', 'Review', 'Completed'];
 const INFO_STATUSES = ['Final', 'Approved', 'Draft', 'Archived', 'Deprecated'];
 const FILE_CATS = ['Designs', 'Documents', 'Information', 'Media', 'Templates', 'Archive'];
@@ -222,24 +228,22 @@ const toolbar = (left, right) => `<div class="toolbar"><span class="hint">${left
 /* Dashboard: één statusrij, Nu (dash.js), modules in een sluitend raster (geen nummers; badge = aantal gekoppelde taken/projecten rechtsboven op het icoon). */
 const MOD_NL = { '01': 'Merk', '02': 'Ecosysteem', '03': 'Academy', '04': 'Lifestyle', '05': 'Movement', '06': 'Apparel', '07': 'Contentstudio', '08': 'Projecten', '09': 'Taken', '10': 'Kennis', '11': 'Bestanden', '12': 'Strategie & planning', '13': 'Kwaliteit', '14': 'Instellingen & archief' };
 function todayCard() {
-  const open = state.tasks.filter(t => t.status !== 'Completed'), td = today();
-  const overdue = open.filter(isOverdue).length, dueToday = open.filter(t => t.deadline === td).length;
-  const inProg = open.filter(t => t.status === 'In Progress').length, nNotes = typeof NOTES !== 'undefined' ? NOTES.length : 0;
+  const S = taskStats(), open = S.open, td = S.td, overdue = S.overdue, dueToday = S.today, inProg = S.prog;
   const d = new Date().toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' });
   const stat = (n, l, href, extra = '', hot = false) => `<a class="ts${hot ? ' hot' : ''}" href="${href}"${extra}><b>${n}</b><span>${l}</span></a>`;
   const next = open.filter(t => t.deadline).sort((a, b) => a.deadline.localeCompare(b.deadline)).slice(0, 2);
   const dueTxt = t => t.deadline < td ? 'Te laat · ' + fmtDate(t.deadline).replace(/ \d{4}$/, '') : t.deadline === td ? 'Vandaag' : fmtDate(t.deadline).replace(/ \d{4}$/, '');
   return `<section class="card today-card"><div class="tc-top"><span class="tc-date">${esc(d.charAt(0).toUpperCase() + d.slice(1))}</span></div>
-    <div class="tc-stats">${stat(open.length, 'Open', '#/m/09', ' data-tf="All"')}${overdue ? stat(overdue, 'Te laat', '#/m/09', ' data-tf="All"', true) : stat(dueToday, 'Vandaag', '#/m/09', ' data-tf="All"')}${stat(inProg, 'Bezig', '#/m/09', ' data-tf="In Progress"')}${stat(nNotes, 'Notities', '#/notes')}</div>
+    <div class="tc-stats">${stat(open.length, 'Open', '#/m/09', ' data-tf="All"')}${overdue ? stat(overdue, 'Te laat', '#/m/09', ' data-tf="All"', true) : stat(dueToday, 'Vandaag', '#/m/09', ' data-tf="All"')}${stat(inProg, 'Bezig', '#/m/09', ' data-tf="In Progress"')}${stat(S.wait, WAIT, '#/m/09', ' data-tf="All" data-tgrp="' + WAIT + '"', S.wait > 0)}</div>
     ${next.length ? `<div class="tc-next">${next.map(t => `<button type="button" class="tc-task" data-act="edit" data-col="tasks" data-id="${t.id}"><span class="tg-ic">${taskCircle(t.status)}</span><span class="tc-t">${esc(t.title)}</span><span class="tc-due${t.deadline <= td ? ' hot' : ''}">${dueTxt(t)}</span></button>`).join('')}</div>` : ''}
     <div class="tc-actions"><button class="btn-primary" data-act="add" data-col="tasks">${ic('plus')} Nieuwe taak</button><button class="btn-outline" data-nact="new">${ic('note')} Nieuwe notitie</button><a class="icon-btn tc-search" href="#/kb" aria-label="Zoeken met Pulse AI">${ic('search')}</a></div></section>`;
 }
-document.addEventListener('click', e => { const a = e.target.closest('a[data-tf]'); if (a) ui.tFilter = a.dataset.tf; }, true);
+document.addEventListener('click', e => { const a = e.target.closest('a[data-tf]'); if (a) { ui.tFilter = a.dataset.tf; ui.tGrp = a.dataset.tgrp || ''; } }, true);
 /* raster zonder gaten: 12 kolommen; tegel = 6 (telefoon) / 4 (≥600px) / 3 (≥900px); de laatste rij rekt uit */
 const fillGrid = n => ` data-r2="${n % 2}" data-r3="${n % 3}" data-r4="${n % 4}"`;
 function viewDashboard() {
   const records = DATABASES.reduce((n, d) => n + dbCount(d), 0);
-  const pn = id => { const p = PILLARS.find(x => x.module === id); return p ? state.tasks.filter(t => t.pillar === p.id && t.status !== 'Completed').length + state.projects.filter(t => t.pillar === p.id && t.status !== 'Completed').length : 0; };
+  const pn = id => { const p = PILLARS.find(x => x.module === id); return p ? state.tasks.filter(t => t.pillar === p.id && stOf(t) !== 'Completed').length + state.projects.filter(t => t.pillar === p.id && t.status !== 'Completed').length : 0; };
   const mods = MODULES.filter(m => m.id !== '00');
   return `<div class="page-head dash-head"><h1 class="h1">Dashboard</h1></div>
   ${todayCard()}
@@ -279,18 +283,21 @@ function taskRow(t) {
 }
 function viewTasks(mod) {
   const f = ui.tFilter || 'All';
-  const count = s => s === 'All' ? state.tasks.length : state.tasks.filter(t => t.status === s).length;
+  const inGrp = g => g === WAIT ? isWait : t => !g || t.group === g;
+  const TG = [WAIT, ...TASK_GROUPS].filter(g => state.tasks.some(inGrp(g))), tg = TG.includes(ui.tGrp) ? ui.tGrp : '', inG = inGrp(tg);
+  const gchips = TG.length ? `<div class="chips tgrp" role="tablist">${['', ...TG].map(g => `<button type="button" class="chip" role="tab" aria-selected="${tg === g}" data-act="tgrp" data-v="${esc(g)}">${esc(g || 'Alle')} <small>${state.tasks.filter(t => inGrp(g)(t) && stOf(t) !== 'Completed').length}</small></button>`).join('')}</div>` : '';
+  const count = s => s === 'All' ? state.tasks.filter(inG).length : state.tasks.filter(t => stOf(t) === s && inG(t)).length;
   const chips = `<div class="chips" role="tablist">${['All', ...TASK_STATUSES].map(s => `<button type="button" class="chip" role="tab" aria-selected="${f === s}" data-act="tfilter" data-v="${esc(s)}">${esc(s)} <small>${count(s)}</small></button>`).join('')}</div>`;
   const groups = (f === 'All' ? TASK_STATUSES : [f]).map(s => {
-    const list = state.tasks.filter(t => t.status === s), closed = ui.tClosed.has(s);
+    const list = state.tasks.filter(t => stOf(t) === s && inG(t)), closed = ui.tClosed.has(s);
     return `<section class="card task-group${closed ? ' closed' : ''}">
       <div class="tg-head"><button type="button" class="tg-toggle" data-act="tgroup" data-v="${esc(s)}" aria-expanded="${!closed}"><span class="tg-ic">${taskCircle(s)}</span><span class="tg-t">${s}</span>${badge(String(list.length), list.length ? 'accent' : 'grey')}<span class="tg-chev">${ic('chev')}</span></button>
       <button type="button" class="icon-btn tg-add" data-act="add" data-col="tasks" data-preset-status="${esc(s)}" aria-label="Add task to ${esc(s)}">${ic('plus')}</button></div>
       ${closed ? '' : `<div class="task-list">${list.map(taskRow).join('') || `<div class="empty">No ${s.toLowerCase()} tasks</div>`}</div>`}
     </section>`;
   }).join('');
-  const open = state.tasks.filter(t => t.status !== 'Completed').length;
-  return header(mod, toolbar(`${open} open · ${state.tasks.length} total`, `<button class="btn-primary" data-act="add" data-col="tasks"${f !== 'All' ? ` data-preset-status="${esc(f)}"` : ''}>${ic('plus')} New task</button>`)) + chips + `<div class="task-groups">${groups}</div>`;
+  const open = taskStats().open.length;
+  return header(mod, toolbar(`${open} open · ${state.tasks.length} totaal`, `<button class="btn-primary" data-act="add" data-col="tasks"${f !== 'All' ? ` data-preset-status="${esc(f)}"` : ''}>${ic('plus')} New task</button>`)) + gchips + chips + `<div class="task-groups">${groups}</div>`;
 }
 function openStatusPicker(id) {
   const t = state.tasks.find(x => x.id === id); if (!t) return;
@@ -433,6 +440,7 @@ document.addEventListener('click', e => {
     setTaskStatus(t, t.status === 'Completed' ? (t.prevStatus && t.prevStatus !== 'Completed' ? t.prevStatus : 'Backlog') : 'Completed');
   } else if (act === 'tstatus') { openStatusPicker(id); }
   else if (act === 'tfilter') { ui.tFilter = b.dataset.v; render(); }
+  else if (act === 'tgrp') { ui.tGrp = b.dataset.v; render(); }
   else if (act === 'tgroup') { const s = b.dataset.v; ui.tClosed.has(s) ? ui.tClosed.delete(s) : ui.tClosed.add(s); render(); }
   else if (act === 'kfilter') { ui.kFilter = b.dataset.v; render(); }
   else if (act === 'ffilter') { ui.fFilter = b.dataset.v; render(); }

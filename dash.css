@@ -74,3 +74,6 @@
 .ld-ti{display:block;margin:4px 0 2px;font-size:15px}
 .ld-lk{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mute);word-break:break-all}
 .ld-lk .ic{width:14px;height:14px}
+
+/* "Wacht op Omar" mag over twee regels in de tellers */
+.tc-stats .ts span,.hs-stats a span{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.15}

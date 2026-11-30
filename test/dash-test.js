@@ -50,6 +50,9 @@ function db() { return {
     const p = await ctx.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message));
     p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_/.test(m.text())) errs.push(m.text()); });
     await p.goto(`http://127.0.0.1:${PORT}/index.html#/m/00`); await p.waitForSelector('#dashNu .dn-row'); await p.waitForTimeout(600);
+    /* taken zoals THP Database ze in admin_items zet (sync): ook afwijkende status 'Wacht op Omar' en een tag */
+    await p.evaluate(T => { T.forEach((t, i) => state.tasks.push({ id: 'db' + i, created: Date.now() - i * 1000, title: t.title, status: i === 3 ? 'Planned' : t.status, tags: i === 3 ? ['wacht-op-omar'] : undefined, group: t.group || '', desc: '', deadline: '', pillar: '' })); save(); render(); }, FIX.tasks || []);
+    await p.waitForTimeout(200);
     return { ctx, p, errs, D };
   };
   const shot = (p, n, full = true) => OUT ? p.screenshot({ path: path.join(OUT, n), fullPage: full }) : null;
@@ -69,12 +72,12 @@ function db() { return {
       ok(s.rows === 7 && s.full && s.same, '390px: 2 kolommen × 7 rijen, elke rij gevuld, gelijke tegels');
       ok(s.badge !== false, 'badge rechtsboven op het icoon');
       ok(!s.legend, 'geen status-legenda');
-      ok(!/\b(New task|New note|Due today|In progress|Overdue|Recent notes|All notes)\b/.test(s.txt) && /Nieuwe taak/.test(s.txt) && /Nieuwe notitie/.test(s.txt) && /Bezig/.test(s.txt) && /Notities/.test(s.txt), 'dashboard in het Nederlands');
+      ok(!/\b(New task|New note|Due today|In progress|Overdue|Recent notes|All notes)\b/.test(s.txt) && /Nieuwe taak/.test(s.txt) && /Nieuwe notitie/.test(s.txt) && /Bezig/.test(s.txt) && /Wacht op Omar/.test(s.txt), 'dashboard in het Nederlands');
       ok(!/\bv\d{1,3}\b|Versie/.test(s.txt), 'geen zichtbare versienummers');
       if (theme === 'light') {
         const n = await p.evaluate(() => ({ imp: !!document.querySelector('[data-dash="import"]'), first: (document.querySelector('.dn-task b') || {}).textContent, pill: !!document.querySelector('.dn-task .dn-pill'),
           news: [...document.querySelectorAll('.dn-news b')].map(x => x.textContent), eco: [...document.querySelectorAll('#dashNu a.dn-row')].map(a => a.getAttribute('href')), badge: (document.querySelector('#dashNu a[href="#/chat"] .dn-badge') || {}).textContent }));
-        ok(n.imp, '"Importeren" zichtbaar bij nieuwe taken');
+        ok(n.imp, '"Importeren" zichtbaar bij nieuwe onderdeel-rijen');
         ok((process.env.DASH_JSON || n.news.includes('Welkom bij THP')) && n.news.length >= 2, 'Nieuws: bron + Feed-posts');
         ok(['#/chat', '#/leden/feed', 'https://truziqscripting.github.io/thp-members/', '#/ecosystem/widgets', '#/website', 'https://truziqscripting.github.io/thp-website/'].every(h => n.eco.includes(h)), 'Ecosysteem-rijen: chat, feed, ledenapp, widgets, website manager, site, Notion');
         ok(n.badge === '2', 'Chat: 2 ongelezen');
@@ -86,7 +89,7 @@ function db() { return {
         const before = await p.evaluate(() => state.tasks.length), mb = await cnt();
         await p.click('[data-dash="import"]'); await p.waitForTimeout(300);
         const a1 = await p.evaluate(() => ({ n: state.tasks.length, first: document.querySelector('.dn-task b').textContent, pill: !!document.querySelector('.dn-task .dn-pill'), imp: !!document.querySelector('[data-dash="import"]') }));
-        ok(a1.n === before + FIX.tasks.length && !a1.imp, `import: ${FIX.tasks.length} taken toegevoegd, rij verdwijnt`);
+        ok(a1.n === before && !a1.imp, 'import zet geen taken (die komen uit admin_items); rij verdwijnt');
         const ma = await cnt();
         ok(ma === mb + NMOD - (own ? 1 : 0), `onderdelen: ${ma - mb} rijen toegevoegd in ${Object.keys(FIX.modules || {}).length} onderdelen`);
         if (own) ok(await p.evaluate(t => getCol('m01').filter(r => r.title === t).length === 1 && getCol('m01').find(r => r.id === 'own1').notes === 'van Omar', own.title), 'rij van Omar met dezelfde titel: niet dubbel, niet overschreven');
@@ -100,17 +103,25 @@ function db() { return {
           ok(upd.c === 'aangepast door Omar', 'eigen rij die Omar aanpaste blijft staan');
           await p.evaluate(F => THP_DASH.set(F, 'kb'), FIX);
         }
-        ok(a1.pill && await p.evaluate(t => !!state.tasks.find(x => x.title === t && x.waiting), a1.first), 'wacht-op-Omar-taken bovenaan');
-        await p.evaluate(() => { state.tasks.find(t => t.id.startsWith('nd-')).status = 'Completed'; THP_DASH.import(); }); await p.waitForTimeout(200);
-        ok(await p.evaluate(n => state.tasks.length === n, a1.n), 'opnieuw importeren: niets dubbel');
-        ok(await p.evaluate(() => state.tasks.some(t => t.id.startsWith('nd-') && t.status === 'Completed')), 'eigen wijziging (afgerond) blijft staan');
+        ok(a1.pill && await p.evaluate(t => isWait(state.tasks.find(x => x.title === t)), a1.first), 'wacht-op-Omar-taken bovenaan (status, tag of groep)');
+        const pl2 = await p.evaluate(() => THP_DASH.plan().filter(x => x.op === 'add').length); ok(pl2 === 0, 'opnieuw importeren: niets dubbel');
+        const st = await p.evaluate(() => { const v = l => +([...document.querySelectorAll('.tc-stats .ts')].find(a => a.querySelector('span').textContent === l) || { textContent: 'NaN' }).querySelector('b').textContent;
+          return { open: v('Open'), wait: v('Wacht op Omar'), notes: /Notities/.test(document.querySelector('.tc-stats').textContent), real: state.tasks.filter(t => stOf(t) !== 'Completed').length, w: state.tasks.filter(isWait).length }; });
+        ok(st.open === st.real && st.wait === st.w && st.wait >= 1 && !st.notes, `tellers: Open ${st.open}, Wacht op Omar ${st.wait}, geen Notities`);
+        await p.click('.tc-stats a[data-tgrp]'); await p.waitForSelector('.chips.tgrp'); await p.waitForTimeout(300);
+        const tm = await p.evaluate(() => ({ sel: (document.querySelector('.chips.tgrp [aria-selected="true"]') || {}).textContent || '', rows: document.querySelectorAll('.task-row').length,
+          sum: [...document.querySelectorAll('.task-group .tg-t')].length, open: +document.querySelector('.toolbar, .tb').textContent.match(/(\d+) open/)[1] }));
+        ok(/Wacht op Omar/.test(tm.sel) && tm.rows === st.w, `Taken: filter Wacht op Omar toont ${tm.rows} taken`);
+        ok(tm.open === st.open, 'Taken: open-teller gelijk aan dashboard');
+        await shot(p, 'dash-tasks-wacht.png', false);
+        await go(p, '#/m/00', '#dashNu .dn-row');
         await shot(p, 'dash-after-import-light.png');
         if (process.env.OS_SHOTS) { const per = await p.evaluate(() => Object.entries(THP_DASH.cols).map(([m, c]) => [m, getCol(c).filter(r => r.source === 'os-update' || r.source === 'notion-dashboard').length]));
           console.log('  per onderdeel: ' + per.map(x => x.join(':')).join(' '));
           for (const [m] of per) { await go(p, '#/m/' + m, '#app'); await p.waitForTimeout(250); await shot(p, `os-${m}.png`); } }
         await go(p, '#/home', '.dn-home'); await shot(p, 'dash-home-light.png', false);
         ok(await p.evaluate(() => !!document.querySelector('.dn-home a[href="#/chat"]') && !/Due today|Overdue|Notes<|Edit\b/.test(document.querySelector('#app').innerText)), 'Home: Nu/Chat-regels, Nederlands');
-        await go(p, '#/ecosystem', '.eco-grid'); await shot(p, 'dash-eco-light.png', false);
+        await go(p, '#/ecosystem', '.eco-grid'); await p.mouse.move(1, 1); await p.waitForTimeout(400); await shot(p, 'dash-eco-light.png', false);
         ok(await p.evaluate(() => ['#/chat', '#/leden/feed', '#/website', 'https://truziqscripting.github.io/thp-website/'].every(h => document.querySelector(`.eco-grid a[href="${h}"]`))), 'Ecosysteem-hub linkt naar chat, feed, website manager en site');
         ok(await p.evaluate(() => { const g = document.querySelector('.eco-grid'), r = [...g.children].map(t => t.getBoundingClientRect()), gw = g.getBoundingClientRect(); return [...new Set(r.map(x => Math.round(x.top)))].every(top => { const rr = r.filter(x => Math.round(x.top) === top); return Math.abs(rr[0].left - gw.left) < 2 && Math.abs(rr[rr.length - 1].right - gw.right) < 2; }); }), 'Ecosysteem-hub: raster zonder gaten');
         console.log('· chat');

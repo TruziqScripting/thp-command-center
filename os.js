@@ -91,7 +91,7 @@ function osParent(mod, h) {
 const appLine = a => { try { return a.line ? a.line() || '' : ''; } catch (e) { return ''; } };
 function viewHome() {
   const order = osOrder(), hidden = osHidden();
-  const open = state.tasks.filter(t => t.status !== 'Completed'), over = open.filter(isOverdue).length, td = today(), due = open.filter(t => t.deadline === td).length;
+  const TS = taskStats(), open = TS.open, over = TS.overdue, due = TS.today;
   const d = new Date(), date = d.toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' }), hr = d.getHours();
   const hi = hr < 6 ? 'Goedenacht' : hr < 12 ? 'Goedemorgen' : hr < 18 ? 'Goedemiddag' : 'Goedenavond';
   const head = `<div class="hub-head"><div><div class="eyebrow">${esc(date.charAt(0).toUpperCase() + date.slice(1))}</div><h1 class="h1">${hi}, Omar</h1></div>
@@ -107,8 +107,8 @@ function viewHome() {
       <div class="hs-stats">
         <a href="#/m/09" data-tf="All"><b>${open.length}</b><span>Open</span></a>
         <a href="#/m/09" data-tf="All" class="${over ? 'hot' : ''}"><b>${over || due}</b><span>${over ? 'Te laat' : 'Vandaag'}</span></a>
-        <a href="#/notes"><b>${typeof NOTES !== 'undefined' ? NOTES.length : 0}</b><span>Notities</span></a>
-        <a href="#/docs"><b>${typeof DOCS !== 'undefined' ? DOCS.length : 0}</b><span>Docs</span></a>
+        <a href="#/m/09" data-tf="In Progress"><b>${TS.prog}</b><span>Bezig</span></a>
+        <a href="#/m/09" data-tf="All" data-tgrp="${WAIT}" class="${TS.wait ? 'hot' : ''}"><b>${TS.wait}</b><span>${WAIT}</span></a>
       </div></section>
     ${typeof dashHomeRows === 'function' ? dashHomeRows() : ''}
     ${OS_CATS.map(cat => { const l = list.filter(a => appCat(a) === cat.id); return l.length ? `<div class="hub-sec"><span>${cat.name}</span></div><div class="thp-grid hub-grid" data-cat="${cat.id}">${l.map(a => `<a class="thp-tile hub-tile${a.wide ? ' thp-tile--wide' : ''}" href="${a.route}" data-app="${a.id}">
