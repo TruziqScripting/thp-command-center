@@ -464,7 +464,7 @@ body.sheet-open .tabbar{display:none}
 .nf-n{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .note-files{margin-bottom:14px}
 
-/* ---------- v23: Pulse AI (Kennisbank search) ---------- */
+/* ---------- v23: Pulse AI (Memory search) ---------- */
 .pulse-hero{position:relative;padding:6px 0 2px;margin-bottom:14px}
 .ph-top{display:flex;align-items:center;gap:10px}
 .ph-mark{height:18px}
@@ -512,5 +512,6 @@ mark{background:var(--accent);color:var(--on-accent);border-radius:3px;padding:0
 .kb-type span{flex:1}
 .kb-card .pulse-line{height:24px;margin-top:6px}
 .kbc-head{display:flex;align-items:center;gap:10px}
-.kbc-title{flex:1;font-family:var(--display);font-weight:700;font-size:22px;letter-spacing:-.02em;margin:0}
+.kbc-title{flex:none;font-family:var(--display);font-weight:700;font-size:22px;letter-spacing:-.02em;margin:0}
 .kbc-title span{padding:0 7px 1px;border-radius:8px;background:var(--accent);color:var(--on-accent);font-size:.68em;vertical-align:.15em}
+.kbc-eyebrow{flex:1;font-size:10px}

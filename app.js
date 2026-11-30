@@ -206,7 +206,7 @@ function render() {
   const views = { '00': viewDashboard, '02': viewEcosystem, '08': viewProjects, '09': viewTasks, '10': viewKnowledge, '11': viewFiles, '14': viewSettings, notes: viewNotes, kb: viewKb };
   try { $('#app').innerHTML = `<div class="page${mod.id === 'kb' ? ' page-kb' : ''}">${(views[mod.id] || viewGeneric)(mod)}<p class="foot">Live the Moment. Embrace the Shock. Feel the Pulse.</p></div>`; }
   catch (err) { showFatal(err); return; }
-  document.title = `${mod.name} · THP Command Center`;
+  document.title = `${mod.id === 'kb' ? 'Pulse AI · Memory' : mod.name} · THP Command Center`;
   if (typeof routeNotes === 'function') routeNotes();
 }
 function header(mod, extra = '') {

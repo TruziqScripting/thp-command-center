@@ -1,4 +1,4 @@
-> **Unused since app v23.** Omar decided AI answer generation isn't needed; the app's *Pulse AI* is now a local search (Kennisbank) with no network calls. This function stays deployed but the app no longer calls it. Kept here for reference only.
+> **Unused since app v23.** Omar decided AI answer generation isn't needed; the app's *Pulse AI* is now a local search (Memory) with no network calls. This function stays deployed but the app no longer calls it. Kept here for reference only.
 
 # thp-ai — AI chat proxy for THP Command Center
 

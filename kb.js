@@ -1,11 +1,11 @@
-/* THP Kennisbank: fast local search over all THP data (no AI, no network). */
+/* THP Pulse AI Memory: fast local search over all THP data (no AI, no network). */
 'use strict';
 Object.assign(ICON, {
   book: '<path d="M4.5 4.5A1.5 1.5 0 0 1 6 3h12.5v15H6a1.5 1.5 0 0 0-1.5 1.5z"/><path d="M4.5 19.5A1.5 1.5 0 0 0 6 21h12.5v-3"/>',
   history: '<path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v4.5h4.5"/><path d="M12 8v4.5l3 2"/>'
 });
 MOD_ICON.kb = 'book';
-const KB_MOD = { id: 'kb', name: 'Pulse AI', fn: 'Kennisbank search', db: null, desc: 'Search all your THP data at once: knowledge, notes, projects, tasks, files, modules and brand. Instant, on this device.' };
+const KB_MOD = { id: 'kb', name: 'Pulse AI', fn: 'Memory search', db: null, desc: 'Search all your THP data at once: knowledge, notes, projects, tasks, files, modules and brand. Instant, on this device.' };
 const KB_RECENT = 'thp-kb-recent';
 try { localStorage.removeItem('thp-ai-v1'); localStorage.removeItem('thp-ai-chats-v1'); } catch (e) {} // old AI chat data (v22) is no longer used
 Object.assign(ui, { kbq: '', kbType: 'All' });
@@ -78,10 +78,10 @@ function viewKb() {
   const list = all.filter(r => ui.kbType === 'All' || r.type === ui.kbType);
   kbLast = list;
   const types = ['All', ...Object.keys(TYPE_LABEL).filter(t => counts[t])];
-  const head = `<div class="pulse-hero${q ? ' compact' : ''}"><div class="ph-top"><span class="logo top-mark ph-mark" aria-hidden="true"></span><span class="ph-eyebrow">Kennisbank</span></div>
+  const head = `<div class="pulse-hero${q ? ' compact' : ''}"><div class="ph-top"><span class="logo top-mark ph-mark" aria-hidden="true"></span><span class="ph-eyebrow">Memory</span></div>
     <h1 class="ph-title">Pulse <span>AI</span></h1>${q ? '' : `<p class="ph-sub">Search everything in your THP Command Center — instantly, on this device.</p>`}
     ${pulseLine()}</div>`;
-  const box = `<label class="pulse-search">${ic('search')}<input id="kbSearch" type="search" placeholder="Search knowledge, notes, projects…" value="${esc(ui.kbq)}" autocomplete="off" enterkeyhint="search" aria-label="Search Pulse AI"><span class="ps-dot" aria-hidden="true"></span></label>`;
+  const box = `<label class="pulse-search">${ic('search')}<input id="kbSearch" type="search" placeholder="Search your memory…" value="${esc(ui.kbq)}" autocomplete="off" enterkeyhint="search" aria-label="Search Pulse AI Memory"><span class="ps-dot" aria-hidden="true"></span></label>`;
   let body;
   if (!q) {
     const rec = kbRecent(), docs = corpus(), by = docs.reduce((o, d) => (o[d.type] = (o[d.type] || 0) + 1, o), {});
@@ -98,9 +98,9 @@ function viewKb() {
 }
 const pulseLine = () => `<svg class="pulse-line" viewBox="0 0 320 40" preserveAspectRatio="none" aria-hidden="true"><path class="pl-base" d="M0 20h110l8-14 10 28 9-22 7 8h176"/><path class="pl-run" d="M0 20h110l8-14 10 28 9-22 7 8h176"/></svg>`;
 function kbCard() {
-  return `<section class="card card-pad kb-card"><div class="kbc-head"><span class="logo top-mark ph-mark" aria-hidden="true"></span><h2 class="kbc-title">Pulse <span>AI</span></h2><a class="btn-outline btn-sm" href="#/kb">Open ${ic('chev')}</a></div>
+  return `<section class="card card-pad kb-card"><div class="kbc-head"><span class="logo top-mark ph-mark" aria-hidden="true"></span><h2 class="kbc-title">Pulse <span>AI</span></h2><span class="ph-eyebrow kbc-eyebrow">Memory</span><a class="btn-outline btn-sm" href="#/kb">Open ${ic('chev')}</a></div>
     ${pulseLine()}
-    <form class="kb-quick" data-kbform><label class="pulse-search sm">${ic('search')}<input type="search" name="q" placeholder="Search all your THP data…" enterkeyhint="search" aria-label="Search Pulse AI"><span class="ps-dot" aria-hidden="true"></span></label></form></section>`;
+    <form class="kb-quick" data-kbform><label class="pulse-search sm">${ic('search')}<input type="search" name="q" placeholder="Search your THP memory…" enterkeyhint="search" aria-label="Search Pulse AI Memory"><span class="ps-dot" aria-hidden="true"></span></label></form></section>`;
 }
 document.addEventListener('input', e => {
   if (e.target.id !== 'kbSearch') return;
