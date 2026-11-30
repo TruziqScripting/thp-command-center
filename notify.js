@@ -1,5 +1,7 @@
 /* THP notifications: permission, Web Push subscription (push_subscriptions, app 'cc'), per-user settings (notification_settings),
-   per-device topics, device list, test send (thp-push) and local reminders (while open; SW periodic sync where supported). */
+   per-device topics, device list, test send (thp-push) and local reminders (SW periodic sync where supported).
+   While a window is visible, reminders and pushes are shown in the in-app inbox (bell) instead of a system pop-up.
+   The push subscription and thp-push backend are unchanged; a closed app still gets a system notification. */
 'use strict';
 const NT_KEY = 'thp-notif-v1', NT_FIRED = 'thp-notif-fired', NT_SUB = 'thp-push-sub';
 const THP_VAPID = 'BPieTjf93-6cOZRnk-e6IiqPb-p5vk8idfRIkoNtNCs3fBzsro1iWSUGjjO9usTghCfNPcK-ktd-Iv6yTWZOCDo'; // public key (not a secret)
@@ -97,19 +99,20 @@ async function ntSetEnabled(on) {
   } else { p.enabled = false; ntWrite(p); await ntUnsubscribe(); try { await ntPush(p); } catch (e) {} }
   ntSchedule(); NT.devices = null; ntDevices(true); render();
 }
-/* test: server push to my own devices; local notification when the server is unreachable */
+/* test: server push to my own devices. While this window is open the service worker delivers it in-app.
+   If push cannot be sent, the test is added to the in-app inbox directly. */
 async function ntTest() {
-  const local = async () => { const reg = await navigator.serviceWorker.ready; await reg.showNotification('THP Command Center', { body: 'Testmelding', icon: 'icons/icon-192-v4.png', badge: 'icons/icon-192-v4.png', tag: 'thp-test', data: { url: './#/m/14/notif' } }); };
-  if (Notification.permission !== 'granted') return THP.ui.toast('Meldingen staan uit', { type: 'err' });
+  const local = () => ntInApp({ title: 'THP Command Center', body: 'Testmelding', url: './#/m/14/notif', topic: 'test' }, { dedupe: false });
+  if (!('Notification' in window) || Notification.permission !== 'granted') { local(); return; }
   if (ntSignedIn() && navigator.onLine && localStorage.getItem(NT_SUB)) {
     try {
       const j = await thpPushSend({ topic: 'tasks', title: 'THP Command Center', body: 'Testmelding', url: './#/m/14/notif', member_ids: [THP_SB.uid()] });
       const n = j && (j.sent ?? j.delivered ?? j.count);
-      if (n === 0) { await local(); return THP.ui.toast('Geen push-apparaat bereikt · lokale testmelding', { type: 'err' }); }
+      if (n === 0) { local(); return THP.ui.toast('Geen push-apparaat bereikt · melding in de app', { type: 'err' }); }
       return THP.ui.toast('Pushmelding verstuurd' + (n ? ' · ' + n : ''), { type: 'ok' });
-    } catch (e) { await local(); return THP.ui.toast('Push-server niet bereikbaar · lokale testmelding', { type: 'err' }); }
+    } catch (e) { local(); return THP.ui.toast('Push-server niet bereikbaar · melding in de app', { type: 'err' }); }
   }
-  await local(); THP.ui.toast('Lokale testmelding', { type: 'ok' });
+  local();
 }
 /* manual push (Leden composer) */
 async function thpPushSend(msg) {
@@ -137,13 +140,17 @@ function ntDue(p) { // reminders for today: [{k, at(ms), title, body}]
   return out;
 }
 async function ntTick() {
-  const p = ntRead(); if (!p.enabled || !('Notification' in window) || Notification.permission !== 'granted') return;
+  const p = ntRead(); if (!p.enabled) return;
   let fired = {}; try { fired = JSON.parse(localStorage.getItem(NT_FIRED)) || {}; } catch (e) {}
-  const td = ntToday(), now = Date.now();
+  const td = ntToday(), now = Date.now(), visible = document.visibilityState === 'visible';
   for (const r of ntDue(p)) {
     if (fired[r.k] === td || now < r.at || now - r.at > 3 * 3600e3 || ntQuiet(p)) continue;
     fired[r.k] = td; localStorage.setItem(NT_FIRED, JSON.stringify(fired));
-    try { const reg = await navigator.serviceWorker.ready; await reg.showNotification(r.title, { body: r.body, icon: 'icons/icon-192-v4.png', tag: 'thp-' + r.k, data: { url: r.url } }); } catch (e) {}
+    if (visible) ntInApp({ title: r.title, body: r.body, url: r.url, topic: r.k });
+    else if ('Notification' in window && Notification.permission === 'granted' && 'serviceWorker' in navigator) {
+      try { const reg = await navigator.serviceWorker.ready; await reg.showNotification(r.title, { body: r.body, icon: 'icons/icon-192-v4.png', tag: 'thp-' + r.k, data: { url: r.url } }); } catch (e) {}
+      ntInApp({ title: r.title, body: r.body, url: r.url, topic: r.k }, { toast: false });
+    } else ntInApp({ title: r.title, body: r.body, url: r.url, topic: r.k }, { toast: false });
   }
 }
 /* hand today's schedule to the SW (periodic background sync where the browser supports it) */
@@ -159,4 +166,78 @@ async function ntSchedule() {
 setInterval(ntTick, 60000); setTimeout(() => { ntTick(); ntSchedule(); }, 4000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) ntTick(); });
 if (window.THP_SB) THP_SB.onChange(() => { NT.devices = null; if (ntSignedIn()) ntPull().then(() => ntPush(ntRead()).catch(() => {})); });
-window.THP_NOTIFY = { read: ntRead, save: ntSave, setEnabled: ntSetEnabled, test: ntTest, send: thpPushSend, devices: ntDevices, support: ntSupport, topics: NT_TOPICS };
+window.THP_NOTIFY = { read: ntRead, save: ntSave, setEnabled: ntSetEnabled, test: ntTest, send: thpPushSend, devices: ntDevices, support: ntSupport, topics: NT_TOPICS, inbox: () => inRead(), unread: () => inUnread() };
+/* ---------- in-app inbox (local, survives reload) ---------- */
+const IN_KEY = 'thp-inbox-v1', IN_MAX = 40;
+const NT_REMIND = new Set(['todo_due', 'habits', 'daily_reflection', 'daily_pulse']);
+const inRead = () => { try { const a = JSON.parse(localStorage.getItem(IN_KEY)); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+const inWrite = a => { try { localStorage.setItem(IN_KEY, JSON.stringify(a.slice(0, IN_MAX))); } catch (e) {} };
+const inUnread = () => inRead().filter(x => !x.read).length;
+function ntInApp(item, opt = {}) {
+  const day = ntToday(), list = inRead();
+  const topic = item.topic || '';
+  if (opt.dedupe !== false && NT_REMIND.has(topic) && list.some(x => x.topic === topic && x.day === day)) return;
+  const n = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title: item.title || 'THP', body: item.body || '', url: item.url || '', topic, day, at: item.at || Date.now(), read: false };
+  list.unshift(n); inWrite(list); ntBadge();
+  if (opt.toast !== false && document.visibilityState === 'visible' && window.THP && THP.ui) THP.ui.toast(n.title + (n.body ? ' · ' + n.body : ''));
+  if (ntOpen()) ntPaint();
+}
+function ntBadge() {
+  const b = document.getElementById('ntBadge'), bell = document.getElementById('ntBell'), n = inUnread();
+  if (b) { b.hidden = !n; b.textContent = n > 9 ? '9+' : String(n); }
+  if (bell) bell.setAttribute('aria-label', n ? `Meldingen, ${n} ongelezen` : 'Meldingen');
+}
+const ntOpen = () => { const p = document.getElementById('ntPanel'); return p && !p.hidden; };
+function ntWhen(at) { try { return new Date(at).toLocaleString('nl-NL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
+function ntPaint() {
+  const box = document.getElementById('ntList'); if (!box) return;
+  const list = inRead();
+  box.innerHTML = list.length ? list.map(n => `<button type="button" class="nt-item${n.read ? '' : ' unread'}" data-ntid="${n.id}"><b>${esc(n.title)}</b>${n.body ? `<span>${esc(n.body)}</span>` : ''}<small>${esc(ntWhen(n.at))}</small></button>`).join('') : '<div class="nt-empty">Geen meldingen</div>';
+}
+function ntToggle(force) {
+  const p = document.getElementById('ntPanel'), bell = document.getElementById('ntBell'); if (!p) return;
+  const open = force != null ? force : p.hidden;
+  p.hidden = !open;
+  if (bell) bell.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (open) { ntPaint(); const c = p.querySelector('[data-ntx="close"]'); c && c.focus(); }
+}
+function ntGo(url) {
+  if (!url) return;
+  const i = String(url).indexOf('#');
+  if (i >= 0) location.hash = url.slice(i);
+  else location.href = url;
+}
+document.addEventListener('click', async e => {
+  if (e.target.closest('#ntBell')) { e.preventDefault(); ntToggle(); return; }
+  const act = e.target.closest('[data-ntx]');
+  if (act) {
+    const a = act.dataset.ntx;
+    if (a === 'close') ntToggle(false);
+    else if (a === 'read') { inWrite(inRead().map(n => ({ ...n, read: true }))); ntBadge(); ntPaint(); }
+    else if (a === 'clear') { if (await THP.ui.confirm({ title: 'Meldingen wissen?', confirm: 'Wissen', danger: true })) { inWrite([]); ntBadge(); ntPaint(); } }
+    return;
+  }
+  const item = e.target.closest('[data-ntid]');
+  if (item) {
+    const list = inRead(), n = list.find(x => x.id === item.dataset.ntid);
+    if (n) { n.read = true; inWrite(list); ntBadge(); ntToggle(false); ntGo(n.url); }
+    return;
+  }
+  if (ntOpen() && !e.target.closest('#ntPanel')) ntToggle(false);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && ntOpen()) { e.preventDefault(); ntToggle(false); document.getElementById('ntBell')?.focus(); } });
+window.addEventListener('hashchange', () => { if (ntOpen()) ntToggle(false); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => {
+  const d = e.data; if (!d || d.type !== 'thp-inapp' || !d.item) return;
+  ntInApp(d.item, { toast: !d.quiet });
+});
+async function ntDrain() {
+  if (!('caches' in window)) return;
+  try {
+    const c = await caches.open('thp-inbox'), r = await c.match('/__thp_inbox'); if (!r) return;
+    const items = await r.json(); await c.delete('/__thp_inbox');
+    for (const it of items) ntInApp(it, { toast: false, dedupe: false });
+  } catch (e) {}
+}
+ntBadge();
+setTimeout(ntDrain, 500);

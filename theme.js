@@ -62,6 +62,8 @@
     var ms = document.querySelectorAll('meta[name="theme-color"]');
     for (var i = 0; i < ms.length; i++) ms[i].setAttribute('content', t.bg);
     document.documentElement.setAttribute('data-dark', dark ? '1' : '0');
+    document.documentElement.style.backgroundColor = t.bg;
+    if (document.body) document.body.style.backgroundColor = t.bg;
     return t;
   }
   window.THPTheme = { KEY: KEY, DEFAULT: DEFAULT, OLD_DEFAULT: OLD_DEFAULT, PRESETS: PRESETS, load: load, save: save, apply: apply, clean: clean, contrast: contrast, onColor: onColor };

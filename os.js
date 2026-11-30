@@ -3,7 +3,6 @@
 Object.assign(ICON, {
   cc: '<path d="M2.5 12.5h4l2-5 3.5 10 3-7.5 1.5 2.5h5"/>',
   doc: '<path d="M6.5 3h8l4 4v13.5a.5.5 0 0 1-.5.5h-11.5a.5.5 0 0 1-.5-.5v-17a.5.5 0 0 1 .5-.5z"/><path d="M14.5 3v4h4M9 11h6M9 14.5h6M9 18h3.5"/>',
-  convert: '<path d="M4 8.5h13l-3.5-3.5M20 15.5H7l3.5 3.5"/>',
   dl: '<path d="M12 3.5v11M7.5 10l4.5 4.5 4.5-4.5"/><path d="M4 15.5v3A2 2 0 0 0 6 20.5h12a2 2 0 0 0 2-2v-3"/>',
   folder: '<path d="M3.5 6.5a1.5 1.5 0 0 1 1.5-1.5h4.2l2 2.2H19a1.5 1.5 0 0 1 1.5 1.5v9.3A1.5 1.5 0 0 1 19 19.5H5a1.5 1.5 0 0 1-1.5-1.5z"/>',
   minus: '<path d="M6 12h12"/>',
@@ -41,7 +40,7 @@ function osHide(id, hide) { const s = osLoad(), h = new Set(s.hidden || []); hid
 
 /* Lazy add-on code: heavy add-ons load on first open (all are precached by the SW for offline). */
 const THP_V = ((document.currentScript && /[?&]v=(\w+)/.exec(document.currentScript.src)) || [])[1] || '';
-const LAZY = { convert: ['convert.js'], dl: ['convert.js', 'dl.js'], kb: ['kb.js'], werkwijze: ['convert.js', 'dl.js', 'werkwijze.js'], leden: ['leden.js'], ecosystem: ['leden.js', 'ecosystem.js'], 'eco-members': ['leden.js', 'ecosystem.js'], cloud: ['cloud.js'], brand: ['brandkit.js'], courses: ['courses.js'] };
+const LAZY = { kb: ['kb.js'], werkwijze: ['werkwijze.js'], leden: ['leden.js'], ecosystem: ['leden.js', 'ecosystem.js'], 'eco-members': ['leden.js', 'ecosystem.js'], cloud: ['cloud.js'], brand: ['brandkit.js'], courses: ['courses.js'] };
 const _lz = {}, LZ = {};
 function thpLoad(src) {
   return _lz[src] || (_lz[src] = new Promise((ok, no) => { const s = document.createElement('script'); s.src = src + (THP_V ? '?v=' + THP_V : ''); s.async = false;
@@ -56,6 +55,7 @@ function lazyMod(id, name) {
 /* Routing hook used by app.js currentModule() */
 const isHomeHash = h => !h || h === '#' || h === '#/' || /^#\/home(\/|$)/.test(h);
 function osModule(h) {
+  if (/^#\/(convert|dl)(\/|$)/.test(h)) { location.replace('#/home'); return { ...HOME_MOD, view: viewHome }; }
   if (/^#\/view\/(doc|note)\//.test(h) && typeof viewPreview === 'function') return { id: 'preview', name: 'Preview', fn: 'Preview', db: null, desc: '', view: viewPreview, solo: true, reader: true };
   if (isHomeHash(h)) return { ...HOME_MOD, view: viewHome };
   if (/^#\/widget(\/|$)/.test(h)) { location.replace('#/ecosystem/widgets'); return null; }   // old widget route
@@ -70,7 +70,6 @@ function osModule(h) {
 /* Back target for sub-screens (tab roots have none) */
 function osParent(mod, h) {
   if (mod.reader || mod.id === 'home' || /^#\/doc\//.test(h)) return null;
-  if (/^#\/convert\/\w/.test(h)) return { href: '#/convert', label: 'Converter' };
   if (/^#\/leden\/m\//.test(h)) return { href: '#/leden', label: 'Leden' };
   if (/^#\/cloud\/./.test(h)) return { href: '#/cloud', label: 'Cloud' };
   { const m = h.match(/^#\/academy\/courses\/([^/]+)(\/([^/]+))?(\/edit)?$/); if (m) return m[1] === 'new' ? { href: '#/academy/courses', label: 'Courses' } : m[3] && m[3] !== 'edit' && m[4] ? { href: `#/academy/courses/${m[1]}/${m[3]}`, label: 'Les' } : m[3] && m[3] !== 'edit' && m[3] !== 'new' ? { href: '#/academy/courses/' + m[1], label: 'Course' } : m[3] ? { href: '#/academy/courses/' + m[1], label: 'Course' } : { href: '#/academy/courses', label: 'Courses' }; }

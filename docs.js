@@ -363,7 +363,7 @@ function knowledgeDocs() {
       `<p><strong>15 main modules · 9 central databases · 4 pillars · 1 connected ecosystem.</strong></p>
       <h1>Modules</h1>${tbl(['#', 'Module', 'Function', 'Database'], MODULES.map(m => [m.id, `<strong>${esc(m.name)}</strong>`, esc(m.fn) + ' — ' + esc(m.desc), m.db ? esc((dbById(m.db) || {}).name || '') : '—']))}
       <h1>Databases</h1>${tbl(['Database', 'Stores'], DATABASES.map(d => [`<strong>${esc(d.name)}</strong>`, esc(d.stores)]))}
-      <h1>THP OS</h1><p>Command Center is one app inside <strong>THP OS</strong>, next to Docs, Notes, Files, Converter, Downloader, Pulse AI, Widget and Settings.</p>` },
+      <h1>THP OS</h1><p>Command Center is one app inside <strong>THP OS</strong>, next to Docs, Notes, Files, Pulse AI, Widget and Settings.</p>` },
     { seedKey: 'workflows', order: 5, title: 'Workflows & Statuses', status: 'Final', pillar: '', html:
       `<h1>Tasks</h1><p>${TASK_STATUSES.join(' → ')}</p>${li(['<strong>Backlog</strong> — captured, not planned yet', '<strong>Planned</strong> — scheduled', '<strong>In Progress</strong> — being worked on', '<strong>Review</strong> — waiting for check / approval', '<strong>Completed</strong> — done'])}
       <h1>Information &amp; documents</h1>${tbl(['Status', 'Meaning'], [['Final', 'Official, locked information'], ['Approved', 'Approved by the Founder, may still be refined'], ['Draft', 'Work in progress'], ['Archived', 'Kept for history'], ['Deprecated', 'No longer valid — do not use']])}
@@ -371,7 +371,7 @@ function knowledgeDocs() {
       <h1>Decision making</h1><ol><li>All strategic decisions fall under the Founder.</li><li>Proposals are logged with context and a vision check against the values.</li><li>The Founder approves, rejects or defers.</li><li>Execution can be delegated; final responsibility stays with the Founder.</li></ol>` },
     { seedKey: 'files', order: 6, title: 'File System & Storage', status: 'Final', pillar: '', html:
       `<h1>File categories</h1>${tbl(['Category', 'Use for'], [['Designs', 'Logos, artwork, mockups (svg, psd, ai, fig…)'], ['Documents', 'PDFs, Word, briefs'], ['Information', 'Data and text: csv, json, md, txt'], ['Media', 'Photos, video, audio'], ['Templates', 'Reusable templates'], ['Archive', 'Zips and old versions']])}
-      <h1>Where things live</h1>${li(['<strong>Docs</strong> — official, structured documents (this app)', '<strong>Notes</strong> — quick notes with attachments', '<strong>Files</strong> — every file from notes, docs, the Converter and the Downloader', '<strong>File records</strong> — links to files stored elsewhere (File Center)'])}
+      <h1>Where things live</h1>${li(['<strong>Docs</strong> — official, structured documents (this app)', '<strong>Notes</strong> — quick notes with attachments', '<strong>Files</strong> — every file from notes and docs', '<strong>File records</strong> — links to files stored elsewhere (File Center)'])}
       <p>Everything is stored <strong>on this device</strong> (IndexedDB). Make a backup in Settings → Export all data (ZIP).</p>` },
     { seedKey: 'principles', order: 7, title: 'Principles & Organization', status: 'Approved', pillar: '', html:
       `<h1>Core system principle</h1><blockquote><strong>${esc(principle)}</strong></blockquote><h1>Tagline</h1><p><strong>${esc(tagline)}</strong></p>
