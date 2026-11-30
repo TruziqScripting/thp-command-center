@@ -14,7 +14,7 @@ const pvItem = (type, id) => type === 'doc' ? (typeof docById === 'function' ? d
 const pvFiles = (type, id) => type === 'doc' ? docFiles(id) : filesOf(id);
 const pvAttachments = (type, id) => pvFiles(type, id).filter(f => !f.inline);
 /* plain-text snippet, markdown marks stripped */
-const pvSnippet = (html, n = 180) => textOf(html).replace(/(^|\s)#{1,6}\s+/g, '$1').replace(/[*_`~>|]+/g, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\s+/g, ' ').trim().slice(0, n);
+const pvSnippet = (html, n = 180) => textOf(String(html || '').replace(/<\/(h1|h2|h3|p|li|td|th|tr|blockquote|div)>/gi, '$& ').replace(/<br\s*\/?>/gi, ' ')).replace(/(^|\s)#{1,6}\s+/g, '$1').replace(/[*_`~>|]+/g, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\s+/g, ' ').trim().slice(0, n);
 /* first image: inline (docs) or image attachment */
 function pvThumbFile(type, item) {
   const files = pvFiles(type, item.id);
