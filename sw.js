@@ -1,5 +1,5 @@
-const CACHE = 'thp-cc-v35';
-const SHELL = ['./', 'index.html', 'styles.css?v=35', 'app.js?v=35', 'theme.js?v=35', 'notes.js?v=35', 'kb.js?v=35', 'widget.js?v=35', 'apps.js?v=35', 'os.js?v=35', 'docs.js?v=35', 'convert.js?v=35', 'dl.js?v=35', 'preview.js?v=35', 'fileedit.js?v=35', 'werkwijze.js?v=35', 'native.js?v=35', 'widget/THP-Widget.js?v=35', 'widget/quote.html', 'widget/THP-Quote.js', 'manifest.webmanifest?v=35',
+const CACHE = 'thp-cc-v36';
+const SHELL = ['./', 'index.html', 'styles.css?v=35', 'app.js?v=35', 'theme.js?v=35', 'notes.js?v=35', 'kb.js?v=35', 'widget.js?v=35', 'apps.js?v=35', 'os.js?v=35', 'docs.js?v=35', 'convert.js?v=35', 'dl.js?v=35', 'preview.js?v=35', 'fileedit.js?v=35', 'werkwijze.js?v=35', 'native.js?v=35', 'academy/academy-stub.min.js?v=36', 'academy/academy.min.js?v=36', 'academy/academy.min.css?v=36', 'widget/THP-Widget.js?v=35', 'widget/quote.html', 'widget/THP-Quote.js', 'manifest.webmanifest?v=35',
   'icons/icon-192-v4.png', 'icons/icon-512-v4.png', 'icons/icon-maskable-512-v4.png', 'icons/apple-touch-icon-v4.png', 'icons/apple-touch-icon-167-v4.png', 'icons/apple-touch-icon-152-v4.png', 'icons/favicon-32-v4.png',
   'assets/brand/thp-mark.svg', 'assets/brand/the-heart-pulse-wordmark.svg', 'assets/brand/the-heart-pulse-3line.svg', 'assets/brand/logo-stacked.svg',
   'vendor/lame.min.js', 'vendor/ffmpeg/index.js', 'vendor/ffmpeg/classes.js', 'vendor/ffmpeg/const.js', 'vendor/ffmpeg/errors.js', 'vendor/ffmpeg/types.js', 'vendor/ffmpeg/utils.js', 'vendor/ffmpeg/worker.js'];

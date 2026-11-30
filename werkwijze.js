@@ -6,7 +6,7 @@ const WW_UL = items => `<ul class="ww-ul">${items.map(x => `<li>${x}</li>`).join
 const WW_SECTIONS = () => [
   { id: 'home', icon: 'apps', title: 'Home', body: WW_UL([
     'Home is het startscherm met al je apps. Tik op een tegel om de app te openen.',
-    'Home heeft twee secties: <b>Apps</b> (Command Center, Docs, Tasks, Files, Widget, Settings) en <b>Add-ons</b> (Notes, Pulse AI, Converter, Downloader). Nieuwe apps komen automatisch in de juiste sectie.',
+    'Home heeft twee secties: <b>Apps</b> (Command Center, Docs, Tasks, Files, Widget, Settings) en <b>Add-ons</b> (Notes, Pulse AI, Converter, Downloader, Academy). Nieuwe apps komen automatisch in de juiste sectie.',
     'Bovenaan staan je live cijfers: open taken, te laat of vandaag, notes en docs. Tik op de datum voor het Dashboard.',
     '<b>Edit</b>: sleep ≡ of gebruik ↑ ↓ om de volgorde binnen een sectie te wijzigen. Zet een app uit om hem van Home te verbergen — hij blijft in het ☰ menu. <b>Reset to default</b> zet alles terug.',
     'Kleine regels onder een tegel zijn live waarden (bijv. aantal notes, “Sync on”).']) },
@@ -79,7 +79,8 @@ const WW_SECTIONS = () => [
     'Alle data — taken, notes en hun bestanden — staat <b>alleen op dit apparaat</b>. Maak regelmatig een backup (Export) en importeer die op een ander apparaat.',
     'De regel onder Data & backup toont het aantal records, notes, bestanden en de gebruikte opslag.',
     'Theme: kies je eigen merkkleuren. Wijzigingen gelden direct en worden op dit apparaat bewaard.',
-    'Archive: historische informatie (module 14).']) }
+    'Archive: historische informatie (module 14).']) },
+  ...(typeof ACADEMY_WW === 'function' ? [ACADEMY_WW()] : [])
 ];
 function viewWerkwijze() {
   const open = (location.hash.match(/^#\/werkwijze\/([\w-]+)/) || [])[1] || '';
