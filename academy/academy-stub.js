@@ -8,7 +8,7 @@ var ACADEMY_HOST = window.ACADEMY_HOST || {
   render: () => render(), modal: () => document.getElementById('modal'),
   ic, esc, uid, badge, icons: o => Object.assign(ICON, o)
 };
-const AC_V = 42, AC_BASE = 'academy/';
+const AC_V = 43, AC_BASE = 'academy/';
 let acLoading = 0;
 function acLoad() {
   if (acLoading) return; acLoading = 1;
