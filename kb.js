@@ -26,6 +26,15 @@ function corpus() {
   state.tasks.forEach(t => add('task', t.id, t.title, [t.desc, `Status: ${t.status}`, t.deadline && ('Deadline: ' + t.deadline), t.pillar && ('Pillar: ' + (pillarById(t.pillar) || {}).name)].filter(Boolean).join('. '), t.status));
   state.files.forEach(f => add('file', f.id, f.title, [f.category, f.notes, f.link].filter(Boolean).join('. '), f.category));
   Object.entries(state.items || {}).forEach(([col, list]) => { const m = MODULES.find(x => 'm' + x.id === col); (list || []).forEach(it => add('item', it.id, it.title, [m && m.name, it.notes, it.status && ('Status: ' + it.status)].filter(Boolean).join('. '), m ? m.name : col, col)); });
+  /* THP Academy add-on: own entries (stored in state.academy) + challenges (ACADEMY.chAll, once the Academy code is loaded) */
+  { const ac = window.ACADEMY ? ACADEMY.data() : state.academy, SKIP = /^(id|created|updated|links|momentId|x|y|intensity|level|v)$/, flat = o => Object.entries(o || {}).filter(([k]) => !SKIP.test(k)).map(([, v]) => v).flatMap(v => typeof v === 'string' ? [v] : Array.isArray(v) ? v.flatMap(x => typeof x === 'string' ? [x] : x && typeof x === 'object' ? flat(x) : []) : v && typeof v === 'object' ? flat(v) : []);
+    if (ac) {
+      [['maps', 'map', 'Pulse Mapping'], ['moments', 'timeline', 'Moment Timeline'], ['triggers', 'triggers', 'Trigger Journal'], ['stories', 'story', 'Story Reflection']].forEach(([k, r, n]) => (ac[k] || []).forEach(x =>
+        add('academy', '#/academy/' + r + (r === 'map' || r === 'story' ? '/' + x.id : ''), x.title || x.situation || n, flat(x).join('. '), 'Academy · ' + n)));
+      Object.entries(ac.daily || {}).forEach(([d, x]) => add('academy', '#/academy/daily/' + d, 'Daily Reflection ' + d, flat(x).join('. '), 'Academy · Daily Reflection'));
+    }
+    if (window.ACADEMY && typeof ACADEMY.chAll === 'function') ACADEMY.chAll().forEach(c => add('academy', '#/academy/challenges', c.title, [c.text, c.vraag, c.cat].filter(Boolean).join('. '), 'Academy · Challenge'));
+  }
   PILLARS.forEach(p => add('pillar', p.id, p.name, `${p.sub}. Module ${p.module}.`, 'Pillar'));
   MODULES.forEach(m => add('module', m.id, `${m.id} · ${m.name}`, `${m.fn}. ${m.desc}`, 'Module'));
   add('brand', 'principle', 'THP brand basics', 'THP – The Heart Pulse. Tagline: Live the Moment. Embrace the Shock. Feel the Pulse. Core principle: ONE COMMAND CENTER · ONE KNOWLEDGE BASE · ONE CONNECTED ECOSYSTEM. Pillars: THP Academy (Learn · Develop), THP Lifestyle (Live · Grow), THP Movement (Connect · Experience), THP Apparel (Fashion · Express, PULSE fashion line).', 'Brand');
@@ -50,14 +59,15 @@ function snippetOf(d, q) {
   const st = Math.max(0, (pos < 0 ? 0 : pos) - 140); return (st ? '…' : '') + t.slice(st, st + 420) + '…';
 }
 
-const TYPE_LABEL = { doc: 'Doc', knowledge: 'Knowledge', note: 'Note', project: 'Project', task: 'Task', file: 'File', item: 'Item', pillar: 'Pillar', module: 'Module', brand: 'Brand' };
-const TYPE_ICON = { doc: 'doc', knowledge: 'knowledge', note: 'note', project: 'projects', task: 'tasks', file: 'files', item: 'layers', pillar: 'eco', module: 'grid', brand: 'brand' };
+const TYPE_LABEL = { academy: 'Academy', doc: 'Doc', knowledge: 'Knowledge', note: 'Note', project: 'Project', task: 'Task', file: 'File', item: 'Item', pillar: 'Pillar', module: 'Module', brand: 'Brand' };
+const TYPE_ICON = { academy: 'academy', doc: 'doc', knowledge: 'knowledge', note: 'note', project: 'projects', task: 'tasks', file: 'files', item: 'layers', pillar: 'eco', module: 'grid', brand: 'brand' };
 function openSource(s) {
   if (!s) return;
   if ((s.type === 'doc' || s.type === 'note') && typeof pvHref === 'function') { const ids = kbLast.filter(x => x.type === s.type).map(x => x.id); PV.seq = { type: s.type, ids }; PV.fromList = true; location.hash = pvHref(s.type, s.id); return; }
   if (s.type === 'doc') { location.hash = '#/doc/' + s.id; return; }
   if (s.type === 'note') { if (typeof goNote === 'function') goNote(s.id); return; }
   if (s.type === 'module') { location.hash = '#/m/' + s.id; return; }
+  if (s.type === 'academy') { location.hash = s.id; return; }
   if (s.type === 'pillar') { const p = pillarById(s.id); location.hash = '#/m/' + (p ? p.module : '02'); return; }
   if (s.type === 'brand') { location.hash = '#/m/01'; return; }
   const col = { knowledge: 'knowledge', project: 'projects', task: 'tasks', file: 'files' }[s.type] || s.col;

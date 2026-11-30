@@ -157,6 +157,8 @@ h1,h2,h3{font-family:var(--display);letter-spacing:-.01em;margin:0}
 .btn-ghost{color:var(--sec)}
 @media (hover:hover){.btn-ghost:hover{background:var(--panel2);color:var(--text)}}
 .btn-sm{height:30px;padding:0 10px;font-size:12px;border-radius:8px}
+.btn-sm.sq{width:30px;padding:0}
+.stat-n{font-family:var(--display);font-weight:700;font-size:34px;line-height:1.1;margin:10px 0 2px;color:var(--text)}
 .danger{color:var(--text)}
 @media (hover:hover){.danger:hover{border-color:var(--text)}}
 
@@ -895,7 +897,7 @@ main{padding:10px 12px calc(var(--tab-h) + 14px + var(--safe-b))}
 .hub-tile{gap:6px;min-height:0;padding:10px;border-radius:14px}
 .ht-ic{width:34px;height:34px;border-radius:10px}
 .ht-ic .ic{width:18px;height:18px}
-.ht-tx b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ht-tx b{font-size:13.5px;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
 .ht-tx small{font-size:11px;-webkit-line-clamp:1;line-clamp:1}
 .hub-grid .hub-tile:not(.wide) .ht-go{display:none}
 .hub-tile.wide{padding:10px 12px;gap:10px}

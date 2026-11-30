@@ -117,6 +117,13 @@ The app is now a small **OS / launcher** (`#/home`): status bar, glance card, ap
   - YouTube, TikTok, Instagram, Facebook, Vimeo, SoundCloud → "Video niet beschikbaar" + thumbnail/cover saved as JPG. No protection circumvention.
 - `supabase/functions/thp-media` v3: returns `media` (real files), `images` (thumbnails/covers) and `videoBlocked`.
 
+## v36 — THP Academy add-on
+
+- THP Tools' Academy add-on (`academy/`): one **Academy** tile under Add-ons, 6 sub-tools with `parent: 'academy'` (Pulse Mapping, Challenges, Moment Timeline, Trigger Journal, Story Reflection, Daily Reflection). A small stub always loads; `academy.min.js`/`.min.css` load on the first visit to `#/academy` (still precached for offline use). Data lives in `state.academy` (included in Export/backup). See `academy/README.md`.
+- Pulse AI also searches your Academy entries, and the challenges (via `ACADEMY.chAll()`) once the Academy has been opened.
+- Werkwijze: Academy section; Home/Dashboard texts updated for v35.
+- SW `thp-cc-v36`, all assets `?v=36`.
+
 ## v35 — Compact & faster
 
 - Denser phone UI: smaller paddings and gaps, lower header and tab bar, 3-column Home tiles, 4-column module grid, compact lists, forms and cards (tap targets stay at least 44px).

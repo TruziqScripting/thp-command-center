@@ -7,7 +7,7 @@ const WW_SECTIONS = () => [
   { id: 'home', icon: 'apps', title: 'Home', body: WW_UL([
     'Home is het startscherm met al je apps. Tik op een tegel om de app te openen.',
     'Home heeft twee secties: <b>Apps</b> (Command Center, Docs, Tasks, Files, Widget, Settings) en <b>Add-ons</b> (Notes, Pulse AI, Converter, Downloader, Academy). Nieuwe apps komen automatisch in de juiste sectie.',
-    'Bovenaan staan je live cijfers: open taken, te laat of vandaag, notes en docs. Tik op de datum voor het Dashboard.',
+    'Bovenaan staan de datum en je live cijfers: open taken, te laat of vandaag, notes en docs. Tik op een cijfer om die lijst te openen.',
     '<b>Edit</b>: sleep ≡ of gebruik ↑ ↓ om de volgorde binnen een sectie te wijzigen. Zet een app uit om hem van Home te verbergen — hij blijft in het ☰ menu. <b>Reset to default</b> zet alles terug.',
     'Kleine regels onder een tegel zijn live waarden (bijv. aantal notes, “Sync on”).']) },
   { id: 'app', icon: 'phone', title: 'App-gedrag', body: WW_UL([
@@ -18,9 +18,8 @@ const WW_SECTIONS = () => [
     'Installeren: open de site in Safari → Deel → <b>Zet op beginscherm</b>. Werkt daarna ook offline en werkt zichzelf automatisch bij.',
     'Alles (taken, notes, docs, bestanden) staat alleen op dit apparaat, in de browseropslag van de app.']) },
   { id: 'cc', icon: 'cc', title: 'Command Center · Dashboard', body: WW_UL([
-    'Vandaag-kaart: taken die vandaag of te laat zijn.',
-    'Task status: aantallen per status; tik op een status om de takenlijst gefilterd te openen.',
-    'Modules: snelle toegang tot module 01–14. Recente notes en de vier pijlers met het aantal gekoppelde taken & projecten.',
+    'Vandaag-kaart: cijfers, taken die vandaag of te laat zijn en de aantallen per status; tik op een status om de takenlijst gefilterd te openen.',
+    'Modules: snelle toegang tot module 01–14. Bij de vier pijlers (03–06) staat het aantal gekoppelde taken & projecten. Daaronder je recente notes.',
     'System: de 9 databases met het aantal records.']) +
     `<div class="principle dash-pr">ONE <span>COMMAND CENTER</span> · ONE <span>KNOWLEDGE BASE</span> · ONE <span>CONNECTED ECOSYSTEM</span></div>` },
   { id: 'modules', icon: 'grid', title: 'De 15 modules', body: `<div class="ww-mods">${MODULES.map(m => { const db = m.db ? dbById(m.db) : null; return `<div class="ww-mod"><b>${m.id} · ${esc(m.name)}</b><small>${esc(m.fn)}${db ? ` · ${esc(db.name)} (${esc(db.stores)})` : ''}</small><p>${esc(m.desc)}</p></div>`; }).join('')}</div>` },
