@@ -51,7 +51,7 @@ function db() { return {
     p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_/.test(m.text())) errs.push(m.text()); });
     await p.goto(`http://127.0.0.1:${PORT}/index.html#/m/00`); await p.waitForSelector('#dashNu .dn-row'); await p.waitForTimeout(600);
     /* taken zoals THP Database ze in admin_items zet (sync): ook afwijkende status 'Wacht op Omar' en een tag */
-    await p.evaluate(T => { T.forEach((t, i) => state.tasks.push({ id: 'db' + i, created: Date.now() - i * 1000, title: t.title, status: i === 3 ? 'Planned' : t.status, tags: i === 3 ? ['wacht-op-omar'] : undefined, group: t.group || '', desc: '', deadline: '', pillar: '' })); save(); render(); }, FIX.tasks || []);
+    await p.evaluate(T => { T.forEach((t, i) => state.tasks.push({ id: 'db' + i, created: Date.now() - i * 1000, title: t.title, status: i === 3 ? 'Review' : t.status, labels: i === 3 ? ['wacht-op-omar'] : undefined, group: i === 3 ? 'Beslissingen Omar' : (t.group || ''), owner: i === 3 ? 'Omar' : undefined, notion: i === 3 ? 'https://app.notion.com/p/abc' : undefined, desc: '', deadline: '', pillar: '' })); save(); render(); }, FIX.tasks || []);
     await p.waitForTimeout(200);
     return { ctx, p, errs, D };
   };
@@ -108,11 +108,14 @@ function db() { return {
         const st = await p.evaluate(() => { const v = l => +([...document.querySelectorAll('.tc-stats .ts')].find(a => a.querySelector('span').textContent === l) || { textContent: 'NaN' }).querySelector('b').textContent;
           return { open: v('Open'), wait: v('Wacht op Omar'), notes: /Notities/.test(document.querySelector('.tc-stats').textContent), real: state.tasks.filter(t => stOf(t) !== 'Completed').length, w: state.tasks.filter(isWait).length }; });
         ok(st.open === st.real && st.wait === st.w && st.wait >= 1 && !st.notes, `tellers: Open ${st.open}, Wacht op Omar ${st.wait}, geen Notities`);
-        await p.click('.tc-stats a[data-tgrp]'); await p.waitForSelector('.chips.tgrp'); await p.waitForTimeout(300);
-        const tm = await p.evaluate(() => ({ sel: (document.querySelector('.chips.tgrp [aria-selected="true"]') || {}).textContent || '', rows: document.querySelectorAll('.task-row').length,
+        await p.click('.tc-stats a[data-tf="Wacht op Omar"]'); await p.waitForSelector('.task-group'); await p.waitForTimeout(300);
+        const tm = await p.evaluate(() => ({ sel: [...document.querySelectorAll('.chips [aria-selected="true"]')].map(x => x.textContent).join('|'), rows: document.querySelectorAll('.task-row').length,
           sum: [...document.querySelectorAll('.task-group .tg-t')].length, open: +document.querySelector('.toolbar, .tb').textContent.match(/(\d+) open/)[1] }));
         ok(/Wacht op Omar/.test(tm.sel) && tm.rows === st.w, `Taken: filter Wacht op Omar toont ${tm.rows} taken`);
         ok(tm.open === st.open, 'Taken: open-teller gelijk aan dashboard');
+        await p.evaluate(() => { ui.tFilter = 'All'; ui.tGrp = ''; render(); }); await p.waitForTimeout(200);
+        const wv = await p.evaluate(() => { const secs = [...document.querySelectorAll('.task-group')], w = secs.find(x => x.querySelector('.tg-t').textContent === 'Wacht op Omar'), r = secs.find(x => x.querySelector('.tg-t').textContent === 'Review');
+          const res = !!w && !!w.querySelector('a[href^="https://app.notion.com"]') && /Omar/.test(w.textContent) && (!r || ![...r.querySelectorAll('.task-row .badge-btn')].some(b => /Wacht/.test(b.textContent))); return res || JSON.stringify(secs.map(x => x.querySelector('.tg-t').textContent + ':' + x.querySelectorAll('.task-row').length) + location.hash); }); ok(wv === true, 'Taken: eigen sectie Wacht op Omar (label, niet onder Review), eigenaar en Notion-link' + (wv === true ? '' : ' ' + wv));
         await shot(p, 'dash-tasks-wacht.png', false);
         await go(p, '#/m/00', '#dashNu .dn-row');
         await shot(p, 'dash-after-import-light.png');

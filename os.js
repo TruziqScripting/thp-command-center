@@ -108,7 +108,7 @@ function viewHome() {
         <a href="#/m/09" data-tf="All"><b>${open.length}</b><span>Open</span></a>
         <a href="#/m/09" data-tf="All" class="${over ? 'hot' : ''}"><b>${over || due}</b><span>${over ? 'Te laat' : 'Vandaag'}</span></a>
         <a href="#/m/09" data-tf="In Progress"><b>${TS.prog}</b><span>Bezig</span></a>
-        <a href="#/m/09" data-tf="All" data-tgrp="${WAIT}" class="${TS.wait ? 'hot' : ''}"><b>${TS.wait}</b><span>${WAIT}</span></a>
+        <a href="#/m/09" data-tf="${WAIT}" class="${TS.wait ? 'hot' : ''}"><b>${TS.wait}</b><span>${WAIT}</span></a>
       </div></section>
     ${typeof dashHomeRows === 'function' ? dashHomeRows() : ''}
     ${OS_CATS.map(cat => { const l = list.filter(a => appCat(a) === cat.id); return l.length ? `<div class="hub-sec"><span>${cat.name}</span></div><div class="thp-grid hub-grid" data-cat="${cat.id}">${l.map(a => `<a class="thp-tile hub-tile${a.wide ? ' thp-tile--wide' : ''}" href="${a.route}" data-app="${a.id}">
