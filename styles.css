@@ -524,28 +524,8 @@ mark{background:var(--accent);color:var(--on-accent);border-radius:3px;padding:0
 .wg-dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px var(--accent-line)}
 .wg-dot.off{background:transparent;border:1.5px solid var(--mute);box-shadow:none}
 .wg-dot.err{background:transparent;border:2px solid var(--text);box-shadow:none}
-.wg-preview{background:#000;color:#fff;border-radius:22px;padding:14px 15px 15px;max-width:360px;margin:0 auto 14px;box-shadow:0 10px 30px rgba(0,0,0,.18);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif}
-.wgp-head{display:flex;align-items:center;gap:7px;font-size:10px;font-weight:700;letter-spacing:.04em;color:rgba(255,255,255,.45);margin-bottom:9px}
-.wgp-mark{height:13px;background:#fff}
-.wgp-body{display:flex;gap:14px}
-.wgp-left{flex:0 0 118px}
-.wgp-big{font-size:30px;font-weight:800;line-height:1;margin-bottom:8px}
-.wgp-big small{font-size:11px;font-weight:600;color:rgba(255,255,255,.62);margin-left:4px}
-.wgp-bar{margin-bottom:5px}
-.wgp-bar div{display:flex;justify-content:space-between;font-size:10px;color:rgba(255,255,255,.62);margin-bottom:3px}
-.wgp-bar b{color:#fff}
-.wgp-bar i{display:block;height:5px;border-radius:3px;background:rgba(255,255,255,.16);overflow:hidden}
-.wgp-bar u{display:block;height:100%;border-radius:3px;background:#fff}
-.wgp-right{flex:1;min-width:0;display:flex;flex-direction:column;gap:9px}
-.wgp-eye{font-size:9px;font-weight:700;color:rgba(255,255,255,.42)}
-.wgp-task{display:flex;align-items:center;gap:7px;min-width:0}
-.wgp-task>div{min-width:0}
-.wgp-task b{display:block;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wgp-task small{display:block;font-size:10px;color:rgba(255,255,255,.42);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wgp-dot{flex:none;width:7px;height:7px;border-radius:50%;border:1.5px solid #fff}
-.wgp-dot.on{background:#fff}
 .wg-actions{justify-content:center}
-.wg-manual{margin-top:12px;font-size:13px;color:var(--sec)}
+.wg-manual{margin-top:8px;font-size:13px;color:var(--sec)}
 .wg-manual summary{cursor:pointer;font-weight:600}
 .wg-manual textarea{width:100%;margin-top:8px;font:12px/1.4 ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);color:var(--text)}
 .wg-steps{list-style:none;counter-reset:wg;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}

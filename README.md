@@ -75,7 +75,7 @@ Example: `widget/quote.html?lang=nl&size=medium&theme=light`.
 
 In Dutch, the quotes, theme labels and date are localised. "DAILY PULSE", the tagline and the brand terms Moment / Shock / Pulse stay English on purpose.
 
-**Editing quotes:** edit `widget/daily-pulse/quotes.json` (each entry is `[theme, English, Nederlands]`; keep the order, because the day → quote mapping depends on it). The layout lives in `template.html` / `scriptable-template.js` in the same folder. Then run `node widget/daily-pulse/build.js`, which regenerates `widget/quote.html` and `widget/THP-Quote.js`. Commit both. This is the only build step and it is needed only for the quote widget.
+**Editing the widgets:** the sources live in `widget/src/`: `quotes.json` (each entry is `[theme, English, Nederlands]`; keep the order, because the day → quote mapping depends on it), `quote.js` and `tasks.js` (the two Scriptable widgets), `shared.js` (code both use: logo, colours, Parameter words, month names) and `quote.html` (the Daily Pulse configurator). Then run `cd widget/src && npm ci && node build.js`, which regenerates `widget/THP-Quote.js`, `widget/THP-Widget.js` and `widget/quote.html` (minified; the readable header with the `DEFAULT_*` lines stays on top of each script). Commit the outputs too. Don't edit the generated files directly.
 
 ## Data
 All data is stored locally on the device (`localStorage`). It does not sync between devices — use **Settings & Archive → Export JSON / Import JSON** to move or back up your data.

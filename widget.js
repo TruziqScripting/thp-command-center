@@ -54,10 +54,10 @@ async function wgDisable() {
   try { await fetch(WG.API + '?device_key=eq.' + encodeURIComponent(s.key), { method: 'DELETE', headers: { apikey: WG.PUB, 'x-widget-key': s.key } }); } catch (e) {}
   wgSave({}); WG.lastJson = '';
 }
-function wgFetchScript() {
-  if (WG.script) return Promise.resolve(WG.script);
-  return fetch(WG.SCRIPT_URL + '?v=34', { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(t => (WG.script = t));
-}
+/* fetch a script once and keep it (o.script), so a later copy can run synchronously inside the tap */
+const wgGet = (o, url) => o.p || (o.p = fetch(url, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+  .then(t => (o.script = t), e => { o.p = null; throw e; }));
+const wgFetchScript = () => wgGet(WG, WG.SCRIPT_URL + '?v=34');
 const wgFill = (src, key) => src.replace(/const DEVICE_KEY = "[^"]*";/, `const DEVICE_KEY = "${key}";`);
 /* ---------- Tasks widget options (configurator) ---------- */
 const WGO_KEY = 'thp-widget-opts-v1';
@@ -79,35 +79,33 @@ function wgBuildScript(src, key, o) {
   set(/^const DEFAULT_NOTES = (true|false);/m, `const DEFAULT_NOTES = ${o.notes};`);
   return src;
 }
-function wgLegacyCopy(text) {
-  // off-screen textarea (a textarea inside a closed <details> cannot be selected); if that fails, show the manual box
-  const tmp = document.createElement('textarea');
-  tmp.value = text; tmp.setAttribute('readonly', ''); tmp.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px';
-  document.body.appendChild(tmp); tmp.focus(); tmp.select(); tmp.setSelectionRange(0, text.length);
+/* iOS-safe clipboard. text ready → written synchronously inside the tap; otherwise later() gives a Promise of it
+   (ClipboardItem + Promise). Last resort: off-screen textarea + execCommand (a textarea inside a closed <details> cannot be selected). */
+function wgLegacyCopy(text, after) {
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px';
+  document.body.appendChild(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
   let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
-  tmp.remove();
-  const ta = document.getElementById('wgScriptText');
-  if (ta) { ta.value = text; if (!ok) { ta.closest('details').open = true; ta.focus(); ta.select(); } }
-  return ok;
+  ta.remove(); if (after) after(text, ok); return ok;
+}
+function wgClip(text, later, after) {
+  const cb = navigator.clipboard, lg = t => wgLegacyCopy(t, after), wt = t => cb && cb.writeText ? cb.writeText(t).then(() => true, () => lg(t)) : lg(t);
+  if (text != null) return Promise.resolve(wt(text));
+  if (cb && cb.write && window.ClipboardItem) {
+    try { return cb.write([new ClipboardItem({ 'text/plain': later().then(t => new Blob([t], { type: 'text/plain' })) })]).then(() => true, () => later().then(lg)); } catch (e) {}
+  }
+  return later().then(wt);
 }
 /* iOS: the clipboard write must start inside the tap. So: turn sync on locally first (key + flag, no network),
    build the script from the prefetched source synchronously, write it, and only then push the first sync in the background. */
 function wgCopy(btn) {
   const s = wgLoad(); let enabled = false;
   if (!s.on || !s.key) { if (!s.key) s.key = wgNewKey(); s.on = true; s.err = ''; wgSave(s); WG.lastJson = ''; enabled = true; }
-  const o = wgOpts(), cb = navigator.clipboard, key = s.key;
+  const o = wgOpts(), key = s.key, build = t => wgBuildScript(t, key, o);
+  // if the copy fails, put the script in the "Copy by hand" box and open it
+  const manual = (t, ok) => { const ta = document.getElementById('wgScriptText'); if (ta) { ta.value = t; if (!ok) { ta.closest('details').open = true; ta.focus(); ta.select(); } } };
   let p;
-  try {
-    if (WG.script) {
-      const text = wgBuildScript(WG.script, key, o);
-      p = cb && cb.writeText ? cb.writeText(text).then(() => true, () => wgLegacyCopy(text)) : Promise.resolve(wgLegacyCopy(text));
-    } else if (cb && cb.write && window.ClipboardItem) {
-      p = cb.write([new ClipboardItem({ 'text/plain': wgFetchScript().then(t => new Blob([wgBuildScript(t, key, o)], { type: 'text/plain' })) })])
-        .then(() => true, () => wgFetchScript().then(t => wgLegacyCopy(wgBuildScript(t, key, o))));
-    } else {
-      p = wgFetchScript().then(t => { const text = wgBuildScript(t, key, o); return cb && cb.writeText ? cb.writeText(text).then(() => true, () => wgLegacyCopy(text)) : wgLegacyCopy(text); });
-    }
-  } catch (e) { p = Promise.resolve(false); }
+  try { p = wgClip(WG.script !== null ? build(WG.script) : null, () => wgFetchScript().then(build), manual); } catch (e) { p = Promise.resolve(false); }
   if (enabled) wgPush(true);
   return p.catch(() => false).then(ok => {
     if (btn) {
@@ -176,7 +174,7 @@ function wgPreview(o) {
   return `<div class="wgx-stage${th === 'dark' ? ' dark' : ''}"><div class="wgx w-${o.size} t-${th}" aria-hidden="true">${inner}</div></div>`;
 }
 const WGX_CSS = `
-.wgx-stage{display:flex;justify-content:center;align-items:center;min-height:200px;padding:18px 8px;border-radius:20px;background:#e4e4e9;margin-bottom:14px}
+.wgx-stage{display:flex;justify-content:center;align-items:center;padding:14px 8px;border-radius:20px;background:#e4e4e9;margin-bottom:10px}
 .wgx-stage.dark{background:#1c1c1e}
 .wgx{--b:#000;--f:#fff;--s:rgba(255,255,255,.62);--m:rgba(255,255,255,.42);--t:rgba(255,255,255,.16);--c:#1c1c1c;box-sizing:border-box;display:flex;flex-direction:column;background:var(--b);color:var(--f);border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.18);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;overflow:hidden;text-align:left}
 .wgx.t-light{--b:#fff;--f:#000;--s:rgba(0,0,0,.6);--m:rgba(0,0,0,.42);--t:rgba(0,0,0,.08);--c:#f2f2f2}
@@ -212,25 +210,28 @@ const WGX_CSS = `
 .wgx hr{border:0;height:1px;background:var(--t);margin:11px 0 10px}
 .wgx-note{display:flex;align-items:center;gap:7px;min-width:0}.wgx-note i{flex:none;display:grid;place-items:center;width:18px;height:18px;border-radius:5px;background:var(--c);font-style:normal;font-size:10px;font-weight:700}
 .wgx-foot{display:flex;justify-content:space-between;font-size:9px;font-weight:600;color:var(--m)}
-.wgx-row+.wgx-row{margin-top:12px}
-.wgx-label{display:block;font-family:var(--display);font-weight:600;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:0 0 6px 2px}
-.wgx-seg{display:flex;gap:4px;padding:4px;background:var(--panel2);border-radius:14px}
-.wgx-seg button{flex:1;min-width:0;min-height:38px;border:0;border-radius:10px;background:transparent;color:var(--text);font:600 13.5px var(--body);cursor:pointer;-webkit-tap-highlight-color:transparent;padding:0 4px}
-.wgx-seg button[aria-checked=true]{background:var(--accent);color:var(--on-accent);box-shadow:0 2px 6px rgba(0,0,0,.18)}
-.wgx-note-t{margin:6px 2px 0;font-size:12.5px;color:var(--mute);line-height:1.35}
-.wgx-copy{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;margin-top:16px;border:0;border-radius:16px;background:var(--accent);color:var(--on-accent);font:600 16.5px var(--display);cursor:pointer;box-shadow:var(--glow-shadow)}
+.wgx-opts{background:var(--panel);border-radius:14px;padding:8px}
+.wgx-row{display:grid;grid-template-columns:64px 1fr;align-items:center;gap:8px}.wgx-row+.wgx-row{margin-top:6px}
+.wgx-label{font-family:var(--display);font-weight:600;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);line-height:1.15}
+.wgx-seg{display:flex;gap:3px;padding:3px;background:var(--panel2);border-radius:11px}
+.wgx-seg button{flex:1;min-width:0;min-height:34px;border:0;border-radius:8px;background:transparent;color:var(--text);font:600 12.5px var(--body);cursor:pointer;-webkit-tap-highlight-color:transparent;padding:0 2px}
+.wgx-seg button[aria-checked=true]{background:var(--accent);color:var(--on-accent)}
+.wgx-note-t{margin:8px 2px 0;font-size:12px;color:var(--mute);line-height:1.35}
+.wgx-copy{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;margin-top:10px;border:0;border-radius:14px;background:var(--accent);color:var(--on-accent);font:600 16px var(--display);cursor:pointer;box-shadow:var(--glow-shadow)}
 .wgx-copy.ok{background:#00a152;color:#fff}.wgx-copy.err{background:#c62828;color:#fff}
-.wgx-sum{text-align:center;margin:9px 0 2px;font-weight:600;font-size:13.5px}.wgx-sum span{color:var(--mute);font-weight:500}
-.wgx-steps{margin:12px 0 0;padding-left:20px;font-size:14px;line-height:1.45;color:var(--sec)}.wgx-steps li+li{margin-top:6px}
-.wgx-links{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}`;
+.wgx-sum{text-align:center;margin:6px 0 0;font-weight:600;font-size:13px}.wgx-sum span{color:var(--mute);font-weight:500}
+.wgx-how{margin-top:8px}.wgx-how>summary{cursor:pointer;padding:8px 2px;font-weight:600;font-size:13.5px;color:var(--sec)}
+.wgx-steps{margin:2px 0 0;padding-left:20px;font-size:14px;line-height:1.45;color:var(--sec)}.wgx-steps li+li{margin-top:6px}
+@media (min-width:760px){#wgxCfg .wgx-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}#wgxCfg .wgx-stage{margin:0;min-height:410px}}
+.wgx-links{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}`;
 function wgxStyle() { if (!document.getElementById('wgxStyle')) { const st = document.createElement('style'); st.id = 'wgxStyle'; st.textContent = WGX_CSS; document.head.appendChild(st); } }
 const WGO_LABELS = {
   lang: ['Taal', { en: 'English', nl: 'Nederlands' }], theme: ['Kleur', { auto: 'Auto', dark: 'Dark', light: 'Light', offwhite: 'Off-white' }],
-  list: ['Lijst', { all: 'Alle open', due: 'Deadlines', active: 'Bezig' }], tasks: ['Aantal taken', { 2: '2', 3: '3', 4: '4', 5: '5', 6: '6' }],
-  notes: ['Notities (groot)', { true: 'Aan', false: 'Uit' }], size: ['Formaat (preview)', { small: 'S', medium: 'M', large: 'L' }]
+  list: ['Lijst', { all: 'Alle open', due: 'Deadlines', active: 'Bezig' }], tasks: ['Taken', { 2: '2', 3: '3', 4: '4', 5: '5', 6: '6' }],
+  notes: ['Notities', { true: 'Aan', false: 'Uit' }], size: ['Preview', { small: 'S', medium: 'M', large: 'L' }]
 };
 const wgoSeg = (k, o) => `<div class="wgx-row"><span class="wgx-label" id="wgxL-${k}">${WGO_LABELS[k][0]}</span><div class="wgx-seg" role="radiogroup" aria-labelledby="wgxL-${k}">${WGO_OPTS[k].map(v =>
-  `<button type="button" role="radio" data-wgo="${k}" data-v="${v}" aria-checked="${o[k] === v}">${WGO_LABELS[k][1][v]}</button>`).join('')}</div>${k === 'theme' ? '<p class="wgx-note-t">Auto volgt de lichte / donkere modus van je iPhone.</p>' : k === 'tasks' ? '<p class="wgx-note-t">Groot: tot 4 met notities, tot 6 zonder · middel: max 3 · klein: 1.</p>' : k === 'size' ? '<p class="wgx-note-t">Alleen voor deze preview — de echte maat kies je bij het plaatsen van de widget.</p>' : ''}</div>`;
+  `<button type="button" role="radio" data-wgo="${k}" data-v="${v}" aria-checked="${o[k] === v}">${WGO_LABELS[k][1][v]}</button>`).join('')}</div></div>`;
 const wgoSummary = o => `<span>Script:</span> ${WGO_LABELS.lang[1][o.lang]} · ${WGO_LABELS.theme[1][o.theme]} · ${WGO_LABELS.list[1][o.list]} · ${o.tasks} taken · notities ${o.notes ? 'aan' : 'uit'}`;
 function wgCfgPaint() {
   const o = wgOpts(), pv = document.getElementById('wgxPreview'); if (!pv) return;
@@ -244,33 +245,12 @@ document.addEventListener('click', e => {
   if (v === undefined) return; o[k] = v; wgOptsSave(o); wgCfgPaint();
 });
 
-/* Daily Pulse: copy widget/THP-Quote.js. Prefetched when the widget page opens, so the clipboard write runs
-   synchronously inside the tap (iOS Safari); ClipboardItem + Promise and textarea/execCommand as fallbacks. */
-const DP = { URL: 'widget/THP-Quote.js', script: null, p: null };
-function dpFetch() {
-  if (!DP.p) DP.p = fetch(DP.URL, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
-    .then(t => (DP.script = t), e => { DP.p = null; throw e; });
-  return DP.p;
-}
-function dpLegacyCopy(text) {
-  const ta = document.createElement('textarea');
-  ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px';
-  document.body.appendChild(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
-  let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
-  ta.remove(); return ok;
-}
-function dpCopy() {
-  const cb = navigator.clipboard;
-  if (DP.script !== null) return cb && cb.writeText ? cb.writeText(DP.script).then(() => true, () => dpLegacyCopy(DP.script)) : Promise.resolve(dpLegacyCopy(DP.script));
-  if (cb && cb.write && window.ClipboardItem) {
-    try { return cb.write([new ClipboardItem({ 'text/plain': dpFetch().then(t => new Blob([t], { type: 'text/plain' })) })]).then(() => true, () => dpFetch().then(dpLegacyCopy)); } catch (e) {}
-  }
-  return dpFetch().then(t => cb && cb.writeText ? cb.writeText(t).then(() => true, () => dpLegacyCopy(t)) : dpLegacyCopy(t));
-}
+/* Daily Pulse: copy widget/THP-Quote.js (prefetched when the widget page opens) */
+const DP = { script: null, p: null }, dpFetch = () => wgGet(DP, 'widget/THP-Quote.js');
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-dpcopy]'); if (!b) return;
   const o = b.dataset.label || (b.dataset.label = b.innerHTML);
-  dpCopy().catch(() => false).then(ok => {
+  wgClip(DP.script, dpFetch).catch(() => false).then(ok => {
     b.innerHTML = ok ? `${ic('check')} Gekopieerd ✓` : `${ic('x')} Kopiëren mislukt — tik op View script`;
     clearTimeout(b._t); b._t = setTimeout(() => { b.innerHTML = o; }, 2500);
   });
@@ -293,18 +273,20 @@ function viewWidget(mod) {
   const o = wgOpts(); wgxStyle();
   return `<div class="page-head"><h1 class="h1">iPhone widget</h1></div>
     <section class="card card-pad" id="wgxCfg">${cardHead('Takenwidget — kies je opties', 'phone')}
-      <div id="wgxPreview">${wgPreview(o)}</div>
-      ${['lang', 'theme', 'list', 'tasks', 'notes', 'size'].map(k => wgoSeg(k, o)).join('')}
+      <div class="wgx-grid"><div id="wgxPreview">${wgPreview(o)}</div><div>
+      <div class="wgx-opts">${['lang', 'theme', 'list', 'tasks', 'notes', 'size'].map(k => wgoSeg(k, o)).join('')}</div>
+      <p class="wgx-note-t">Auto volgt licht/donker van je iPhone. Taken: groot tot 4 met notities, 6 zonder · middel 3 · klein 1. Notities alleen op groot. Preview-maat kies je echt bij het plaatsen.</p>
       <button type="button" class="wgx-copy" data-wgact="copy">${ic('copy')} Kopieer mijn script</button>
       <p class="wgx-sum" id="wgxSum" aria-live="polite">${wgoSummary(o)}</p>
+      <details class="wgx-how"><summary>Installeren in Scriptable</summary>
       <ol class="wgx-steps"><li>Open <b>Scriptable</b>, tik op <b>+</b>, noem het script <b>THP-Widget</b> en plak.</li><li>Draai het één keer en sta internettoegang toe.</li><li>Beginscherm ingedrukt houden → <b>+</b> → <b>Scriptable</b> → kies een formaat → <b>Wijzig widget</b> → Script: <b>THP-Widget</b>.</li></ol>
       <p class="wgx-note-t">Je persoonlijke sleutel en opties zitten in het script; sync gaat automatisch aan. Een widget-parameter (bv. <b>dark,nl</b> of <b>due 5</b>) overschrijft de opties.</p>
       <div class="wgx-links"><a class="btn-outline btn-sm" href="${WG.SCRIPT_URL}" target="_blank" rel="noopener">${ic('down')} View script</a></div>
-      <details class="wg-manual"><summary>Copy by hand</summary><textarea id="wgScriptText" readonly rows="6" aria-label="Widget script"></textarea></details></section>
+      <details class="wg-manual"><summary>Copy by hand</summary><textarea id="wgScriptText" readonly rows="6" aria-label="Widget script"></textarea></details></details></div></div></section>
     <section class="card card-pad">${cardHead('Daily Pulse — quote widget', 'phone')}
-      <div class="btn-row wrap"><a class="btn-primary" href="widget/quote.html" target="_blank" rel="noopener">Kies opties &amp; kopieer ${ic('chev')}</a>
-      <button type="button" class="btn-outline" data-dpcopy>${ic('copy')} Copy script</button>
-      <a class="btn-outline" href="widget/THP-Quote.js" target="_blank" rel="noopener">${ic('down')} View script</a></div></section>
+      <div class="btn-row wrap"><a class="btn-primary btn-sm" href="widget/quote.html" target="_blank" rel="noopener">Kies opties &amp; kopieer ${ic('chev')}</a>
+      <button type="button" class="btn-outline btn-sm" data-dpcopy>${ic('copy')} Copy script</button>
+      <a class="btn-outline btn-sm" href="widget/THP-Quote.js" target="_blank" rel="noopener">${ic('down')} View script</a></div></section>
     <section class="card card-pad">${cardHead('Widget sync', 'sync', s.on ? `<button type="button" class="btn-ghost btn-sm" data-wgact="sync">${ic('refresh')} Sync now</button>` : '')}
       <div class="wg-status big" data-wgstatus>${wgStatusHtml()}</div>
       <div class="btn-row wrap">${s.on ? `<button type="button" class="btn-outline danger" data-wgact="off">${ic('x')} Turn off & delete synced data</button>` : `<button type="button" class="btn-primary" data-wgact="on">${ic('sync')} Turn on sync</button>`}</div></section>
