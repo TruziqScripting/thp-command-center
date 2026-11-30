@@ -1,7 +1,8 @@
 /* THP OS app registry. Add a future app with ONE entry here:
    { id, name, icon (ICON key), route (hash), desc, line() (live one-liner on the hub tile, optional),
      entry (global view function, for standalone apps) + match (route regex),
-     category: 'core' (Apps section on Home) or 'addon' (Add-ons section) }
+     category: 'core' (Apps section on Home) or 'addon' (Add-ons section),
+     parent: '<app id>' (optional: a sub-tool opened from its parent app's own screen; not on Home or in the menu; back goes to the parent) }
    Apps without `entry` open a part of Command Center (e.g. Notes, Files, Pulse AI). */
 'use strict';
 const _n = (v, one, many) => `${v} ${v === 1 ? one : many}`;

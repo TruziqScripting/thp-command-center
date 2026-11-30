@@ -182,7 +182,7 @@ async function hardReload() {
 
 /* ===== Navigation ===== */
 function buildDrawer() {
-  $('#drawerNav').innerHTML = (typeof THP_APPS !== 'undefined' ? `<div class="nav-group"><div class="nav-label">${ic('apps')} THP OS</div><a href="#/home" data-mod="home">${ic('apps')}<span>Home · all apps</span></a>${THP_APPS.filter(a => a.entry).map(a => `<a href="${a.route}" data-mod="${a.id}">${ic(a.icon)}<span>${esc(a.name)}</span></a>`).join('')}</div>` : '') + NAV_GROUPS.map(([label, icon, ids]) => `<div class="nav-group"><div class="nav-label">${ic(icon)} ${label}</div>
+  $('#drawerNav').innerHTML = (typeof THP_APPS !== 'undefined' ? `<div class="nav-group"><div class="nav-label">${ic('apps')} THP OS</div><a href="#/home" data-mod="home">${ic('apps')}<span>Home · all apps</span></a>${THP_APPS.filter(a => a.entry && !a.parent).map(a => `<a href="${a.route}" data-mod="${a.id}">${ic(a.icon)}<span>${esc(a.name)}</span></a>`).join('')}</div>` : '') + NAV_GROUPS.map(([label, icon, ids]) => `<div class="nav-group"><div class="nav-label">${ic(icon)} ${label}</div>
     ${label === 'Knowledge' ? `<a href="#/notes" data-mod="notes">${ic('note')}<span>Notes</span><small>${ic('clip')}</small></a><a href="#/kb" data-mod="kb">${ic('search')}<span>Pulse AI</span><small>${ic('book')}</small></a>` : ''}
     ${ids.map(id => { const m = MODULES.find(x => x.id === id); return `<a href="#/m/${m.id}" data-mod="${m.id}">${ic(MOD_ICON[m.id])}<span>${esc(m.name)}</span><small>${m.id}</small></a>`; }).join('')}</div>`).join('') + `<div class="nav-group"><a href="#/werkwijze" data-mod="werkwijze">${ic('info')}<span>Werkwijze</span></a></div>`;
 }

@@ -23,7 +23,7 @@ const OS_CATS = [{ id: 'core', name: 'Apps' }, { id: 'addon', name: 'Add-ons' }]
 const appCat = a => (a && a.category === 'addon' ? 'addon' : 'core');
 /* saved order + any app not in it yet at its registry position (new apps appear automatically) */
 function osOrder() {
-  const ids = THP_APPS.map(a => a.id), order = (osLoad().order || []).filter(id => ids.includes(id));
+  const ids = THP_APPS.filter(a => !a.parent).map(a => a.id), order = (osLoad().order || []).filter(id => ids.includes(id));
   ids.forEach((id, i) => { if (!order.includes(id)) order.splice(Math.min(i, order.length), 0, id); });
   return order;
 }
@@ -50,6 +50,7 @@ function osParent(mod, h) {
   if (mod.id === 'widget') return { href: '#/m/14', label: 'Settings' };
   if (/^#\/werkwijze\/widget/.test(h)) return { href: '#/widget', label: 'Widget' };
   if (mod.id === 'werkwijze') return { href: '#/m/14', label: 'Settings' };
+  { const ap = appById(mod.id); if (ap && ap.parent) { const pa = appById(ap.parent); return { href: pa ? pa.route : '#/home', label: pa ? pa.name : 'Home' }; } }
   if (mod.solo || mod.id === 'kb') return { href: '#/home', label: 'Home' };
   if (/^\d\d$/.test(mod.id) && !['00', '09'].includes(mod.id)) return { href: '#/m/00', label: 'Dashboard' };
   return null;

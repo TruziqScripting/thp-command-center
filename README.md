@@ -117,6 +117,12 @@ The app is now a small **OS / launcher** (`#/home`): status bar, glance card, ap
   - YouTube, TikTok, Instagram, Facebook, Vimeo, SoundCloud → "Video niet beschikbaar" + thumbnail/cover saved as JPG. No protection circumvention.
 - `supabase/functions/thp-media` v3: returns `media` (real files), `images` (thumbnails/covers) and `videoBlocked`.
 
+## v34 — Hub ready for add-on suites
+
+- `THP_APPS` entries accept an optional `parent: '<app id>'`: a sub-tool opened from its parent app's screen. It is not shown on Home, in the Home edit list or in the menu, and the back button returns to the parent app.
+- To add an add-on: register one tile in `apps.js` with `category: 'addon'` (plus `entry`/`match`), and any sub-tools with `parent` set to that tile's id.
+- SW `thp-cc-v34`, all assets `?v=34`.
+
 ## v32 — Rename files everywhere + Spotify
 - One stored file, renamed everywhere it is linked (`fileRename` in `fileedit.js`): File Center (tap the name or ✎ for inline rename; base name and extension in separate fields), attachments in Notes (chips and image thumbs), Docs editor and preview (✎ opens a small Rename dialog).
 - Converter: every result has an editable name before Download/Save; renaming after saving renames the file in Files.
