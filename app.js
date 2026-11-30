@@ -182,7 +182,7 @@ async function hardReload() {
 
 /* ===== Navigation ===== */
 function buildDrawer() {
-  $('#drawerNav').innerHTML = NAV_GROUPS.map(([label, icon, ids]) => `<div class="nav-group"><div class="nav-label">${ic(icon)} ${label}</div>
+  $('#drawerNav').innerHTML = (typeof THP_APPS !== 'undefined' ? `<div class="nav-group"><div class="nav-label">${ic('apps')} THP OS</div><a href="#/home" data-mod="home">${ic('apps')}<span>Home · all apps</span></a>${THP_APPS.filter(a => a.entry).map(a => `<a href="${a.route}" data-mod="${a.id}">${ic(a.icon)}<span>${esc(a.name)}</span></a>`).join('')}</div>` : '') + NAV_GROUPS.map(([label, icon, ids]) => `<div class="nav-group"><div class="nav-label">${ic(icon)} ${label}</div>
     ${label === 'Knowledge' ? `<a href="#/notes" data-mod="notes">${ic('note')}<span>Notes</span><small>${ic('clip')}</small></a><a href="#/kb" data-mod="kb">${ic('search')}<span>Pulse AI</span><small>${ic('book')}</small></a>` : ''}
     ${ids.map(id => { const m = MODULES.find(x => x.id === id); return `<a href="#/m/${m.id}" data-mod="${m.id}">${ic(MOD_ICON[m.id])}<span>${esc(m.name)}</span><small>${m.id}</small></a>`; }).join('')}</div>`).join('');
 }
@@ -192,6 +192,7 @@ $('#moreTab').onclick = e => { e.preventDefault(); openDrawer(true); };
 $('#closeDrawer').onclick = $('#scrim').onclick = () => openDrawer(false);
 
 function currentModule() {
+  if (typeof osModule === 'function') { const m = osModule(location.hash); if (m) return m; }
   if (/^#\/notes?(\/|$)/.test(location.hash) && typeof NOTES_MOD !== 'undefined') return NOTES_MOD;
   if (/^#\/(kb|ai)(\/|$)/.test(location.hash) && typeof KB_MOD !== 'undefined') return KB_MOD;
   if (/^#\/widget(\/|$)/.test(location.hash) && typeof WIDGET_MOD !== 'undefined') return WIDGET_MOD;
@@ -205,9 +206,11 @@ function render() {
   document.querySelectorAll('.tabbar a').forEach(a => a.classList.toggle('active', a.dataset.tab === mod.id || (a.id === 'moreTab' && !tabs.includes(mod.id))));
   const oc = $('#openCount'); if (oc) oc.textContent = state.tasks.filter(t => t.status !== 'Completed').length;
   const views = { '00': viewDashboard, '02': viewEcosystem, '08': viewProjects, '09': viewTasks, '10': viewKnowledge, '11': viewFiles, '14': viewSettings, notes: viewNotes, kb: viewKb, widget: viewWidget };
-  try { $('#app').innerHTML = `<div class="page${mod.id === 'kb' ? ' page-kb' : ''}">${(views[mod.id] || viewGeneric)(mod)}<p class="foot">Live the Moment. Embrace the Shock. Feel the Pulse.</p></div>`; }
+  try { $('#app').innerHTML = `<div class="page${mod.id === 'kb' ? ' page-kb' : ''}${mod.id === 'home' ? ' page-home' : ''}${mod.solo ? ' page-solo page-' + mod.id : ''}">${(views[mod.id] || mod.view || viewGeneric)(mod)}${mod.id === 'home' ? '' : '<p class="foot">Live the Moment. Embrace the Shock. Feel the Pulse.</p>'}</div>`; }
   catch (err) { showFatal(err); return; }
-  document.title = `${mod.id === 'kb' ? 'Pulse AI · Memory' : mod.name} · THP Command Center`;
+  document.title = `${mod.id === 'kb' ? 'Pulse AI · Memory' : mod.name} · ${mod.solo || mod.id === 'home' ? 'THP OS' : 'THP Command Center'}`;
+  if (typeof osAfterRender === 'function') osAfterRender(mod);
+  const dTitle = document.getElementById('dTitle'); if (dTitle) { dTitle.style.height = 'auto'; dTitle.style.height = dTitle.scrollHeight + 'px'; }
   if (typeof routeNotes === 'function') routeNotes();
 }
 function header(mod, extra = '') {
@@ -318,7 +321,7 @@ const listRow = (col, r, meta) => `<div class="row-item"><div class="ri-main"><d
 function viewKnowledge(mod) {
   const list = state.knowledge.filter(k => ui.kFilter === 'All' || k.status === ui.kFilter)
     .filter(k => !ui.q || (k.title + ' ' + (k.body || '')).toLowerCase().includes(ui.q.toLowerCase()));
-  return header(mod, toolbar(`${state.knowledge.length} entries`, `<button class="btn-primary" data-act="add" data-col="knowledge">${ic('plus')} New entry</button>`)) +
+  return header(mod, `<a class="card card-pad kn-docs" href="#/docs">${ic('doc')}<span><b>THP Knowledge now lives in Docs</b><small>${typeof DOCS !== 'undefined' ? DOCS.filter(d => d.folder === 'THP Knowledge').length + ' documents' : 'Documents'} in the THP Knowledge folder · brand, pillars, structure, workflows</small></span>${ic('chev')}</a>` + toolbar(`${state.knowledge.length} entries`, `<button class="btn-primary" data-act="add" data-col="knowledge">${ic('plus')} New entry</button>`)) +
     `<label class="field">${ic('search')}<input id="kSearch" placeholder="Search knowledge…" value="${esc(ui.q)}"></label>` +
     tabsHtml('kfilter', ui.kFilter, ['All', ...INFO_STATUSES], s => s === 'All' ? state.knowledge.length : state.knowledge.filter(k => k.status === s).length) +
     `<section class="card"><div class="rows pad">${list.map(k => listRow('knowledge', k, `${k.body ? `<div class="hint pre">${esc(k.body)}</div>` : ''}<div class="badges">${statusChip(k.status)}${pillarChip(k.pillar)}</div>`)).join('') || '<div class="empty">No entries for this filter</div>'}</div></section>` +
@@ -502,7 +505,7 @@ $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') $('#mo
 
 function initApp() {
   buildDrawer();
-  if (!location.hash) history.replaceState(null, '', '#/m/00');
+  if (!location.hash || location.hash === '#/' || location.hash === '#') history.replaceState(null, '', '#/home');
   render();
 }
 // Wait until notes.js (loaded after this file) is ready, then start.

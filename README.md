@@ -43,3 +43,11 @@ All data is stored locally on the device (`localStorage`). It does not sync betw
 
 ## Tech
 Plain HTML, CSS and JavaScript (no build step), hosted on GitHub Pages. `sw.js` caches the app shell for offline use; `manifest.webmanifest` + icons make it installable.
+
+## v27 — THP OS
+The app is now a small **OS / launcher** (`#/home`): status bar, glance card, app grid and dock. Long-press an app to enter edit mode: drag to reorder, tap − to hide (stored in `localStorage` `thp-os-v1`). Apps are registered in `apps.js` — a new app is one entry (`id, name, icon, route`, plus `entry`/`match` for standalone views). Command Center (`#/m/00`) and all 15 modules are unchanged.
+
+- **Docs** (`docs.js`, `#/docs`, `#/doc/<id>`): rich documents (headings, lists, quotes, tables, images, links), folders, status, pillar, attachments, links to tasks/notes. Stored in IndexedDB `thp-notes` v2 (`docs` store). Export: .md, .html, .docx, PDF (print). Import .docx/.md/.html via Converter. Notes ⇄ Docs conversion. Searchable in Pulse AI. On first run the THP knowledge is written into 7 docs in the folder **THP Knowledge** (originals kept, no tasks deleted).
+- **Converter** (`convert.js`, `#/convert`): images (PNG/JPG/WebP, HEIC in Safari; resize/compress), images → PDF, PDF → images (pdf.js from CDN), MP4/M4A/WAV → MP3/WAV (Web Audio + lamejs, vendored), video tools (compress, trim, MP4, GIF, M4A via ffmpeg.wasm single-thread, ~32 MB loaded from jsDelivr on first use, not precached), documents (docx/md/html/txt), file maker. Results: download, share, or save to Files.
+- **Downloader** (`dl.js`, `#/dl`): paste a link → platform, title, creator, thumbnail via the Supabase Edge Function `thp-media` (official oEmbed + Open Graph only). Direct media URLs (.mp4/.mp3/.jpg…) download or save to Files (helper proxy up to 60 MB). Platform videos (YouTube, TikTok, Instagram, X, Facebook) are not exposed publicly and are not extracted. "Save to Content Library" makes a doc with link, metadata and thumbnail.
+- `supabase/functions/thp-media/index.ts`: GET `?url=` (metadata) and `?action=proxy&url=` (image/video/audio only, https, private hosts blocked, 60 MB cap). No storage, no logging.

@@ -20,6 +20,7 @@ function corpus() {
   const docs = [];
   const add = (type, id, title, text, meta, col) => { const t = String(text || '').trim(); if (title || t) docs.push({ type, id, title: title || 'Untitled', text: t, meta, col }); };
   state.knowledge.forEach(k => add('knowledge', k.id, k.title, k.body, k.status));
+  if (typeof DOCS !== 'undefined') DOCS.forEach(d => add('doc', d.id, d.title || 'Untitled document', textOf(d.html), [d.folder, d.status].filter(Boolean).join(' · ')));
   if (typeof NOTES !== 'undefined') NOTES.forEach(n => add('note', n.id, n.title || 'Untitled note', textOf(n.html), n.status));
   state.projects.forEach(p => add('project', p.id, p.title, [p.notes, `Status: ${p.status}`, `Progress: ${p.progress}%`, p.pillar && ('Pillar: ' + (pillarById(p.pillar) || {}).name), p.deadline && ('Deadline: ' + p.deadline)].filter(Boolean).join('. '), p.status));
   state.tasks.forEach(t => add('task', t.id, t.title, [t.desc, `Status: ${t.status}`, t.deadline && ('Deadline: ' + t.deadline), t.pillar && ('Pillar: ' + (pillarById(t.pillar) || {}).name)].filter(Boolean).join('. '), t.status));
@@ -32,7 +33,7 @@ function corpus() {
 }
 function retrieve(query, k = 40) {
   const docs = corpus(), q = [...new Set(toks(query))]; if (!q.length) return [];
-  const W = { knowledge: 1.25, note: 1.2, brand: 1.1, project: 1.05, item: 1, task: 1, file: .9, pillar: .9, module: .7 };
+  const W = { doc: 1.3, knowledge: 1.25, note: 1.2, brand: 1.1, project: 1.05, item: 1, task: 1, file: .9, pillar: .9, module: .7 };
   const tf = docs.map(d => { const words = [...toks(d.title), ...toks(d.title), ...toks(d.text)], m = new Map(); words.forEach(w => m.set(w, (m.get(w) || 0) + 1)); return { m, len: words.length }; });
   const avg = tf.reduce((s, x) => s + x.len, 0) / (tf.length || 1), N = docs.length, k1 = 1.4, b = 0.75;
   const df = w => tf.reduce((s, x) => s + (x.m.has(w) || [...x.m.keys()].some(k => k.length > 3 && w.length > 3 && (k.startsWith(w) || w.startsWith(k))) ? 1 : 0), 0);
@@ -49,10 +50,11 @@ function snippetOf(d, q) {
   const st = Math.max(0, (pos < 0 ? 0 : pos) - 140); return (st ? '…' : '') + t.slice(st, st + 420) + '…';
 }
 
-const TYPE_LABEL = { knowledge: 'Knowledge', note: 'Note', project: 'Project', task: 'Task', file: 'File', item: 'Item', pillar: 'Pillar', module: 'Module', brand: 'Brand' };
-const TYPE_ICON = { knowledge: 'knowledge', note: 'note', project: 'projects', task: 'tasks', file: 'files', item: 'layers', pillar: 'eco', module: 'grid', brand: 'brand' };
+const TYPE_LABEL = { doc: 'Doc', knowledge: 'Knowledge', note: 'Note', project: 'Project', task: 'Task', file: 'File', item: 'Item', pillar: 'Pillar', module: 'Module', brand: 'Brand' };
+const TYPE_ICON = { doc: 'doc', knowledge: 'knowledge', note: 'note', project: 'projects', task: 'tasks', file: 'files', item: 'layers', pillar: 'eco', module: 'grid', brand: 'brand' };
 function openSource(s) {
   if (!s) return;
+  if (s.type === 'doc') { location.hash = '#/doc/' + s.id; return; }
   if (s.type === 'note') { if (typeof goNote === 'function') goNote(s.id); return; }
   if (s.type === 'module') { location.hash = '#/m/' + s.id; return; }
   if (s.type === 'pillar') { const p = pillarById(s.id); location.hash = '#/m/' + (p ? p.module : '02'); return; }

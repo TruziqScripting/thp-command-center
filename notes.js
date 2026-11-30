@@ -23,12 +23,13 @@ const NDB = {
   db: null,
   open() {
     if (this.db) return Promise.resolve(this.db);
-    return new Promise((res, rej) => {
-      const r = indexedDB.open('thp-notes', 1);
-      r.onupgradeneeded = () => { const d = r.result; if (!d.objectStoreNames.contains('notes')) d.createObjectStore('notes', { keyPath: 'id' }); if (!d.objectStoreNames.contains('files')) d.createObjectStore('files', { keyPath: 'id' }); };
-      r.onsuccess = () => { this.db = r.result; res(this.db); };
-      r.onerror = () => rej(r.error);
-    });
+    if (this._p) return this._p;
+    return (this._p = new Promise((res, rej) => {
+      const r = indexedDB.open('thp-notes', 2); // v2 adds the 'docs' store (THP OS Docs)
+      r.onupgradeneeded = () => { const d = r.result; ['notes', 'files', 'docs'].forEach(s => { if (!d.objectStoreNames.contains(s)) d.createObjectStore(s, { keyPath: 'id' }); }); };
+      r.onsuccess = () => { this.db = r.result; this.db.onversionchange = () => { this.db.close(); location.reload(); }; res(this.db); };
+      r.onerror = () => { this._p = null; rej(r.error); };
+    }));
   },
   async tx(store, mode, fn) {
     const d = await this.open();
@@ -174,6 +175,7 @@ function openNoteSheet(id) {
       <button type="button" class="btn-ghost ns-back" data-nact="close">${ic('back')} Notes</button>
       <span class="ns-saved" id="nsSaved">Saved</span>
       <button type="button" class="icon-btn ns-pin${n.pinned ? ' on' : ''}" data-nact="pin" aria-pressed="${!!n.pinned}" aria-label="Pin note">${ic('pin')}</button>
+      <button type="button" class="icon-btn" data-nact="todoc" aria-label="Convert to document" title="Convert to document">${ic('doc')}</button>
       <button type="button" class="icon-btn" data-nact="delnote" aria-label="Delete note">${ic('trash')}</button>
     </div>
     <div class="ns-scroll">
@@ -307,10 +309,12 @@ const noteFileCount = cat => cat === 'All' ? NFILES.length : NFILES.filter(f => 
 function noteFilesSection(cat) {
   if (!notesReady) return '';
   const list = NFILES.filter(f => cat === 'All' || (f.cat || 'Documents') === cat).sort((a, b) => b.created - a.created);
-  return `<section class="card card-pad note-files">${cardHead('Files from notes', 'clip', `<span class="hint">${list.length}</span>`)}
-    ${list.length ? `<div class="nf-list">${list.map(f => { const n = noteById(f.noteId); return `<div class="nf-row">
+  return `<section class="card card-pad note-files">${cardHead('Files', 'clip', `<label class="btn-outline btn-sm">${ic('plus')} Add files<input type="file" id="libFile" multiple hidden></label>`)}
+    <p class="hint">${list.length} files from notes, docs, the Converter and the Downloader — stored on this device.</p>
+    ${list.length ? `<div class="nf-list">${list.map(f => { const n = noteById(f.noteId), dd = f.docId && typeof docById === 'function' ? docById(f.docId) : null; return `<div class="nf-row">
       <button type="button" class="nf-prev" data-nact="fopen" data-id="${f.id}" aria-label="Open ${esc(f.name)}">${isImg(f) ? `<img src="${fileUrl(f)}" alt="" loading="lazy">` : `<span class="fc-ext">${esc(extOf(f.name).slice(0, 4).toUpperCase() || 'FILE')}</span>`}</button>
-      <div class="nf-main"><div class="nf-n">${esc(f.name)}</div><div class="hint">${fmtSize(f.size)}${n ? ` · <a class="link" href="#/note/${n.id}">${esc(n.title || 'Untitled note')}</a>` : ''}</div></div>
+      <div class="nf-main"><div class="nf-n">${esc(f.name)}</div><div class="hint">${fmtSize(f.size)}${n ? ` · <a class="link" href="#/note/${n.id}">${esc(n.title || 'Untitled note')}</a>` : dd ? ` · <a class="link" href="#/doc/${dd.id}">${esc(dd.title || 'Untitled document')}</a>` : ` · ${esc(f.src || 'Library')}`}</div></div>
+      <button type="button" class="icon-btn sm" data-nact="fdown" data-id="${f.id}" aria-label="Download ${esc(f.name)}">${ic('down')}</button>
       <select class="nsel sm" data-fcat="${f.id}" aria-label="Category">${FILE_CATS.map(c => `<option ${c === (f.cat || 'Documents') ? 'selected' : ''}>${c}</option>`).join('')}</select></div>`; }).join('')}</div>` : `<div class="empty">No note attachments${cat === 'All' ? '' : ' in ' + esc(cat)}</div>`}</section>`;
 }
 
@@ -359,7 +363,7 @@ async function exportAllZip() {
   const enc = new TextEncoder(), entries = [];
   const files = [];
   for (const f of NFILES) { const path = `files/${f.id}/${safeName(f.name)}`; entries.push({ name: path, data: new Uint8Array(await f.blob.arrayBuffer()) }); const { blob, ...meta } = f; files.push({ ...meta, path }); }
-  const data = { app: 'THP Command Center', format: 'thp-backup', version: 21, exported: new Date().toISOString(), state, theme: THPTheme.load(), notes: NOTES, files };
+  const data = { app: 'THP Command Center', format: 'thp-backup', version: 27, exported: new Date().toISOString(), state, theme: THPTheme.load(), notes: NOTES, docs: typeof DOCS !== 'undefined' ? DOCS : [], os: localStorage.getItem('thp-os-v1'), files };
   entries.unshift({ name: 'data.json', data: enc.encode(JSON.stringify(data, null, 2)) });
   const blob = zipBlob(entries), name = `thp-backup-${today()}.zip`;
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
@@ -379,12 +383,13 @@ async function importZip(file) {
   if (!confirm(`Replace all current data with this backup? (${(d.notes || []).length} notes, ${(d.files || []).length} files)`)) return false;
   const files = (d.files || []).filter(f => z[f.path]).map(({ path, ...f }) => ({ ...f, blob: new Blob([z[path]], { type: f.type }) }));
   await replaceNotes(d.notes || [], files);
+  if (Array.isArray(d.docs) && typeof DOCS !== 'undefined') { await NDB.clear('docs'); for (const x of d.docs) await NDB.put('docs', x); DOCS = d.docs; localStorage.setItem('thp-docs-mig', '1'); }
   state = { ...seed(), ...d.state, items: d.state.items || {} }; save(); if (d.theme) THPTheme.save(THPTheme.apply(d.theme));
   return true;
 }
 /* Called by the JSON import in app.js: keep files of notes that still exist. */
 async function importNotesFromJson(notes) {
-  const keep = NFILES.filter(f => notes.some(n => n.id === f.noteId));
+  const keep = NFILES.filter(f => !f.noteId || notes.some(n => n.id === f.noteId));
   await replaceNotes(notes, keep);
 }
 
@@ -445,6 +450,7 @@ document.addEventListener('change', async e => {
   else if (['nsStatus', 'nsPillar', 'nsProject', 'nsModule'].includes(t.id) && curNote) { curNote[{ nsStatus: 'status', nsPillar: 'pillar', nsProject: 'project', nsModule: 'module' }[t.id]] = t.value; await saveNote(curNote); }
   else if (t.id === 'nsLinkTask' && curNote && t.value) { curNote.taskIds = [...(curNote.taskIds || []), t.value]; await saveNote(curNote); renderSheetTasks(); }
   else if (t.id === 'nTag') { ui.nTag = t.value; render(); }
+  else if (t.id === 'libFile' && t.files.length) { for (const file of t.files) { const f = { id: uid(), name: file.name || 'file', type: file.type || 'application/octet-stream', size: file.size, cat: guessCat(file), src: 'Uploaded', created: Date.now(), blob: file }; await NDB.put('files', f); NFILES.push(f); } t.value = ''; askPersist(); render(); }
   else if (t.dataset && t.dataset.fcat) { const f = NFILES.find(x => x.id === t.dataset.fcat); if (f) { f.cat = t.value; await NDB.put('files', f); render(); } }
   else if (t.id === 'tnLink' && t.value) { const task = taskOfBlock(), n = noteById(t.value); if (task && n) { n.taskIds = [...(n.taskIds || []), task.id]; await saveNote(n); refreshTaskNotes(task); } }
   else if (t.id === 'tnFile' && t.files.length) {

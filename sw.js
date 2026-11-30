@@ -1,7 +1,8 @@
-const CACHE = 'thp-cc-v26';
-const SHELL = ['./', 'index.html', 'styles.css?v=26', 'app.js?v=26', 'theme.js?v=26', 'notes.js?v=26', 'kb.js?v=26', 'widget.js?v=26', 'widget/THP-Widget.js?v=26', 'manifest.webmanifest?v=26',
+const CACHE = 'thp-cc-v27';
+const SHELL = ['./', 'index.html', 'styles.css?v=27', 'app.js?v=27', 'theme.js?v=27', 'notes.js?v=27', 'kb.js?v=27', 'widget.js?v=27', 'apps.js?v=27', 'os.js?v=27', 'docs.js?v=27', 'convert.js?v=27', 'dl.js?v=27', 'widget/THP-Widget.js?v=27', 'manifest.webmanifest?v=27',
   'icons/icon-192-v4.png', 'icons/icon-512-v4.png', 'icons/icon-maskable-512-v4.png', 'icons/apple-touch-icon-v4.png', 'icons/apple-touch-icon-167-v4.png', 'icons/apple-touch-icon-152-v4.png', 'icons/favicon-32-v4.png',
-  'assets/brand/thp-mark.svg', 'assets/brand/the-heart-pulse-wordmark.svg', 'assets/brand/the-heart-pulse-3line.svg', 'assets/brand/logo-stacked.svg'];
+  'assets/brand/thp-mark.svg', 'assets/brand/the-heart-pulse-wordmark.svg', 'assets/brand/the-heart-pulse-3line.svg', 'assets/brand/logo-stacked.svg',
+  'vendor/lame.min.js', 'vendor/ffmpeg/index.js', 'vendor/ffmpeg/classes.js', 'vendor/ffmpeg/const.js', 'vendor/ffmpeg/errors.js', 'vendor/ffmpeg/types.js', 'vendor/ffmpeg/utils.js', 'vendor/ffmpeg/worker.js'];
 self.addEventListener('install', e => {
   self.skipWaiting();
   // Precache best-effort: a single failed file must never block the new version.
