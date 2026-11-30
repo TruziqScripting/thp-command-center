@@ -152,7 +152,7 @@ function wgPreview(o) {
   const overdue = snap.tasks.filter(t => t.d && t.d < today).length, dueToday = snap.tasks.filter(t => t.d === today).length;
   const list = o.list === 'due' ? snap.tasks.filter(t => t.d) : o.list === 'active' ? snap.tasks.filter(t => t.s === 'In Progress' || t.s === 'Review') : snap.tasks;
   const right = overdue ? overdue + ' ' + T.overdue : dueToday ? dueToday + ' ' + T.dueToday : '';
-  const head = (label, r) => `<div class="wgx-head"><span class="logo top-mark wgx-mark"></span><span>${label}</span>${r ? `<em>${esc(r)}</em>` : ''}</div>`;
+  const head = (label, r) => `<div class="wgx-head">${wgLogo('mark', 'wgx-mark')}<span>${label}</span>${r ? `<em>${esc(r)}</em>` : ''}</div>`;
   const meta = t => { const d = due(t.d); return `<small class="${d && d.hot ? 'hot' : ''}">${esc([sn(t.s), d && d.label].filter(Boolean).join(' · '))}</small>`; };
   const line = t => { const d = due(t.d); return `<div class="wgx-task"><span class="wgx-dot${t.s === 'In Progress' || t.s === 'Review' || (d && d.hot) ? ' on' : ''}"></span><div><b>${esc(t.t || T.untitled)}</b>${meta(t)}</div></div>`; };
   const big = (n, cls) => `<div class="wgx-big ${cls || ''}">${n}<small>${T.open}</small></div>`;
@@ -169,11 +169,17 @@ function wgPreview(o) {
     inner = head(T.cc, right) + `<div class="wgx-top">${big(open, 'lg')}<div class="wgx-chips">${ST.map(x => `<span><b>${counts[x] || 0}</b>${x === 'In Progress' ? T.doing : sn(x)}</span>`).join('')}</div></div>
       <div class="wgx-sec"><span>${T.list[o.list]}</span><span>${T.tasksLink}</span></div><div class="wgx-list">${list.slice(0, n).map(line).join('') || `<div class="wgx-nt">${T.clear}</div>`}</div>` +
       (o.notes ? `<hr><div class="wgx-sec"><span>${T.notes}</span><span>${T.notesLink}</span></div><div class="wgx-list">${snap.notes.slice(0, 3).map(x => `<div class="wgx-note"><i>${x.pin ? '★' : '≡'}</i><b>${esc(x.t)}</b></div>`).join('') || `<small>${T.noNotes}</small>`}</div>` : '') +
-      `<div class="wgx-fill"></div><div class="wgx-foot"><span>${T.synced}</span><span>THE HEART PULSE</span></div>`;
+      `<div class="wgx-fill"></div><div class="wgx-foot"><span>${T.synced}</span>${wgLogo('word', 'wgx-word')}</div>`;
   }
   const th = o.theme === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : o.theme;
   return `<div class="wgx-stage${th === 'dark' ? ' dark' : ''}"><div class="wgx w-${o.size} t-${th}" aria-hidden="true">${inner}</div></div>`;
 }
+/* Official THP logos (Project THP), exact paths from the brand SVGs: tight viewBox, fill=currentColor (follows the theme). */
+const WG_LOGO = {
+  mark: { vb: '130.3 281.04 79.41 37.93', label: 'THP – The Heart Pulse', d: '<path d="M143.52,298.44v-3.84c0-2.5-2.02-4.52-4.52-4.52h0c-4.81,0-8.7-3.9-8.7-8.7v-.34h28.53c4.99,0,9.04,4.05,9.04,9.04h0s-8.7,0-8.7,0c-2.5,0-4.52,2.02-4.52,4.52v14.97h0c-6.14,0-11.12-4.98-11.12-11.12Z"/><path d="M154.7,309.22v9.74s0,0,0,0c-6.14,0-11.12-4.98-11.12-11.12v-17.41h11.12s0,9.74,0,9.74h16.71v-9.74s11.15,0,11.15,0v28.53s-1.4,0-1.4,0c-5.38,0-9.74-4.36-9.74-9.74h0s-16.71,0-16.71,0Z"/><path d="M198.92,290.43c5.88-.06,10.87,4.88,10.78,10.78.08,5.88-4.9,10.87-10.78,10.78h-13.94c-1.34,0-2.43,1.09-2.43,2.43v4.53h0c-6.14,0-11.12-4.98-11.12-11.12v-14.98c0-1.34,1.09-2.43,2.43-2.43h25.06ZM196.06,303.64c.64,0,1.28-.23,1.74-.67.51-.49.76-1.08.76-1.75s-.23-1.25-.72-1.72c-.47-.49-1.04-.72-1.7-.72h-13.59s0,4.86,0,4.86,13.51,0,13.51,0Z"/>' },
+  word: { vb: '39.56 293.06 260.88 13.9', label: 'The Heart Pulse', d: '<path d="M45.7,301.48v-3.88s-1.94,0-1.94,0c-2.32,0-4.2-1.88-4.2-4.2h0s13.25,0,13.25,0c2.32,0,4.2,1.88,4.2,4.2h0s-6.14,0-6.14,0v9.05h0c-2.85,0-5.16-2.31-5.16-5.16Z"/><path d="M63.89,302.1v4.52h0c-2.85,0-5.16-2.31-5.16-5.16v-8.08h5.16v4.52h7.76v-4.52h0c2.86,0,5.17,2.32,5.17,5.17v8.07h-.65c-2.5,0-4.52-2.03-4.52-4.52h0s-7.76,0-7.76,0Z"/><path d="M79.83,293.4h12.11c1.87,0,3.39,1.52,3.39,3.39h0s-10.34,0-10.34,0v1.7h10.34v3.07h-10.34v1.7h10.34v3.4h-15.5v-13.25Z"/><path d="M110.74,302.1v4.52h0c-2.85,0-5.16-2.31-5.16-5.16v-8.08h5.16v4.52h7.76v-4.52h0c2.86,0,5.17,2.32,5.17,5.17v8.07h-.65c-2.5,0-4.52-2.03-4.52-4.52h0s-7.76,0-7.76,0Z"/><path d="M126.68,293.4h12.11c1.87,0,3.39,1.52,3.39,3.39h0s-10.34,0-10.34,0v1.7h10.34v3.07h-10.34v1.7h10.34v3.4h-15.5v-13.25Z"/><path d="M152.75,293.4h0c1.89,0,3.63,1.04,4.52,2.71l5.65,10.54h-3.32c-1.52,0-2.9-.89-3.54-2.27h0s-6.63,0-6.63,0h0c-.64,1.38-2.02,2.27-3.54,2.27h-3.32l5.65-10.54c.89-1.67,2.63-2.71,4.52-2.71ZM150.93,301.14h3.64l-1.81-3.91-1.82,3.91Z"/><path d="M176.09,293.39c2.73-.03,5.05,2.27,5.01,5.01,0,1-.27,1.9-.8,2.71-.52.8-1.22,1.41-2.09,1.81l2.89,3.72h-1.42c-2.57,0-5-1.19-6.58-3.23h0s-4.61,0-4.61,0v3.23h0c-2.85,0-5.16-2.31-5.16-5.16v-8.08s12.76,0,12.76,0ZM168.49,297.26v2.26h6.3c.32,0,.58-.11.8-.33.22-.22.33-.48.33-.78,0-.63-.55-1.15-1.19-1.15h-6.25Z"/><path d="M188.08,301.48v-3.88h-1.94c-2.32,0-4.2-1.88-4.2-4.2h0s13.25,0,13.25,0c2.32,0,4.2,1.88,4.2,4.2h0s-6.14,0-6.14,0v9.05h0c-2.85,0-5.16-2.31-5.16-5.16Z"/><path d="M222.4,293.4c2.73-.03,5.05,2.27,5.01,5.01.04,2.73-2.28,5.05-5.01,5.01h-7.6v3.23h0c-2.85,0-5.16-2.31-5.16-5.16v-8.08h12.76ZM221.1,299.53c.31,0,.57-.11.79-.33.23-.23.34-.49.34-.8s-.11-.58-.34-.8c-.22-.23-.48-.34-.79-.34h-6.31v2.26h6.31Z"/><path d="M246.9,293.38h0v7.12c.02,5.01-4.08,6.45-9.05,6.46-4.97-.01-9.07-1.45-9.05-6.46v-1.95c0-2.85,2.31-5.16,5.16-5.16h0v6.79c-.02,2.18,1.76,2.55,3.88,2.58,2.11-.03,3.9-.4,3.87-2.58v-1.62c0-2.86,2.32-5.17,5.17-5.17Z"/><path d="M254.39,298.54v3.88h10.34c0,2.32-1.88,4.2-4.2,4.2h-11.3v-13.25h0c2.85,0,5.16,2.31,5.16,5.16Z"/><path d="M274.68,298.5c3.7.19,8.89.44,8.88,3.77,0,3.78-4.34,4.68-8.99,4.68-4.64-.01-8.5-.57-8.99-4.68h4c.72,0,1.42.23,2.01.65.71.5,1.78.65,2.98.65,1.61,0,3.58-.27,3.58-1.29,0-.58-1.61-.67-3.69-.77-3.7-.19-8.89-.44-8.88-3.76,0-3.78,4.34-4.69,8.99-4.69,4.64.03,8.5.55,8.99,4.69h-3.99c-.72,0-1.42-.23-2.01-.65-.71-.5-1.78-.64-2.98-.64-1.61,0-3.58.24-3.58,1.29,0,.58,1.61.66,3.69.76Z"/><path d="M284.94,293.4h12.11c1.87,0,3.39,1.52,3.39,3.39h0s-10.34,0-10.34,0v1.7h10.34v3.07h-10.34v1.7h10.34v3.4h-15.5v-13.25Z"/>' }
+};
+const wgLogo = (kind, cls) => { const l = WG_LOGO[kind] || WG_LOGO.mark; return `<svg class="thp-logo thp-logo--${kind} ${cls || ''}" viewBox="${l.vb}" fill="currentColor" role="img" aria-label="${l.label}">${l.d}</svg>`; };
 const WGX_CSS = `
 .wgx-stage{display:flex;justify-content:center;align-items:center;padding:14px 8px;border-radius:20px;background:#F2F2F2;margin-bottom:10px}
 .wgx-stage.dark{background:#1C1C1C}
@@ -184,7 +190,8 @@ const WGX_CSS = `
 .wgx.w-large{width:min(364px,100%);height:382px;padding:16px 16px 14px}
 .wgx-head{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:700;letter-spacing:.03em;color:var(--m);margin-bottom:6px;white-space:nowrap}
 .wgx-head em{margin-left:auto;font-style:normal;font-weight:600}
-.wgx-mark{height:13px;width:26px;background:var(--f)!important}
+.wgx-mark{height:13px;width:27px;flex:none;color:var(--f)}
+.wgx-word{display:block;height:7px;width:131px;flex:none;color:var(--m)}
 .wgx-big{font-size:26px;font-weight:800;line-height:1;margin-bottom:4px}.wgx-big.xl{font-size:40px}.wgx-big.lg{font-size:34px;flex:0 0 92px}
 .wgx-big small{font-size:11px;font-weight:600;color:var(--s);margin-left:4px}
 .wgx-pill{align-self:flex-start;background:var(--f);color:var(--b);font-size:9px;font-weight:700;border-radius:6px;padding:2px 6px;margin-top:4px}
@@ -209,7 +216,7 @@ const WGX_CSS = `
 .wgx-list{display:flex;flex-direction:column;gap:8px}
 .wgx hr{border:0;height:1px;background:var(--t);margin:11px 0 10px}
 .wgx-note{display:flex;align-items:center;gap:7px;min-width:0}.wgx-note i{flex:none;display:grid;place-items:center;width:18px;height:18px;border-radius:5px;background:var(--c);font-style:normal;font-size:10px;font-weight:700}
-.wgx-foot{display:flex;justify-content:space-between;font-size:9px;font-weight:600;color:var(--m)}
+.wgx-foot{display:flex;justify-content:space-between;align-items:center;font-size:9px;font-weight:600;color:var(--m)}
 .wgx-opts{background:var(--panel);border-radius:14px;padding:8px}
 .wgx-row{display:grid;grid-template-columns:64px 1fr;align-items:center;gap:8px}.wgx-row+.wgx-row{margin-top:6px}
 .wgx-label{font-family:var(--display);font-weight:600;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);line-height:1.15}

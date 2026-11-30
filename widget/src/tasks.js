@@ -133,12 +133,8 @@ function stats(snap) {
 }
 
 // ---------- drawing ----------
-function addMark(stack, h, color) {
-  const img = stack.addImage(markImage());
-  img.imageSize = new Size(Math.round(h * 1.97), h);
-  img.tintColor = color || FG;
-  return img;
-}
+// official THP monogram; an explicit colour (lock screen: white) uses the white artwork
+function addMark(stack, h, color) { return addLogo(stack, "mark", h, color || FG, color ? "dark" : OPT.theme); }
 function txt(stack, s, size, weight, color, lines) {
   const t = stack.addText(String(s));
   t.font = weight === "heavy" ? Font.heavySystemFont(size) : weight === "bold" ? Font.boldSystemFont(size) : weight === "semibold" ? Font.semiboldSystemFont(size) : weight === "medium" ? Font.mediumSystemFont(size) : Font.systemFont(size);
@@ -194,7 +190,7 @@ function footer(w, data) {
   const s = data.snap && (data.snap.syncedAt || data.snap.at);
   txt(f, data.offline ? T.offline + hhmm(s) : T.synced + ago(s), 9, "medium", MUTE, 1);
   f.addSpacer();
-  txt(f, "THE HEART PULSE", 9, "bold", MUTE, 1);
+  addLogo(f, "word", 7, MUTE, OPT.theme); // official horizontal wordmark (THE HEART PULSE)
 }
 function noDataMessage(data) {
   if (data.missingKey) return T.missingKey;
@@ -320,7 +316,7 @@ function accessoryWidget(data, family) {
   }
   // accessoryRectangular
   const h = w.addStack(); h.layoutHorizontally(); h.centerAlignContent(); addMark(h, 9, Color.white()); h.addSpacer(5);
-  txt(h, st ? st.open + " " + T.open + (st.overdue ? " · " + st.overdue + " " + T.overdue : "") : "THP", 12, "bold", Color.white(), 1);
+  txt(h, st ? st.open + " " + T.open + (st.overdue ? " · " + st.overdue + " " + T.overdue : "") : T.cc, 12, "bold", Color.white(), 1);
   const next = st && st.list[0];
   txt(w, next ? next.t : st ? T.clear : T.setUpLong, 13, "semibold", Color.white(), 1);
   if (next) { const due = dueInfo(next.d); txt(w, [stName(next.s), due && due.label].filter(Boolean).join(" · "), 11, "medium", Color.white(), 1); }
