@@ -289,3 +289,51 @@ dialog::backdrop{background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(3px);bac
 .top-word{flex:0 1 140px;width:140px;min-width:0;height:15px;-webkit-mask-size:contain;mask-size:contain}
 @media (max-width:370px){.pill{display:none!important}}
 @media (max-width:300px){.top-word{display:none}}
+
+/* ---------- v20: Task Manager list view ---------- */
+.chips{display:flex;gap:6px;overflow-x:auto;margin:0 -16px 14px;padding:2px 16px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{display:inline-flex;align-items:center;gap:6px;flex:none;height:34px;padding:0 13px;border-radius:99px;border:1px solid var(--line);background:var(--panel);font-size:13px;font-weight:600;color:var(--sec);white-space:nowrap;transition:background .15s,color .15s,border-color .15s}
+.chip small{font-size:11px;font-weight:700;color:var(--mute)}
+.chip:hover{border-color:var(--mute)}
+.chip[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.chip[aria-selected=true] small{color:var(--on-accent);opacity:.75}
+@media (min-width:1024px){.chips{margin:0 0 14px;padding:2px 0}}
+.task-groups{display:flex;flex-direction:column;gap:12px}
+.task-group{overflow:hidden}
+.tg-head{display:flex;align-items:center;gap:4px;padding:4px 6px 4px 4px}
+.tg-toggle{flex:1;min-width:0;display:flex;align-items:center;gap:10px;height:44px;padding:0 10px;border-radius:10px;text-align:left}
+.tg-toggle:hover{background:var(--panel2)}
+.tg-ic{display:grid;place-items:center;color:var(--sec)}
+.tg-ic .ic{width:18px;height:18px}
+.tg-t{font-family:var(--display);font-weight:600;font-size:15px;color:var(--text)}
+.tg-chev{margin-left:auto;display:grid;color:var(--mute);transition:transform .2s var(--ease);transform:rotate(90deg)}
+.tg-chev .ic{width:16px;height:16px}
+.task-group.closed .tg-chev{transform:none}
+.tg-add{width:36px;height:36px}
+.tg-add .ic{width:18px;height:18px}
+.task-list{border-top:1px solid var(--line)}
+.task-list .empty{padding:14px 8px}
+.task-row{display:grid;grid-template-columns:44px minmax(0,1fr);grid-template-areas:"chk main" ". meta";column-gap:2px;padding:8px 14px 12px 6px;border-top:1px solid var(--line)}
+.task-list>.task-row:first-child{border-top:0}
+.tcheck{grid-area:chk;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:var(--mute);transition:color .15s,transform .1s}
+.tcheck .ic{width:22px;height:22px}
+.tcheck:hover{color:var(--text)}
+.tcheck:active{transform:scale(.9)}
+.task-row[data-status="In Progress"] .tcheck,.task-row[data-status=Review] .tcheck{color:var(--sec)}
+.task-row.done .tcheck{color:var(--accent)}
+.task-main{grid-area:main;display:flex;flex-direction:column;justify-content:center;min-height:44px;min-width:0;text-align:left;padding:2px 0}
+.task-t{font-weight:600;font-size:15px;line-height:1.3;color:var(--text);overflow-wrap:anywhere}
+.task-d{font-size:12.5px;color:var(--mute);margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.task-meta{grid-area:meta;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:2px}
+.badge-btn{cursor:pointer;height:24px;padding:0 9px;font-family:inherit}
+.badge-btn::after{content:'';width:0;height:0;margin-left:6px;border-left:3.5px solid transparent;border-right:3.5px solid transparent;border-top:4px solid currentColor;opacity:.7}
+.badge-btn:hover{border-color:var(--mute)}
+.task-row.done .task-t{text-decoration:line-through;color:var(--mute)}
+.task-row.done .task-d,.task-row.done .task-meta>:not(.badge-btn){opacity:.6}
+.status-pick{display:flex;flex-direction:column;gap:6px}
+.sp-opt{display:flex;align-items:center;gap:12px;height:50px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-weight:600;font-size:15px;text-align:left}
+.sp-opt:hover{border-color:var(--mute)}
+.sp-opt.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.sp-cur{margin-left:auto;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+@media (min-width:768px){.task-row{grid-template-columns:44px minmax(0,1fr) auto;grid-template-areas:"chk main meta";align-items:center;padding:6px 16px 6px 6px}.task-meta{margin-top:0;justify-content:flex-end}}

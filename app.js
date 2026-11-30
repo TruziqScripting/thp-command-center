@@ -27,7 +27,7 @@ const MODULES = [
   { id: '06', name: 'Apparel Center', fn: 'Fashion & PULSE', db: 'pillar', pillar: 'apparel', desc: 'THP Apparel: the PULSE fashion line, collections, drops and products. Fashion · Express.' },
   { id: '07', name: 'Content Studio', fn: 'Content & marketing', db: 'content', desc: 'Plan and track content and marketing: posts, campaigns, videos and channels.' },
   { id: '08', name: 'Project Management', fn: 'Project development', db: 'project', desc: 'Develop and track projects per pillar, with status and progress.' },
-  { id: '09', name: 'Task Manager', fn: 'Tasks & deadlines', db: 'task', desc: 'Kanban board for all THP tasks: Backlog → Planned → In Progress → Review → Completed.' },
+  { id: '09', name: 'Task Manager', fn: 'Tasks & deadlines', db: 'task', desc: 'Task list for all THP tasks: Backlog → Planned → In Progress → Review → Completed.' },
   { id: '10', name: 'THP Knowledge Center', fn: 'Central knowledge', db: 'knowledge', desc: 'The single source of truth for official THP information, with a clear status per entry.' },
   { id: '11', name: 'File Center', fn: 'Files & documents', db: 'file', desc: 'Register of all files and documents by category (metadata and links only).' },
   { id: '12', name: 'Strategy & Planning', fn: 'Goals & roadmap', db: 'strategy', desc: 'Goals, milestones and the roadmap for Project THP.' },
@@ -107,7 +107,7 @@ function getCol(col) {
   if (col.startsWith('m')) { return state.items[col] = state.items[col] || []; }
   return state[col];
 }
-const ui = { kFilter: 'All', fFilter: 'All', q: '' };
+const ui = { kFilter: 'All', fFilter: 'All', q: '', tFilter: 'All', tClosed: new Set() };
 
 /* ===== Helpers ===== */
 const $ = s => document.querySelector(s);
@@ -224,13 +224,13 @@ function viewDashboard() {
   <section class="card alert-card hero"><div class="alert-row"><div class="icon-box">${ic('bolt')}</div><div class="alert-body">
     <div class="eyebrow-accent">Project THP · Command & Control Center · V3</div>
     <h2 class="sr-only">THP – The Heart Pulse</h2>
-    <div class="btn-row"><a class="btn-primary" href="#/m/09">${ic('tasks')} Open board</a><button class="btn-outline" data-act="add" data-col="tasks">${ic('plus')} New task</button></div>
+    <div class="btn-row"><a class="btn-primary" href="#/m/09">${ic('tasks')} Open tasks</a><button class="btn-outline" data-act="add" data-col="tasks">${ic('plus')} New task</button></div>
   </div></div></section>
   <div class="stats">
     ${[[15, 'Main modules', 'grid', '00 – 14'], [9, 'Databases', 'db', `${records} records`], [4, 'THP pillars', 'layers', 'Learn · Live · Connect · Express'], [1, 'Ecosystem', 'eco', 'One command center']].map(([n, l, i, h]) =>
       `<div class="card stat"><div class="eyebrow">${ic(i)} ${l}</div><div class="stat-n">${n}</div><div class="hint">${h}</div></div>`).join('')}
   </div>
-  <section class="card card-pad">${cardHead('Task status', 'tasks', `<a class="btn-outline btn-sm" href="#/m/09">Open board ${ic('chev')}</a>`)}
+  <section class="card card-pad">${cardHead('Task status', 'tasks', `<a class="btn-outline btn-sm" href="#/m/09">Open tasks ${ic('chev')}</a>`)}
     <div class="seg-track">${TASK_STATUSES.map((s, i) => counts[i] ? `<i style="width:${counts[i] / total * 100}%;background:${SEG[i]}"></i>` : '').join('')}</div>
     <div class="status-grid">${TASK_STATUSES.map((s, i) => `<div class="st"><span class="dot" style="background:${SEG[i]}"></span><span class="st-l">${s}</span><b>${counts[i]}</b></div>`).join('')}</div>
     ${overdue ? `<div class="overdue-note">${badge(`${overdue} overdue`, 'white')}</div>` : ''}</section>
@@ -253,21 +253,47 @@ function pillarCards() {
 function viewEcosystem(mod) {
   return header(mod) + `<div class="sec-title"><h2 class="h2">The four pillars</h2></div>${pillarCards()}` + itemList('m02', mod);
 }
-function viewTasks(mod) {
-  const cols = TASK_STATUSES.map((s, i) => {
-    const tasks = state.tasks.filter(t => t.status === s);
-    return `<div class="col card" data-drop="${esc(s)}"><div class="col-head"><span class="col-t">${s}</span>${badge(String(tasks.length), tasks.length ? 'accent' : 'grey')}</div>
-      ${tasks.map(t => `<div class="tcard" draggable="true" data-drag="${t.id}">
-        <div class="tc-t">${esc(t.title)}</div>
-        ${t.desc ? `<div class="hint tc-d">${esc(t.desc)}</div>` : ''}
-        ${t.pillar || t.deadline ? `<div class="badges">${pillarChip(t.pillar)}${t.deadline ? badge(fmtDate(t.deadline), isOverdue(t) ? 'white' : 'grey') : ''}</div>` : ''}
-        <div class="tc-acts">${i > 0 ? `<button class="btn-outline btn-sm sq" data-act="move" data-col="tasks" data-id="${t.id}" data-dir="-1" aria-label="Move left">${ic('left')}</button>` : ''}
-        ${i < TASK_STATUSES.length - 1 ? `<button class="btn-outline btn-sm sq" data-act="move" data-col="tasks" data-id="${t.id}" data-dir="1" aria-label="Move right">${ic('chev')}</button>` : ''}
-        <button class="btn-ghost btn-sm" data-act="edit" data-col="tasks" data-id="${t.id}">${ic('edit')} Edit</button></div></div>`).join('') || '<div class="empty">No tasks</div>'}
-      <button class="btn-ghost btn-sm add-row" data-act="add" data-col="tasks" data-preset-status="${esc(s)}">${ic('plus')} Add</button></div>`;
-  }).join('');
-  return header(mod, toolbar(`${state.tasks.length} tasks · swipe the board →`, `<button class="btn-primary" data-act="add" data-col="tasks">${ic('plus')} New task</button>`)) + `<div class="kanban">${cols}</div>`;
+const TASK_CIRCLE = { Backlog: '<circle cx="12" cy="12" r="8.5"/>', Planned: '<circle cx="12" cy="12" r="8.5" stroke-dasharray="3.2 2.6"/>',
+  'In Progress': '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/>',
+  Review: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.6" fill="currentColor" stroke="none"/>',
+  Completed: '<circle cx="12" cy="12" r="9.5" fill="currentColor" stroke="none"/><path d="M7.8 12.3l2.9 2.9 5.6-5.8" stroke="var(--on-accent)" stroke-width="2"/>' };
+const taskCircle = s => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TASK_CIRCLE[s] || TASK_CIRCLE.Backlog}</svg>`;
+function taskRow(t) {
+  const done = t.status === 'Completed', od = isOverdue(t);
+  const meta = [`<button type="button" class="badge badge-btn ${done ? 'badge-accent' : (KIND[t.status] === 'white' ? 'badge-white' : '')}" data-act="tstatus" data-id="${t.id}" aria-label="Change status: ${esc(t.status)}">${esc(t.status)}</button>`,
+    pillarChip(t.pillar), t.deadline ? badge((od ? 'Overdue · ' : 'Due ') + fmtDate(t.deadline), od ? 'white' : 'grey') : ''].join('');
+  return `<div class="task-row${done ? ' done' : ''}" data-status="${esc(t.status)}">
+    <button type="button" class="tcheck" data-act="tcheck" data-id="${t.id}" aria-label="${done ? 'Mark as not completed' : 'Mark as completed'}" aria-pressed="${done}">${taskCircle(t.status)}</button>
+    <button type="button" class="task-main" data-act="edit" data-col="tasks" data-id="${t.id}"><span class="task-t">${esc(t.title)}</span>${t.desc ? `<span class="task-d">${esc(t.desc)}</span>` : ''}</button>
+    <div class="task-meta">${meta}</div>
+  </div>`;
 }
+function viewTasks(mod) {
+  const f = ui.tFilter || 'All';
+  const count = s => s === 'All' ? state.tasks.length : state.tasks.filter(t => t.status === s).length;
+  const chips = `<div class="chips" role="tablist">${['All', ...TASK_STATUSES].map(s => `<button type="button" class="chip" role="tab" aria-selected="${f === s}" data-act="tfilter" data-v="${esc(s)}">${esc(s)} <small>${count(s)}</small></button>`).join('')}</div>`;
+  const groups = (f === 'All' ? TASK_STATUSES : [f]).map(s => {
+    const list = state.tasks.filter(t => t.status === s), closed = ui.tClosed.has(s);
+    return `<section class="card task-group${closed ? ' closed' : ''}">
+      <div class="tg-head"><button type="button" class="tg-toggle" data-act="tgroup" data-v="${esc(s)}" aria-expanded="${!closed}"><span class="tg-ic">${taskCircle(s)}</span><span class="tg-t">${s}</span>${badge(String(list.length), list.length ? 'accent' : 'grey')}<span class="tg-chev">${ic('chev')}</span></button>
+      <button type="button" class="icon-btn tg-add" data-act="add" data-col="tasks" data-preset-status="${esc(s)}" aria-label="Add task to ${esc(s)}">${ic('plus')}</button></div>
+      ${closed ? '' : `<div class="task-list">${list.map(taskRow).join('') || `<div class="empty">No ${s.toLowerCase()} tasks</div>`}</div>`}
+    </section>`;
+  }).join('');
+  const open = state.tasks.filter(t => t.status !== 'Completed').length;
+  return header(mod, toolbar(`${open} open · ${state.tasks.length} total`, `<button class="btn-primary" data-act="add" data-col="tasks"${f !== 'All' ? ` data-preset-status="${esc(f)}"` : ''}>${ic('plus')} New task</button>`)) + chips + `<div class="task-groups">${groups}</div>`;
+}
+function openStatusPicker(id) {
+  const t = state.tasks.find(x => x.id === id); if (!t) return;
+  const form = $('#modalForm');
+  form.innerHTML = `<div class="modal-head"><div><div class="eyebrow-accent">Change status</div><h3 class="h2">${esc(t.title)}</h3></div><button type="button" class="icon-btn" id="xBtn" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="status-pick">${TASK_STATUSES.map(s => `<button type="button" class="sp-opt${s === t.status ? ' on' : ''}" data-set-status="${esc(s)}"><span class="tg-ic">${taskCircle(s)}</span><span>${s}</span>${s === t.status ? `<span class="sp-cur">Current</span>` : ''}</button>`).join('')}</div>`;
+  form.onsubmit = e => e.preventDefault();
+  $('#xBtn').onclick = () => $('#modal').close();
+  form.querySelectorAll('[data-set-status]').forEach(b => b.onclick = () => { setTaskStatus(t, b.dataset.setStatus); $('#modal').close(); });
+  $('#modal').showModal();
+}
+function setTaskStatus(t, s) { if (s === t.status) return; if (s === 'Completed') t.prevStatus = t.status; t.status = s; t.updated = Date.now(); save(); render(); }
 const tabsHtml = (act, cur, opts, count) => `<div class="tabs" role="tablist">${opts.map(s => `<button class="tab" role="tab" aria-selected="${cur === s}" data-act="${act}" data-v="${esc(s)}">${esc(s)} <small>${count(s)}</small></button>`).join('')}</div>`;
 const listRow = (col, r, meta) => `<div class="row-item"><div class="ri-main"><div class="ri-t">${esc(r.title)}</div>${meta}</div><button class="btn-outline btn-sm" data-act="edit" data-col="${col}" data-id="${r.id}">${ic('edit')} Edit</button></div>`;
 function viewKnowledge(mod) {
@@ -398,7 +424,13 @@ document.addEventListener('click', e => {
     const t = state.tasks.find(x => x.id === id); if (!t) return;
     const i = TASK_STATUSES.indexOf(t.status) + (+b.dataset.dir);
     t.status = TASK_STATUSES[Math.max(0, Math.min(TASK_STATUSES.length - 1, i))]; save(); render();
-  } else if (act === 'kfilter') { ui.kFilter = b.dataset.v; render(); }
+  } else if (act === 'tcheck') {
+    const t = state.tasks.find(x => x.id === id); if (!t) return;
+    setTaskStatus(t, t.status === 'Completed' ? (t.prevStatus && t.prevStatus !== 'Completed' ? t.prevStatus : 'Backlog') : 'Completed');
+  } else if (act === 'tstatus') { openStatusPicker(id); }
+  else if (act === 'tfilter') { ui.tFilter = b.dataset.v; render(); }
+  else if (act === 'tgroup') { const s = b.dataset.v; ui.tClosed.has(s) ? ui.tClosed.delete(s) : ui.tClosed.add(s); render(); }
+  else if (act === 'kfilter') { ui.kFilter = b.dataset.v; render(); }
   else if (act === 'ffilter') { ui.fFilter = b.dataset.v; render(); }
   else if (act === 'preset') { const p = THPTheme.PRESETS.find(x => x.id === b.dataset.v); if (p) setTheme(p, true); }
   else if (act === 'hard-reload') { hardReload(); }
