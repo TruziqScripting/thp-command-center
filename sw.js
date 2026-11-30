@@ -1,8 +1,8 @@
-const CACHE = 'thp-cc-v43';
-const SHELL = ['./', 'index.html', 'styles.css?v=43', 'tiles.css?v=43', 'app.js?v=43', 'ui.js?v=43', 'theme.js?v=43', 'boot.js?v=43', 'notes.js?v=43', 'kb.js?v=43', 'widget.js?v=43', 'ecosystem-widgets.js?v=43', 'apps.js?v=43', 'os.js?v=43', 'docs.js?v=43', 'preview.js?v=43', 'fileedit.js?v=43', 'werkwijze.js?v=43', 'native.js?v=43', 'academy/academy-stub.min.js?v=43', 'academy/academy.min.js?v=43', 'academy/academy.min.css?v=43', 'sb.js?v=43', 'auth.js?v=43', 'leden.js?v=43', 'lock.js?v=43', 'settings.js?v=43', 'notify.js?v=43', 'ios.js?v=43', 'roadmap.js?v=43', 'ecosystem.js?v=43', 'cloud.js?v=43', 'brandkit.js?v=43', 'courses.js?v=43', 'widget/src/quotes.json', 'sync.js?v=43', 'widget/THP-Widget.js?v=43', 'widget/quote.html', 'widget/THP-Quote.js', 'manifest.webmanifest?v=43',
-  'icons/icon-192-v4.png', 'icons/icon-512-v4.png', 'icons/icon-maskable-512-v4.png', 'icons/apple-touch-icon-v4.png', 'icons/apple-touch-icon-167-v4.png', 'icons/apple-touch-icon-152-v4.png', 'icons/favicon-32-v4.png', 'assets/fonts/urbanist-400.woff2', 'assets/fonts/urbanist-500.woff2', 'assets/fonts/urbanist-600.woff2', 'assets/fonts/urbanist-700.woff2',
-  'assets/brand/thp-mark.svg', 'assets/brand/the-heart-pulse-wordmark.svg', 'assets/brand/the-heart-pulse-3line.svg', 'assets/brand/logo-stacked.svg'];
-const DROP = ['convert.js?v=43', 'dl.js?v=43', 'vendor/lame.min.js', 'vendor/ffmpeg/index.js', 'vendor/ffmpeg/classes.js', 'vendor/ffmpeg/const.js', 'vendor/ffmpeg/errors.js', 'vendor/ffmpeg/types.js', 'vendor/ffmpeg/utils.js', 'vendor/ffmpeg/worker.js'];
+const CACHE = 'thp-cc-v44';
+const SHELL = ['./', 'index.html', 'styles.css?v=44', 'tiles.css?v=44', 'app.js?v=44', 'ui.js?v=44', 'theme.js?v=44', 'boot.js?v=44', 'notes.js?v=44', 'kb.js?v=44', 'widget.js?v=44', 'ecosystem-widgets.js?v=44', 'apps.js?v=44', 'os.js?v=44', 'docs.js?v=44', 'preview.js?v=44', 'fileedit.js?v=44', 'werkwijze.js?v=44', 'native.js?v=44', 'academy/academy-stub.min.js?v=44', 'academy/academy.min.js?v=44', 'academy/academy.min.css?v=44', 'sb.js?v=44', 'auth.js?v=44', 'leden.js?v=44', 'lock.js?v=44', 'settings.js?v=44', 'notify.js?v=44', 'ios.js?v=44', 'roadmap.js?v=44', 'ecosystem.js?v=44', 'cloud.js?v=44', 'brandkit.js?v=44', 'courses.js?v=44', 'widget/src/quotes.json', 'sync.js?v=44', 'widget/THP-Widget.js?v=44', 'widget/quote.html', 'widget/THP-Quote.js', 'manifest.webmanifest?v=44',
+  'icons/icon-192-v5.png', 'icons/icon-512-v5.png', 'icons/icon-maskable-192-v5.png', 'icons/icon-maskable-512-v5.png', 'icons/apple-touch-icon-v5.png', 'icons/apple-touch-icon-167-v5.png', 'icons/apple-touch-icon-152-v5.png', 'icons/apple-touch-icon-120-v5.png', 'icons/favicon-32-v5.png', 'icons/favicon-16-v5.png', 'assets/fonts/urbanist-400.woff2', 'assets/fonts/urbanist-500.woff2', 'assets/fonts/urbanist-600.woff2', 'assets/fonts/urbanist-700.woff2',
+  'assets/brand/logos/thp-mark-current.svg', 'assets/brand/logos/thp-wordmark-horizontal-current.svg', 'assets/brand/thp-mark.svg', 'assets/brand/the-heart-pulse-wordmark.svg', 'assets/brand/the-heart-pulse-3line.svg', 'assets/brand/logo-stacked.svg'];
+const DROP = ['convert.js', 'dl.js', 'vendor/lame.min.js', 'vendor/ffmpeg/index.js', 'vendor/ffmpeg/classes.js', 'vendor/ffmpeg/const.js', 'vendor/ffmpeg/errors.js', 'vendor/ffmpeg/types.js', 'vendor/ffmpeg/utils.js', 'vendor/ffmpeg/worker.js'];
 self.addEventListener('install', e => {
   self.skipWaiting();
   // Precache best-effort: a single failed file must never block the new version.
@@ -13,7 +13,7 @@ self.addEventListener('activate', e => {
     const old = keys.filter(k => k !== CACHE && k !== 'thp-reminders' && k !== 'thp-inbox');
     await Promise.all(old.map(k => caches.delete(k)));
     const cur = await caches.open(CACHE);
-    await Promise.all(DROP.map(u => cur.delete(u)));
+    await Promise.all(DROP.map(u => cur.delete(u, { ignoreSearch: true })));
     await self.clients.claim();
     // Upgrading from an older version: reload open windows once so they show the new app, not a stale page.
     if (old.length) for (const c of await self.clients.matchAll({ type: 'window' })) { try { c.navigate(c.url); } catch (err) {} }
@@ -51,11 +51,11 @@ self.addEventListener('push', e => {
     if (visible.length) {
       visible.forEach(c => c.postMessage({ type: 'thp-inapp', item }));
       const tag = 'thp-inapp';
-      await self.registration.showNotification(item.title, { body: item.body, silent: true, tag, icon: 'icons/icon-192-v4.png', data: { url: item.url, inapp: true } });
+      await self.registration.showNotification(item.title, { body: item.body, silent: true, tag, icon: 'icons/icon-192-v5.png', data: { url: item.url, inapp: true } });
       (await self.registration.getNotifications({ tag })).forEach(n => n.close());
       return;
     }
-    await self.registration.showNotification(item.title, { body: item.body, icon: 'icons/icon-192-v4.png', badge: 'icons/icon-192-v4.png', tag: d.tag || d.topic || undefined, data: { url: item.url } });
+    await self.registration.showNotification(item.title, { body: item.body, icon: 'icons/icon-192-v5.png', badge: 'icons/icon-192-v5.png', tag: d.tag || d.topic || undefined, data: { url: item.url } });
     if (cs.length) cs.forEach(c => c.postMessage({ type: 'thp-inapp', item, quiet: true }));
     else await queueInbox(item);
   })());
@@ -84,7 +84,7 @@ self.addEventListener('periodicsync', e => {
       shown[it.k] = day;
       const item = { title: it.title, body: it.body, url: it.url, topic: it.k, at: Date.now() };
       if (visible) cs.forEach(c => c.postMessage({ type: 'thp-inapp', item }));
-      else await self.registration.showNotification(it.title, { body: it.body, icon: 'icons/icon-192-v4.png', tag: 'thp-' + it.k, data: { url: it.url } });
+      else await self.registration.showNotification(it.title, { body: it.body, icon: 'icons/icon-192-v5.png', tag: 'thp-' + it.k, data: { url: it.url } });
     }
     await c.put('/__thp_shown', new Response(JSON.stringify(shown)));
   })());

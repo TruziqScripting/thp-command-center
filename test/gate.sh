@@ -17,7 +17,7 @@ node "$ROOT"/test/smoke.js "$URL" >/tmp/gate-smoke.txt 2>&1 && ok smoke || { ko 
 if [ -d "$SUITES" ]; then
   (cd "$SUITES" && bash runall.sh "$URL" gate) >/tmp/gate-runall.txt 2>&1
   if grep -qE "errs \[\] bad \[\]" /tmp/gate-runall.txt && ! grep -qE "errs \[['\"]|bad \[['\"{]|Error|Traceback" /tmp/gate-runall.txt; then ok runall; else ko runall; fi
-  for s in v38 bk38 co39 ios40 shs40 rm40 eco40; do timeout 150 node "$SUITES/$s.js" "$URL" >/tmp/gate-$s.txt 2>&1; grep -q '"errs": \[\]' /tmp/gate-$s.txt && ok "$s" || ko "$s"; done
+  for s in v38 bk38 co39 ios40 shs40 rm40 rm44 eco40; do timeout 150 node "$SUITES/$s.js" "$URL" >/tmp/gate-$s.txt 2>&1; grep -q '"errs": \[\]' /tmp/gate-$s.txt && ok "$s" || ko "$s"; done
 else echo "WARN  suites dir $SUITES missing: mocked regression suites not run"; FAIL=1; fi
 if [ -f /workspace/thp-academy-addons/test/academy-test.js ]; then
   (cd /workspace/thp-academy-addons && NODE_PATH=/workspace/thp/node_modules timeout 300 node test/academy-test.js "$ROOT" /tmp/ac-gate) >/tmp/gate-academy.txt 2>&1 && ok "academy (THP Tools)" || { ko academy; tail -5 /tmp/gate-academy.txt; }

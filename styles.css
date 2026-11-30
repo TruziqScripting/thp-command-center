@@ -22,13 +22,14 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .ic{width:16px;height:16px;flex:none;display:inline-block;vertical-align:middle}
 .logo{display:inline-block;background:var(--text);-webkit-mask:var(--src) left center/contain no-repeat;mask:var(--src) left center/contain no-repeat}
-.logo-wordmark{--src:url(assets/brand/the-heart-pulse-wordmark.svg);aspect-ratio:276.54/29.56}
+.logo-wordmark{--src:url(assets/brand/logos/thp-wordmark-horizontal-current.svg);aspect-ratio:281.75/34.77}
+.logo-mark{--src:url(assets/brand/logos/thp-mark-current.svg);aspect-ratio:85.75/44.27}
 
 /* ---------- Shell ---------- */
 .shell{min-height:100vh;min-height:100dvh}
 .topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;height:calc(var(--topbar-h) + var(--safe-t));padding:var(--safe-t) 16px 0;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 -16px 0 16px var(--bg)}
 .brand{flex:1;min-width:0;display:flex;align-items:center;height:44px}
-.top-mark{--src:url(assets/brand/thp-mark.svg);height:21px;flex:none;aspect-ratio:84.16/42.68;-webkit-mask-position:left center;mask-position:left center}
+.top-mark{--src:url(assets/brand/logos/thp-mark-current.svg);height:23px;flex:none;aspect-ratio:85.75/44.27;-webkit-mask-position:left center;mask-position:left center}
 .top-right{display:flex;align-items:center;gap:8px}
 .icon-btn{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:10px;color:var(--sec);transition:background .15s,color .15s}
 @media (hover:hover){.icon-btn:hover{background:var(--panel2);color:var(--text)}}
@@ -262,7 +263,7 @@ dialog::backdrop{background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(3px);bac
 /* v18: top bar never overlaps — brand shrinks,right-side items stay fixed,pill hides on narrow phones */
 .topbar>.menu,.top-right,.top-right>*{flex:none}
 .brand{flex:1 1 0;min-width:0;overflow:hidden;gap:8px}
-.top-mark{flex:none;height:21px}
+.top-mark{flex:none;height:23px}
 .top-word{flex:0 1 140px;width:140px;min-width:0;height:15px;-webkit-mask-size:contain;mask-size:contain}
 @media (max-width:300px){.top-word{display:none}}
 
@@ -915,6 +916,8 @@ body.gated>*:not(#gate){visibility:hidden}
 #gate{position:fixed;inset:0;z-index:1000;background:var(--bg);overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:calc(env(safe-area-inset-top) + 48px) 16px 24px}
 .gate-in{width:100%;max-width:440px;display:flex;flex-direction:column;align-items:center;gap:22px}
 .gate-in .au-card{width:100%}
+.gate-mark{height:44px}
+.drawer-word{height:15px;width:122px}
 .acct-e{font-weight:600;overflow:hidden;text-overflow:ellipsis}
 .acct-pw{display:flex;gap:8px;margin-top:10px}
 .acct-pw input{flex:1;min-width:0;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:9px 12px;font:inherit;color:var(--text)}
@@ -1032,6 +1035,16 @@ html,body{overflow-x:hidden}
 .bk-font{display:flex;flex-direction:column;padding:8px 0;border-top:1px solid var(--line)}.bk-font:first-of-type{border-top:0}
 .bk-font span{font-size:24px;font-weight:600;line-height:1.2}.bk-font small{color:var(--mute)}
 .bk-logos{display:flex;align-items:center;gap:14px}.bk-logos .logo{display:inline-block}
+.bk-lg{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-bottom:18px}
+.bk-lgc{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}
+.bk-lgp{display:grid;grid-template-columns:1fr 1fr}
+.bk-lgp span{display:grid;place-items:center;aspect-ratio:16/10;padding:18px}
+.bk-lgp span img{max-width:100%;max-height:100%;width:auto;height:auto}
+.bk-lgp .on-b{background:#000000}.bk-lgp .on-w{background:#FFFFFF;border-left:1px solid var(--line)}
+.bk-lgm{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 12px;border-top:1px solid var(--line)}
+.bk-lgm b{flex:1 1 100%;font-size:13px}
+.bk-lgm a{display:inline-flex;align-items:center;height:30px;padding:0 10px;border:1px solid var(--line);border-radius:8px;font-size:12px;font-weight:600;color:var(--text)}
+@media (hover:hover){.bk-lgm a:hover{background:var(--panel2)}}
 .bk-q{margin:0;padding-left:26px;display:flex;flex-direction:column;gap:10px}
 .bk-q li{display:flex;flex-direction:column;gap:1px}.bk-q small{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}.bk-q span{color:var(--sec);font-size:13px}
 .bk-src{margin-bottom:8px}

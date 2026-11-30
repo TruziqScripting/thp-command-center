@@ -57,7 +57,7 @@ function viewSettingsList(mod) {
     sGroup('Data & opslag', [sRow('db', 'Opslag', '', { id: 'storageUsed2' }),
       sRow('down', 'Exporteren (ZIP)', '', { act: 'export-all' }), sRow('down', 'Exporteren (JSON)', '', { act: 'export' }),
       `<label class="set-row"><span class="set-ic">${ic('up')}</span><span class="set-l">Importeren</span><span class="set-v"></span><input type="file" id="importFile" accept=".zip,.json,application/zip,application/json" hidden></label>`,
-      `<label class="set-row"><span class="set-ic">${ic('up')}</span><span class="set-l">Notion-import (JSON)</span><span class="set-v"></span><input type="file" id="rmFile" accept=".json,application/json" hidden></label>`,
+      `<label class="set-row"><span class="set-ic">${ic('up')}</span><span class="set-l">Notion-import</span><span class="set-v"></span><input type="file" id="rmFile" accept=".json,.csv,application/json,text/csv" hidden></label>`,
       sRow('calendar', 'Deadlines naar agenda (.ics)', '', { attrs: ' data-ios="ics-all"' }),
       sRow('archive', 'Archief', String((state.items && state.items.m14 || []).length || ''), { href: '#/m/14/archive' }),
       sRow('refresh', 'App verversen', '', { act: 'hard-reload' }), sRow('trash', 'Alles resetten', '', { act: 'reset', danger: true })]) +

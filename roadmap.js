@@ -8,13 +8,26 @@ const RM_PILLAR = { academy: 'academy', lifestyle: 'lifestyle', movement: 'movem
 const RM_PSTAT = { 'Backlog': 'Idea', 'Planned': 'Planned', 'In Progress': 'Active', 'Review': 'Active', 'Completed': 'Completed' };
 const rmNorm = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[^\w]+/g, ' ').trim();
 /* accepts {items:[…]} (our export), a plain array, or Notion query results ({results:[{Naam, Type, Fase, …, url}]}) */
+function rmCsv(txt) {
+  const rows = []; let row = [], cur = '', q = false;
+  for (let i = 0; i < txt.length; i++) {
+    const c = txt[i];
+    if (q) { if (c === '"') { if (txt[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+    else if (c === '"') q = true; else if (c === ',') { row.push(cur); cur = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && txt[i + 1] === '\n') i++; row.push(cur); cur = ''; if (row.some(Boolean)) rows.push(row); row = []; }
+    else cur += c;
+  }
+  row.push(cur); if (row.some(Boolean)) rows.push(row);
+  const head = (rows.shift() || []).map(h => h.trim());
+  return rows.map(r => Object.fromEntries(head.map((h, i) => [h, h === 'pijler' ? String(r[i] || '').split(/\s*[;|]\s*/).filter(Boolean) : (r[i] || '')])));
+}
 function rmItems(j) {
-  const arr = Array.isArray(j) ? j : j && (j.items || j.results) || [];
+  const arr = Array.isArray(j) ? j : j && (j.items || j.rows || j.results) || [];
   return arr.map(r => {
     const url = r.url || '', nid = String(r.notion_id || (url.match(/([0-9a-f]{32})(?:\?|$)/i) || [])[1] || r.id || '').replace(/-/g, '');
-    let pil = r.pillar ?? r.Pijler; if (typeof pil === 'string') { try { pil = JSON.parse(pil); } catch (e) { pil = [pil]; } }
-    return { nid, type: r.type || r.Type || 'Taak', title: String(r.title || r.Naam || '').trim(), phase: r.phase || r.Fase || '', pillar: Array.isArray(pil) ? pil : [],
-      priority: r.priority || r.Prioriteit || '', status: r.status || r.Status || 'Backlog', deadline: r.deadline || r['date:Deadline:start'] || '', link: r.link || r['OS/CC-koppeling'] || '', source: r.source || r.Bron || '', url };
+    let pil = r.pillar ?? r.Pijler ?? r.pijler; if (typeof pil === 'string') { try { pil = JSON.parse(pil); } catch (e) { pil = [pil]; } }
+    return { nid, type: r.type || r.Type || 'Taak', title: String(r.title || r.Naam || r.naam || '').trim(), phase: r.phase || r.Fase || r.fase || '', pillar: Array.isArray(pil) ? pil : [],
+      priority: r.priority || r.Prioriteit || r.prioriteit || '', status: r.status || r.Status || 'Backlog', deadline: r.deadline || r['date:Deadline:start'] || '', link: r.link || r['OS/CC-koppeling'] || r.oscc_koppeling || '', source: r.source || r.Bron || r.bron || '', url };
   }).filter(r => r.nid && r.title);
 }
 function rmPlan(items) {
@@ -42,7 +55,7 @@ function rmApply(plan) {
 }
 const rmSummary = p => `${p.add.projects.length} projecten (fases) · ${p.add.tasks.length} taken (deliverables + taken)${p.skip ? ` · ${p.skip} bestaan al` : ''}`;
 async function rmImportFile(file) {
-  let j; try { j = JSON.parse(await file.text()); } catch (e) { return THP.ui.alert({ title: 'Notion-import', message: 'Geen geldig JSON-bestand.' }); }
+  let j; try { const t = await file.text(); j = /\.csv$/i.test(file.name) || /^\s*notion_id,/.test(t) ? rmCsv(t) : JSON.parse(t); } catch (e) { return THP.ui.alert({ title: 'Notion-import', message: 'Geen geldig JSON- of CSV-bestand.' }); }
   const plan = rmPlan(rmItems(j));
   if (!plan.add.projects.length && !plan.add.tasks.length) return THP.ui.alert({ title: 'Notion-import', message: plan.skip ? 'Alles staat er al in.' : 'Geen items gevonden.' });
   const list = [...plan.add.projects.map(p => '◆ ' + p.title), ...plan.add.tasks.map(t => '· ' + t.title)].slice(0, 30).join('\n');

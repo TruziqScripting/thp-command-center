@@ -148,7 +148,7 @@ async function ntTick() {
     fired[r.k] = td; localStorage.setItem(NT_FIRED, JSON.stringify(fired));
     if (visible) ntInApp({ title: r.title, body: r.body, url: r.url, topic: r.k });
     else if ('Notification' in window && Notification.permission === 'granted' && 'serviceWorker' in navigator) {
-      try { const reg = await navigator.serviceWorker.ready; await reg.showNotification(r.title, { body: r.body, icon: 'icons/icon-192-v4.png', tag: 'thp-' + r.k, data: { url: r.url } }); } catch (e) {}
+      try { const reg = await navigator.serviceWorker.ready; await reg.showNotification(r.title, { body: r.body, icon: 'icons/icon-192-v5.png', tag: 'thp-' + r.k, data: { url: r.url } }); } catch (e) {}
       ntInApp({ title: r.title, body: r.body, url: r.url, topic: r.k }, { toast: false });
     } else ntInApp({ title: r.title, body: r.body, url: r.url, topic: r.k }, { toast: false });
   }

@@ -5,6 +5,11 @@ const BK = { rows: null, err: '', busy: false, quotes: null, edit: null, msg: ''
 const BK_CACHE = 'thp-kb-cache-v1';
 const BK_CATS = [['brand', 'Brand'], ['pillars', 'Pijlers'], ['academy', 'Academy'], ['ranks', 'Levels'], ['voice', 'Stem & taal'], ['visual', 'Visueel'], ['product', 'Product'], ['ops', 'Operations'], ['other', 'Overig']];
 const BK_TOKENS = { colors: [['Black', '#000000'], ['White', '#FFFFFF'], ['Light grey', '#F2F2F2'], ['Dark grey', '#1C1C1C']], fonts: [['Clash Display', 'Headings', 'var(--display)'], ['Urbanist', 'Body', 'var(--body)']] };
+const BK_LOGOS = [['thp-mark', 'Mark'], ['thp-mark-wordmark', 'Mark + wordmark'], ['thp-wordmark-stacked', 'Wordmark gestapeld'], ['thp-wordmark-horizontal', 'Wordmark horizontaal']];
+const BK_LG = 'assets/brand/logos/';
+const bkLogosHtml = () => `<div class="hub-sec"><span>Logo's</span><small>${BK_LOGOS.length}</small></div><section class="bk-lg">${BK_LOGOS.map(([f, n]) => `<div class="bk-lgc" data-logo="${f}">
+  <div class="bk-lgp"><span class="on-b"><img src="${BK_LG}${f}-white.svg" alt="${esc(n)} wit"></span><span class="on-w"><img src="${BK_LG}${f}-black.svg" alt="${esc(n)} zwart"></span></div>
+  <div class="bk-lgm"><b>${esc(n)}</b>${[['white.svg', 'SVG wit'], ['black.svg', 'SVG zwart'], ['current.svg', 'SVG currentColor'], ['white.png', 'PNG wit'], ['black.png', 'PNG zwart']].map(([v, l]) => `<a href="${BK_LG}${f}-${v}" download="${f}-${v}">${l}</a>`).join('')}</div></div>`).join('')}</section>`;
 const bkSignedIn = () => !!(window.THP_SB && THP_SB.session && THP_SB.isAdmin());
 async function bkLoad(force) {
   if (BK.busy || (BK.rows && !force)) return;
@@ -76,6 +81,7 @@ function viewBrand() {
   const rows = BK.rows || [], known = new Set(BK_CATS.map(c => c[0]));
   const groups = BK_CATS.map(([k, l]) => [l, rows.filter(r => (known.has(r.category) ? r.category : 'other') === k)]).filter(g => g[1].length);
   return `<div class="page-head ld-top"><h1 class="h1">Brand Kit</h1><span class="ld-tb">${bkSignedIn() ? `<button type="button" class="icon-btn" data-bk="refresh" aria-label="Vernieuwen">${ic('refresh')}</button>` : ''}</span></div>
+    ${bkLogosHtml()}
     ${BK.err ? `<p class="au-err" role="alert">${esc(BK.err)}</p>` : ''}
     ${!rows.length ? (bkSignedIn() ? `<div class="card card-pad"><div class="empty">${BK.busy || !BK.rows ? 'Laden…' : 'Nog geen documenten'}</div></div>` : (typeof authForm === 'function' ? authForm('Brand Kit') : '')) :
       groups.map(([l, list]) => `<div class="hub-sec"><span>${esc(l)}</span><small>${list.length}</small></div><section class="set-list bk-list">${list.map(r => `<a class="set-row" href="#/brand/${esc(r.slug)}"><span class="set-l">${esc(r.title)}</span><span class="set-v">${bkBadges(r)}</span><span class="set-ch">${ic('chev')}</span></a>`).join('')}</section>`).join('')}`;
