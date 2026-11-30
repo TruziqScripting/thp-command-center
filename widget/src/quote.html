@@ -46,11 +46,11 @@
 /* ---------- configurator page (hidden with ?bare) ---------- */
 *{box-sizing:border-box}
 body.cfg{margin:0;background:#f2f2f2;color:#000;font-family:var(--body);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
-.cf{max-width:460px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 12px max(18px,env(safe-area-inset-bottom));display:grid;gap:10px}
+.cf{max-width:460px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));display:grid;gap:10px}
 .cf-top{display:flex;align-items:center;gap:10px}
 .cf-top>svg{width:30px;height:15px;flex:none}
 .cf-tabs{flex:1;display:flex;gap:3px;padding:3px;background:#e4e4e9;border-radius:12px}
-.cf-tabs a{flex:1;display:grid;place-items:center;min-height:32px;border-radius:9px;color:#000;text-decoration:none;font:600 13px var(--body)}
+.cf-tabs a{flex:1;display:grid;place-items:center;min-height:44px;border-radius:9px;color:#000;text-decoration:none;font:600 13px var(--body)}
 .cf-tabs a[aria-current]{background:#000;color:#fff}
 .cf-stage{display:flex;align-items:center;justify-content:center;padding:14px 8px;border-radius:20px;background:#e4e4e9}
 .cf-stage.dark{background:#1c1c1e}
@@ -59,20 +59,48 @@ body.cfg{margin:0;background:#f2f2f2;color:#000;font-family:var(--body);-webkit-
 .cf-row+.cf-row{margin-top:6px}
 .cf-label{font-family:var(--display);font-weight:600;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:rgba(0,0,0,.5)}
 .seg{display:flex;gap:3px;padding:3px;background:#f2f2f2;border-radius:11px}
-.seg button{flex:1;min-width:0;min-height:34px;border:0;border-radius:8px;background:none;color:#000;font:600 13px var(--body);cursor:pointer;-webkit-tap-highlight-color:transparent;padding:0 2px}
+.seg button{flex:1;min-width:0;min-height:44px;border:0;border-radius:8px;background:none;color:#000;font:600 13px var(--body);cursor:pointer;-webkit-tap-highlight-color:transparent;padding:0 2px}
 .seg button[aria-checked=true]{background:#000;color:#fff}
 .seg button:focus-visible{outline:2px solid #000;outline-offset:2px}
 .cf-note{margin:8px 2px 0;font-size:11.5px;color:rgba(0,0,0,.5);line-height:1.35}
 .cf-copy{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:50px;border:0;border-radius:14px;background:#000;color:#fff;font:600 16px var(--display);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .cf-copy svg{width:19px;height:19px}
-.cf-copy:active{transform:scale(.985)}
 .cf-copy.ok{background:#00a152}.cf-copy.err{background:#c62828}
 .cf-sum{text-align:center;margin:-4px 0 0;font-weight:600;font-size:13px}.cf-sum span{color:rgba(0,0,0,.5);font-weight:500}
 .cf-how{background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:16px;padding:0 12px}
-.cf-how summary{cursor:pointer;padding:11px 0;font:600 13px var(--display);letter-spacing:.04em;text-transform:uppercase;color:rgba(0,0,0,.6)}
+.cf-how summary{cursor:pointer;min-height:44px;display:flex;align-items:center;padding:0;font:600 13px var(--display);letter-spacing:.04em;text-transform:uppercase;color:rgba(0,0,0,.6)}
 .cf-steps{margin:0 0 12px;padding-left:20px;font-size:14px;line-height:1.4}.cf-steps li+li{margin-top:6px}
 .cf-foot{text-align:center;margin:0;font:500 11px var(--display);color:rgba(0,0,0,.45)}
 @media (min-width:760px){.cf{max-width:860px;grid-template-columns:400px 1fr;align-items:start}.cf-top,.cf-foot{grid-column:1/-1}.cf-stage{grid-row:2/span 4;min-height:420px}}
+/* cards: same lift as the THP tiles (tiles.css) — hover only on devices with a pointer, press for touch */
+.cf-card,.cf-how{transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+@media (hover:hover){.cf-card:hover,.cf-how:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.10);border-color:rgba(0,0,0,.28)}}
+.cf-copy,.seg button,.cf-tabs a{transition:transform .16s ease,background-color .16s ease}
+.cf-copy:active,.seg button:active,.cf-tabs a:active{transform:scale(.98)}
+@media (prefers-reduced-motion:reduce){.cf-card,.cf-how,.cf-copy,.seg button,.cf-tabs a{transition:none}.cf-card:hover,.cf-how:hover,.cf-copy:active,.seg button:active,.cf-tabs a:active{transform:none}}
+/* THP dialog/toast fallback (shared ui.js API) — dark sheet on phones, modal on wider screens */
+.thp-dialog{box-sizing:border-box;width:min(92vw,420px);max-width:none;max-height:90vh;margin:auto;padding:0;border:1px solid rgba(255,255,255,.12);border-radius:22px;background:#0d0d0d;color:#fff;box-shadow:0 24px 48px rgba(0,0,0,.45);font:500 15px/1.45 Urbanist,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;overflow:auto}
+.thp-dialog::backdrop{background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.thp-dialog__box{padding:22px 20px 18px}
+.thp-dialog__eyebrow{margin:0 0 6px;font:600 11px Urbanist,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.55)}
+.thp-dialog__title{margin:0 0 8px;font:600 22px/1.15 "Clash Display",Urbanist,system-ui,sans-serif;letter-spacing:-.01em;color:#fff}
+.thp-dialog__body{margin:0;color:rgba(255,255,255,.72)}
+.thp-dialog__acts{display:flex;gap:10px;margin-top:20px}
+.thp-dialog__btn{flex:1 1 0;min-width:0;min-height:48px;padding:0 12px;border-radius:14px;border:1px solid rgba(255,255,255,.22);background:transparent;color:#fff;font:600 15px "Clash Display",Urbanist,system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .16s ease,background-color .16s ease,border-color .16s ease}
+.thp-dialog__btn--primary{background:#fff;border-color:#fff;color:#000}
+.thp-dialog__btn--danger{background:#c62828;border-color:#c62828;color:#fff}
+@media (hover:hover){.thp-dialog__btn:hover{border-color:#fff}.thp-dialog__btn--danger:hover{background:#d93636;border-color:#d93636}}
+.thp-dialog__btn:active{transform:scale(.98)}
+.thp-dialog__btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.thp-dialog[open]{animation:thpDlgIn .2s ease}
+@keyframes thpDlgIn{from{opacity:0;transform:translateY(16px)}}
+@media (max-width:640px){.thp-dialog{width:100%;max-width:none;margin:auto 0 0;border-radius:22px 22px 0 0;border-bottom:0;max-height:92vh}.thp-dialog__box{padding-bottom:max(18px,calc(12px + env(safe-area-inset-bottom)))}}
+@media (prefers-reduced-motion:reduce){.thp-dialog[open]{animation:none}.thp-dialog__btn{transition:none}.thp-dialog__btn:active{transform:none}}
+.thp-dialog__input{box-sizing:border-box;width:100%;min-height:48px;margin-top:14px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,.22);background:#000;color:#fff;font:500 16px Urbanist,system-ui,sans-serif}
+.thp-dialog__input:focus{outline:2px solid #fff;outline-offset:1px}
+.thp-toast{position:fixed;left:50%;bottom:max(20px,calc(12px + env(safe-area-inset-bottom)));z-index:1000;transform:translateX(-50%);max-width:calc(100vw - 32px);padding:12px 18px;border-radius:14px;background:#0d0d0d;color:#fff;border:1px solid rgba(255,255,255,.12);box-shadow:0 12px 30px rgba(0,0,0,.35);font:600 14px Urbanist,system-ui,sans-serif;animation:thpDlgIn .2s ease;transition:opacity .25s}
+.thp-toast.out{opacity:0}
+@media (prefers-reduced-motion:reduce){.thp-toast{animation:none;transition:none}}
 html.bare .cf>*:not(.cf-stage){display:none}
 html.bare body,html.bare .cf,html.bare .cf-stage{background:none!important;padding:4px!important;margin:0;display:block;max-width:none;border-radius:0;min-height:0}
 @media (max-width:400px){.thp-quote[data-size=large],.thp-quote[data-size=medium]{width:calc(100vw - 40px)}}
@@ -272,7 +300,7 @@ html.bare body,html.bare .cf,html.bare .cf-stage{background:none!important;paddi
     var u = UI[state.lang], label = document.getElementById('cfCopyText');
     var pr; try { pr = copyScript(); } catch (err) { pr = Promise.resolve(false); }
     pr.then(function (ok) { return ok; }, function () { return false; }).then(function (ok) {
-      b.classList.remove('ok', 'err'); b.classList.add(ok ? 'ok' : 'err'); label.textContent = ok ? u.ok : u.err;
+      b.classList.remove('ok', 'err'); b.classList.add(ok ? 'ok' : 'err'); label.textContent = ok ? u.ok : u.err; if (!ok) thpUi().toast(u.err);
       clearTimeout(b._t); b._t = setTimeout(function () { b.classList.remove('ok', 'err'); label.textContent = UI[state.lang].copy; }, 2800);
     });
   });
@@ -284,7 +312,55 @@ html.bare body,html.bare .cf,html.bare .cf-stage{background:none!important;paddi
   });
   if (window.matchMedia) { var mq = matchMedia('(prefers-color-scheme: light)'); if (mq.addEventListener) mq.addEventListener('change', render); }
 
-  window.THPDailyQuote = { QUOTES: QUOTES, L10N: L10N, state: state, setOpt: setOpt, buildScript: buildScript, copyScript: copyScript, indexFor: indexFor, render: render };
+  /* Fallback for the shared THP dialog helper (ui.js: THP.ui / THPM.ui), same API:
+     confirm({ title, message, confirm, cancel, danger }) → Promise<boolean> · alert({ title, message, confirm }) → Promise<true>
+     prompt({ title, message, value, placeholder, confirm, cancel }) → Promise<string|null> · toast(text)
+     Dark sheet on phones / modal on wider screens. Native <dialog>.showModal() keeps the page inert; Tab is trapped,
+     Esc or a tap on the backdrop cancels, focus returns to the trigger. Used only until ui.js is loaded. */
+  var thpUiFallback = (function () {
+    function open(o, kind) {
+      if (typeof o === 'string') o = { message: o };
+      return new Promise(function (res) {
+        var doc = document, last = doc.activeElement, d = doc.createElement('dialog'), done = false;
+        d.className = 'thp-dialog'; d.setAttribute('aria-labelledby', 'thpDlgTitle'); d.setAttribute('aria-describedby', 'thpDlgBody');
+        d.innerHTML = '<form class="thp-dialog__box" method="dialog">' + (o.eyebrow ? '<p class="thp-dialog__eyebrow"></p>' : '') +
+          '<h2 class="thp-dialog__title" id="thpDlgTitle"></h2><p class="thp-dialog__body" id="thpDlgBody"></p>' +
+          (kind === 'prompt' ? '<input class="thp-dialog__input" type="text" autocomplete="off">' : '') + '<div class="thp-dialog__acts">' +
+          (kind === 'alert' ? '' : '<button type="button" class="thp-dialog__btn" data-dlg="cancel"></button>') +
+          '<button type="submit" class="thp-dialog__btn thp-dialog__btn--' + (o.danger ? 'danger' : 'primary') + '" data-dlg="ok"></button></div></form>';
+        var q = function (s) { return d.querySelector(s); }, inp = q('.thp-dialog__input');
+        if (o.eyebrow) q('.thp-dialog__eyebrow').textContent = o.eyebrow;
+        q('.thp-dialog__title').textContent = o.title || ''; q('.thp-dialog__body').textContent = o.message || '';
+        if (!o.message) q('.thp-dialog__body').hidden = true;
+        if (q('[data-dlg=cancel]')) q('[data-dlg=cancel]').textContent = o.cancel || 'Annuleren';
+        q('[data-dlg=ok]').textContent = o.confirm || 'OK';
+        if (inp) { inp.value = o.value || ''; inp.placeholder = o.placeholder || ''; inp.setAttribute('aria-label', o.title || ''); }
+        var no = kind === 'prompt' ? null : kind !== 'alert' ? false : true;
+        function fin(v) { if (done) return; done = true; try { if (d.open) d.close(); } catch (e) {} d.remove(); if (last && last.focus) last.focus(); res(v); }
+        var yes = function () { fin(kind === 'prompt' ? inp.value : true); };
+        q('form').addEventListener('submit', function (e) { e.preventDefault(); yes(); });
+        d.addEventListener('cancel', function (e) { e.preventDefault(); fin(no); });
+        d.addEventListener('click', function (e) { if (e.target === d) return fin(no); var b = e.target.closest && e.target.closest('[data-dlg=cancel]'); if (b) fin(no); });
+        d.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') { e.preventDefault(); return fin(no); }
+          if (e.key !== 'Tab') return;
+          var f = [].slice.call(d.querySelectorAll('button,input')), i = f.indexOf(doc.activeElement);
+          if (e.shiftKey ? i <= 0 : i === f.length - 1) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); }
+        });
+        doc.body.appendChild(d);
+        if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+        (inp || q('[data-dlg=cancel]') || q('[data-dlg=ok]')).focus();
+      });
+    }
+    function toast(text) {
+      var t = document.createElement('div'); t.className = 'thp-toast'; t.setAttribute('role', 'status'); t.textContent = typeof text === 'string' ? text : (text && text.message) || '';
+      document.body.appendChild(t); setTimeout(function () { t.classList.add('out'); setTimeout(function () { t.remove(); }, 250); }, 2200);
+    }
+    return { confirm: function (o) { return open(o, 'confirm'); }, alert: function (o) { return open(o, 'alert'); }, prompt: function (o) { return open(o, 'prompt'); }, toast: toast };
+  })();
+  /* the shared helper wins as soon as it is loaded */
+  function thpUi() { return (window.THP && window.THP.ui) || (window.THPM && window.THPM.ui) || thpUiFallback; }
+  window.THPDailyQuote = { ui: thpUi, QUOTES: QUOTES, L10N: L10N, state: state, setOpt: setOpt, buildScript: buildScript, copyScript: copyScript, indexFor: indexFor, render: render };
   if (!bare) syncUrl();
   render();
   if (!bare) loadScript().catch(function () {});
