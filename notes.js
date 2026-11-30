@@ -173,6 +173,7 @@ function openNoteSheet(id) {
   s.innerHTML = `<div class="ns-bar">
       <button type="button" class="btn-ghost ns-back" data-nact="close">${ic('back')} Notes</button>
       <span class="ns-saved" id="nsSaved">Saved</span>
+      <button type="button" class="btn-outline btn-sm ns-ai" data-nact="askai" aria-label="Ask AI">${ic('spark')}<span>Ask AI</span></button>
       <button type="button" class="icon-btn ns-pin${n.pinned ? ' on' : ''}" data-nact="pin" aria-pressed="${!!n.pinned}" aria-label="Pin note">${ic('pin')}</button>
       <button type="button" class="icon-btn" data-nact="delnote" aria-label="Delete note">${ic('trash')}</button>
     </div>
@@ -393,10 +394,12 @@ function openNewChooser() {
   const form = $('#modalForm');
   form.innerHTML = `<div class="modal-head"><div><div class="eyebrow-accent">Create</div><h3 class="h2">What do you want to add?</h3></div><button type="button" class="icon-btn" id="xBtn" aria-label="Close">${ic('x')}</button></div>
     <div class="status-pick"><button type="button" class="sp-opt" id="newTaskBtn"><span class="tg-ic">${ic('tasks')}</span><span>New task</span></button>
-    <button type="button" class="sp-opt" id="newNoteBtn"><span class="tg-ic">${ic('note')}</span><span>New note</span><span class="sp-cur">Text & files</span></button></div>`;
+    <button type="button" class="sp-opt" id="newNoteBtn"><span class="tg-ic">${ic('note')}</span><span>New note</span><span class="sp-cur">Text & files</span></button>
+    <a class="sp-opt" href="#/ai" id="newAiBtn"><span class="tg-ic">${ic('spark')}</span><span>Ask AI</span><span class="sp-cur">Assistant · Kennisbank</span></a></div>`;
   form.onsubmit = e => e.preventDefault();
   $('#xBtn').onclick = () => $('#modal').close();
   $('#newTaskBtn').onclick = () => { $('#modal').close(); openForm('tasks', null, {}); };
+  $('#newAiBtn').onclick = () => $('#modal').close();
   $('#newNoteBtn').onclick = async () => { $('#modal').close(); const n = await createNote(); goNote(n.id); };
   $('#modal').showModal();
 }
@@ -413,6 +416,7 @@ document.addEventListener('click', async e => {
   if (a === 'new') { const n = await createNote(); goNote(n.id); }
   else if (a === 'newmenu') { e.preventDefault(); openNewChooser(); }
   else if (a === 'close') closeNoteSheet(true);
+  else if (a === 'askai' && curNote) { if (saveTimer) await flushSave(); if (typeof openNoteAiMenu === 'function') openNoteAiMenu(curNote); }
   else if (a === 'nstatus') { ui.nStatus = b.dataset.v; render(); }
   else if (a === 'pin' && curNote) { curNote.pinned = !curNote.pinned; b.classList.toggle('on', curNote.pinned); b.setAttribute('aria-pressed', String(curNote.pinned)); await saveNote(curNote); }
   else if (a === 'delnote' && curNote) { if (!confirm(`Delete this note${filesOf(curNote.id).length ? ' and its files' : ''}?`)) return; const n = curNote; clearTimeout(saveTimer); saveTimer = null; await deleteNote(n); curNote = null; const s = sheetEl(); s.hidden = true; document.body.classList.remove('sheet-open'); location.hash = noteReturn.startsWith('#/note/') ? '#/notes' : noteReturn; render(); }

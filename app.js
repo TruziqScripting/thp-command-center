@@ -183,7 +183,7 @@ async function hardReload() {
 /* ===== Navigation ===== */
 function buildDrawer() {
   $('#drawerNav').innerHTML = NAV_GROUPS.map(([label, icon, ids]) => `<div class="nav-group"><div class="nav-label">${ic(icon)} ${label}</div>
-    ${label === 'Knowledge' ? `<a href="#/notes" data-mod="notes">${ic('note')}<span>Notes</span><small>${ic('clip')}</small></a>` : ''}
+    ${label === 'Knowledge' ? `<a href="#/notes" data-mod="notes">${ic('note')}<span>Notes</span><small>${ic('clip')}</small></a><a href="#/ai" data-mod="ai">${ic('spark')}<span>AI Assistant</span><small>AI</small></a>` : ''}
     ${ids.map(id => { const m = MODULES.find(x => x.id === id); return `<a href="#/m/${m.id}" data-mod="${m.id}">${ic(MOD_ICON[m.id])}<span>${esc(m.name)}</span><small>${m.id}</small></a>`; }).join('')}</div>`).join('');
 }
 const openDrawer = o => { $('#drawer').classList.toggle('open', o); $('#scrim').classList.toggle('show', o); $('#drawer').setAttribute('aria-hidden', String(!o)); };
@@ -193,6 +193,7 @@ $('#closeDrawer').onclick = $('#scrim').onclick = () => openDrawer(false);
 
 function currentModule() {
   if (/^#\/notes?(\/|$)/.test(location.hash) && typeof NOTES_MOD !== 'undefined') return NOTES_MOD;
+  if (/^#\/ai(\/|$)/.test(location.hash) && typeof AI_MOD !== 'undefined') return AI_MOD;
   const m = location.hash.match(/#\/m\/(\d\d)/);
   return MODULES.find(x => x.id === (m && m[1])) || MODULES[0];
 }
@@ -202,8 +203,8 @@ function render() {
   const tabs = ['00', '09', 'notes'];
   document.querySelectorAll('.tabbar a').forEach(a => a.classList.toggle('active', a.dataset.tab === mod.id || (a.id === 'moreTab' && !tabs.includes(mod.id))));
   const oc = $('#openCount'); if (oc) oc.textContent = state.tasks.filter(t => t.status !== 'Completed').length;
-  const views = { '00': viewDashboard, '02': viewEcosystem, '08': viewProjects, '09': viewTasks, '10': viewKnowledge, '11': viewFiles, '14': viewSettings, notes: viewNotes };
-  try { $('#app').innerHTML = `<div class="page">${(views[mod.id] || viewGeneric)(mod)}<p class="foot">Live the Moment. Embrace the Shock. Feel the Pulse.</p></div>`; }
+  const views = { '00': viewDashboard, '02': viewEcosystem, '08': viewProjects, '09': viewTasks, '10': viewKnowledge, '11': viewFiles, '14': viewSettings, notes: viewNotes, ai: viewAi };
+  try { $('#app').innerHTML = mod.id === 'ai' ? `<div class="page page-ai">${viewAi()}</div>` : `<div class="page">${(views[mod.id] || viewGeneric)(mod)}<p class="foot">Live the Moment. Embrace the Shock. Feel the Pulse.</p></div>`; }
   catch (err) { showFatal(err); return; }
   document.title = `${mod.name} · THP Command Center`;
   if (typeof routeNotes === 'function') routeNotes();
@@ -238,6 +239,7 @@ function viewDashboard() {
     <div class="status-grid">${TASK_STATUSES.map((s, i) => `<div class="st"><span class="dot" style="background:${SEG[i]}"></span><span class="st-l">${s}</span><b>${counts[i]}</b></div>`).join('')}</div>
     ${overdue ? `<div class="overdue-note">${badge(`${overdue} overdue`, 'white')}</div>` : ''}</section>
   ${recentNotesCard()}
+  ${aiCard()}
   <div class="sec-title"><h2 class="h2">Four pillars</h2></div>${pillarCards()}
   <div class="two-col">
   <section class="card card-pad">${cardHead('Central databases', 'db', badge('9'))}
@@ -344,6 +346,7 @@ function viewSettings(mod) {
     <label class="btn-outline">${ic('up')} Import<input type="file" id="importFile" accept=".zip,.json,application/zip,application/json" hidden></label>
     <button class="btn-outline" data-act="hard-reload">${ic('refresh')} Refresh app</button>
     <button class="btn-outline danger" data-act="reset">${ic('trash')} Reset all data</button></div></section>
+    ${aiSettingsSection()}
     <section class="card card-pad">${cardHead('System workflows', 'layers')}
     <div class="rows">
     <div class="row-item"><div class="ri-main"><div class="ri-t">Tasks</div><div class="flow">${TASK_STATUSES.map(s => badge(s, KIND[s] || 'grey')).join(`<span class="arrow">${ic('chev')}</span>`)}</div></div></div>
