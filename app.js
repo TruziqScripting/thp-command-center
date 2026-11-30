@@ -39,10 +39,6 @@ const INFO_STATUSES = ['Final', 'Approved', 'Draft', 'Archived', 'Deprecated'];
 const FILE_CATS = ['Designs', 'Documents', 'Information', 'Media', 'Templates', 'Archive'];
 const PROJECT_STATUSES = ['Idea', 'Planned', 'Active', 'On Hold', 'Completed'];
 const ITEM_STATUSES = ['Draft', 'Active', 'Done'];
-const G = 'var(--accent-text)', G2 = 'var(--accent2)', W = 'var(--text)', M = 'var(--mute)';
-const STATUS_COLOR = { Final: G, Approved: G2, Draft: W, Archived: M, Deprecated: M,
-  Backlog: M, Planned: W, 'In Progress': G2, Review: W, Completed: G,
-  Idea: M, Active: G2, 'On Hold': M, Done: G };
 const pillarOpts = [['', '— None —'], ...PILLARS.map(p => [p.id, p.name])];
 
 /* ===== Schemas ===== */
@@ -206,7 +202,7 @@ function render() {
   document.querySelectorAll('#drawerNav a').forEach(a => a.classList.toggle('active', a.dataset.mod === (mod.id === 'widget' ? '14' : mod.id)));
   document.querySelectorAll('.tabbar a').forEach(a => a.classList.toggle('active', a.dataset.tab === mod.id || (a.dataset.tab === 'notes' && mod.id === 'notes') || (a.dataset.tab === '00' && /^\d\d$/.test(mod.id) && mod.id !== '09')));
   const oc = $('#openCount'); if (oc) oc.textContent = state.tasks.filter(t => t.status !== 'Completed').length;
-  const views = { '00': viewDashboard, '02': viewEcosystem, '08': viewProjects, '09': viewTasks, '10': viewKnowledge, '11': viewFiles, '14': viewSettings, notes: viewNotes, kb: viewKb, widget: viewWidget };
+  const views = { '00': viewDashboard, '02': viewEcosystem, '08': viewProjects, '09': viewTasks, '10': viewKnowledge, '11': viewFiles, '14': viewSettings, notes: viewNotes, kb: typeof viewKb === 'function' ? viewKb : null, widget: viewWidget };
   try { $('#app').innerHTML = `<div class="page${mod.id === 'kb' ? ' page-kb' : ''}${mod.id === 'home' ? ' page-home' : ''}${mod.solo ? ' page-solo page-' + mod.id : ''}">${(views[mod.id] || mod.view || viewGeneric)(mod)}${mod.id === 'home' ? '' : '<p class="foot">Live the Moment. Embrace the Shock. Feel the Pulse.</p>'}</div>`; }
   catch (err) { showFatal(err); return; }
   document.title = `${mod.id === 'kb' ? 'Pulse AI · Memory' : mod.name} · ${mod.solo || mod.id === 'home' ? 'THP OS' : 'THP Command Center'}`;
@@ -231,7 +227,7 @@ function todayCard() {
   const stat = (n, l, href, extra = '', hot = false) => `<a class="ts${hot ? ' hot' : ''}" href="${href}"${extra}><b>${n}</b><span>${l}</span></a>`;
   const next = open.filter(t => t.deadline).sort((a, b) => a.deadline.localeCompare(b.deadline)).slice(0, 2);
   const dueTxt = t => t.deadline < td ? 'Overdue · ' + fmtDate(t.deadline).replace(/ \d{4}$/, '') : t.deadline === td ? 'Today' : fmtDate(t.deadline).replace(/ \d{4}$/, '');
-  return `<section class="card today-card"><div class="tc-top"><span class="tc-date">${esc(d.charAt(0).toUpperCase() + d.slice(1))}</span><span class="tc-tag">THP · V3</span></div>
+  return `<section class="card today-card"><div class="tc-top"><span class="tc-date">${esc(d.charAt(0).toUpperCase() + d.slice(1))}</span></div>
     <div class="tc-stats">${stat(open.length, 'Open', '#/m/09', ' data-tf="All"')}${overdue ? stat(overdue, 'Overdue', '#/m/09', ' data-tf="All"', true) : stat(dueToday, 'Due today', '#/m/09', ' data-tf="All"')}${stat(inProg, 'In progress', '#/m/09', ' data-tf="In Progress"')}${stat(nNotes, 'Notes', '#/notes')}</div>
     ${next.length ? `<div class="tc-next">${next.map(t => `<button type="button" class="tc-task" data-act="edit" data-col="tasks" data-id="${t.id}"><span class="tg-ic">${taskCircle(t.status)}</span><span class="tc-t">${esc(t.title)}</span><span class="tc-due${t.deadline <= td ? ' hot' : ''}">${dueTxt(t)}</span></button>`).join('')}</div>` : ''}
     <div class="tc-actions"><button class="btn-primary" data-act="add" data-col="tasks">${ic('plus')} New task</button><button class="btn-outline" data-nact="new">${ic('note')} New note</button><a class="icon-btn tc-search" href="#/kb" aria-label="Search with Pulse AI">${ic('search')}</a></div></section>`;
@@ -240,20 +236,16 @@ document.addEventListener('click', e => { const a = e.target.closest('a[data-tf]
 function viewDashboard() {
   const counts = TASK_STATUSES.map(s => state.tasks.filter(t => t.status === s).length);
   const total = state.tasks.length || 1;
-  const overdue = state.tasks.filter(isOverdue).length;
   const records = DATABASES.reduce((n, d) => n + dbCount(d), 0);
   const SEG = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)', 'var(--s5)'];
-  return `<div class="page-head dash-head"><div class="eyebrow">${ic('cc')} Overview</div><h1 class="h1">Dashboard</h1></div>
-  ${todayCard()}
-  <section class="card card-pad dash-sec">${cardHead('Task status', 'tasks', `<a class="btn-ghost btn-sm" href="#/m/09">All tasks ${ic('chev')}</a>`)}
-    <div class="seg-track">${TASK_STATUSES.map((s, i) => counts[i] ? `<i style="width:${counts[i] / total * 100}%;background:${SEG[i]}"></i>` : '').join('')}</div>
-    <div class="status-grid">${TASK_STATUSES.map((s, i) => `<a class="st" href="#/m/09" data-tf="${esc(s)}"><span class="dot" style="background:${SEG[i]}"></span><span class="st-l">${s}</span><b>${counts[i]}</b></a>`).join('')}</div>
-    ${overdue ? `<div class="overdue-note">${badge(`${overdue} overdue`, 'white')}</div>` : ''}</section>
+  const pn = id => { const p = PILLARS.find(x => x.module === id); return p ? state.tasks.filter(t => t.pillar === p.id).length + state.projects.filter(t => t.pillar === p.id).length : null; };
+  const status = `<div class="dash-status"><div class="seg-track">${TASK_STATUSES.map((s, i) => counts[i] ? `<i style="width:${counts[i] / total * 100}%;background:${SEG[i]}"></i>` : '').join('')}</div>
+    <div class="status-grid">${TASK_STATUSES.map((s, i) => `<a class="st" href="#/m/09" data-tf="${esc(s)}"><span class="dot" style="background:${SEG[i]}"></span><span class="st-l">${s}</span><b>${counts[i]}</b></a>`).join('')}</div></div>`;
+  return `<div class="page-head dash-head"><h1 class="h1">Dashboard</h1></div>
+  ${todayCard().replace('<div class="tc-actions">', status + '<div class="tc-actions">')}
   <section class="card card-pad dash-sec">${cardHead('Modules', 'grid', badge('15'))}
-    <div class="mod-grid">${MODULES.filter(m => m.id !== '00').map(m => `<a class="mod-t" href="#/m/${m.id}"><span class="mt-top"><span class="mt-ic">${ic(MOD_ICON[m.id])}</span><span class="mt-n">${m.id}</span></span><b>${esc(m.name)}</b></a>`).join('')}</div></section>
+    <div class="mod-grid">${MODULES.filter(m => m.id !== '00').map(m => { const n = pn(m.id); return `<a class="mod-t" href="#/m/${m.id}"><span class="mt-top"><span class="mt-ic">${ic(MOD_ICON[m.id])}</span><span class="mt-n">${n ? `<i class="mt-c" aria-label="${n} linked">${n}</i>` : ''}${m.id}</span></span><b>${esc(m.name.replace(/ Center$/, ''))}</b></a>`; }).join('')}</div></section>
   ${recentNotesCard()}
-  <section class="card card-pad dash-sec">${cardHead('Four pillars', 'layers')}
-    <div class="pil-grid">${PILLARS.map(p => { const n = state.tasks.filter(t => t.pillar === p.id).length + state.projects.filter(t => t.pillar === p.id).length; return `<a class="pil-t" href="#/m/${p.module}"><span class="mt-ic">${ic(MOD_ICON[p.module])}</span><span><b>${esc(p.name)}</b><small>${esc(p.sub)} · ${n}</small></span></a>`; }).join('')}</div></section>
   <details class="card dash-sys"><summary>${ic('db')}<span><b>System</b><small>15 modules · 9 databases · ${records} records · 4 pillars</small></span>${ic('chev')}</summary>
     <div class="rows">${DATABASES.map(d => `<div class="row-item"><span class="ri-ic">${ic('db')}</span><div class="ri-main"><div class="ri-t">${esc(d.name)}</div></div>${badge(String(dbCount(d)), dbCount(d) ? 'accent' : 'grey')}</div>`).join('')}</div></details>`;
 }

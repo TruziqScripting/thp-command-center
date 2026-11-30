@@ -92,6 +92,7 @@ async function pvAfterRender() {
   for (const box of pv.querySelectorAll('[data-pdf]')) {
     const f = NFILES.find(x => x.id === box.dataset.pdf); if (!f) continue;
     try {
+      if (typeof getPdfjs !== 'function' && typeof thpNeed === 'function') await thpNeed('convert');
       if (typeof getPdfjs !== 'function') throw new Error('no pdf.js');
       const lib = await getPdfjs(), pdf = await lib.getDocument({ data: new Uint8Array(await f.blob.arrayBuffer()) }).promise, page = await pdf.getPage(1);
       if (!document.body.contains(box) || document.querySelector('.pv')?.dataset.id !== id) return;

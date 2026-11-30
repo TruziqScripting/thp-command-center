@@ -50,7 +50,6 @@ function dlFileName(r, a, blob) {
   const suffix = as.length > 1 ? '-' + fnClean(a.label).toLowerCase().replace(/[\s()]+/g, '-').replace(/-+/g, '-').replace(/-$/, '') : '';
   return fnJoin(base + suffix, a.thumb ? 'jpg' : dlExt(blob));
 }
-const DL_KIND = t => /^video/.test(t) ? 'Video' : /^audio/.test(t) ? 'Audio' : 'Image';
 function dlAssets(r) {
   const media = (r.media || []).map((m, i) => ({ ...m, k: 'm', i }));
   const hasImg = media.some(m => /^image/.test(m.type));

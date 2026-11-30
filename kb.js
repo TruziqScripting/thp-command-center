@@ -99,11 +99,6 @@ function viewKb() {
   return head + box + body;
 }
 const pulseLine = () => `<svg class="pulse-line" viewBox="0 0 320 40" preserveAspectRatio="none" aria-hidden="true"><path class="pl-base" d="M0 20h110l8-14 10 28 9-22 7 8h176"/><path class="pl-run" d="M0 20h110l8-14 10 28 9-22 7 8h176"/></svg>`;
-function kbCard() {
-  return `<section class="card card-pad kb-card"><div class="kbc-head"><span class="logo top-mark ph-mark" aria-hidden="true"></span><h2 class="kbc-title">Pulse <span>AI</span></h2><span class="ph-eyebrow kbc-eyebrow">Memory</span><a class="btn-outline btn-sm" href="#/kb">Open ${ic('chev')}</a></div>
-    ${pulseLine()}
-    <form class="kb-quick" data-kbform><label class="pulse-search sm">${ic('search')}<input type="search" name="q" placeholder="Search your THP memory…" enterkeyhint="search" aria-label="Search Pulse AI Memory"><span class="ps-dot" aria-hidden="true"></span></label></form></section>`;
-}
 document.addEventListener('input', e => {
   if (e.target.id !== 'kbSearch') return;
   ui.kbq = e.target.value; ui.kbType = 'All'; const pos = e.target.selectionStart; render();

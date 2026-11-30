@@ -31,14 +31,29 @@ const osHidden = () => (osLoad().hidden || []).filter(id => appById(id));
 function osSetOrder(o) { const s = osLoad(); s.order = o; osSave(s); }
 function osHide(id, hide) { const s = osLoad(), h = new Set(s.hidden || []); hide ? h.add(id) : h.delete(id); s.hidden = [...h]; osSave(s); }
 
+/* Lazy add-on code: heavy add-ons load on first open (all are precached by the SW for offline). */
+const THP_V = ((document.currentScript && /[?&]v=(\w+)/.exec(document.currentScript.src)) || [])[1] || '';
+const LAZY = { convert: ['convert.js'], dl: ['convert.js', 'dl.js'], kb: ['kb.js'], werkwijze: ['convert.js', 'dl.js', 'werkwijze.js'] };
+const _lz = {}, LZ = {};
+function thpLoad(src) {
+  return _lz[src] || (_lz[src] = new Promise((ok, no) => { const s = document.createElement('script'); s.src = src + (THP_V ? '?v=' + THP_V : ''); s.async = false;
+    s.onload = ok; s.onerror = () => { delete _lz[src]; s.remove(); no(new Error(src)); }; document.head.appendChild(s); }));
+}
+const thpNeed = id => Promise.all((LAZY[id] || []).map(thpLoad));
+function lazyMod(id, name) {
+  if (!LZ[id]) LZ[id] = thpNeed(id).then(() => { render(); window.dispatchEvent(new HashChangeEvent('hashchange')); }, () => { LZ[id] = 'err'; render(); });
+  const err = LZ[id] === 'err';
+  return { id: 'lz-' + id, name, fn: name, db: null, desc: '', solo: true, view: () => `<div class="boot">${err ? `<b>${esc(name)}</b><button type="button" class="btn-primary btn-sm" data-os="lzretry" data-id="${id}">↻ Retry</button>` : '<span class="lz-spin" aria-label="Loading"></span>'}</div>` };
+}
 /* Routing hook used by app.js currentModule() */
 const isHomeHash = h => !h || h === '#' || h === '#/' || /^#\/home(\/|$)/.test(h);
 function osModule(h) {
   if (/^#\/view\/(doc|note)\//.test(h) && typeof viewPreview === 'function') return { id: 'preview', name: 'Preview', fn: 'Preview', db: null, desc: '', view: viewPreview, solo: true, reader: true };
   if (isHomeHash(h)) return { ...HOME_MOD, view: viewHome };
-  if (/^#\/werkwijze(\/|$)/.test(h) && typeof viewWerkwijze === 'function') return { id: 'werkwijze', name: 'Werkwijze', fn: 'Werkwijze', db: null, desc: '', view: viewWerkwijze, solo: true };
+  if (/^#\/werkwijze(\/|$)/.test(h)) return typeof viewWerkwijze === 'function' ? { id: 'werkwijze', name: 'Werkwijze', fn: 'Werkwijze', db: null, desc: '', view: viewWerkwijze, solo: true } : lazyMod('werkwijze', 'Werkwijze');
+  if (/^#\/(kb|ai)(\/|$)/.test(h) && typeof KB_MOD === 'undefined') return lazyMod('kb', 'Pulse AI');
   for (const a of THP_APPS) if (a.entry && a.match && a.match.test(h)) {
-    const fn = window[a.entry]; if (typeof fn !== 'function') continue;
+    const fn = window[a.entry]; if (typeof fn !== 'function') { if (LAZY[a.id]) return lazyMod(a.id, a.name); continue; }
     return { id: a.id, name: a.name, fn: a.desc, db: null, desc: a.desc, view: fn, solo: true };
   }
   return null;
@@ -51,6 +66,7 @@ function osParent(mod, h) {
   if (/^#\/werkwijze\/widget/.test(h)) return { href: '#/widget', label: 'Widget' };
   if (mod.id === 'werkwijze') return { href: '#/m/14', label: 'Settings' };
   { const ap = appById(mod.id); if (ap && ap.parent) { const pa = appById(ap.parent); return { href: pa ? pa.route : '#/home', label: pa ? pa.name : 'Home' }; } }
+  if (/^lz-(werkwijze)$/.test(mod.id)) return { href: '#/m/14', label: 'Settings' };
   if (mod.solo || mod.id === 'kb') return { href: '#/home', label: 'Home' };
   if (/^\d\d$/.test(mod.id) && !['00', '09'].includes(mod.id)) return { href: '#/m/00', label: 'Dashboard' };
   return null;
@@ -62,7 +78,7 @@ function viewHome() {
   const open = state.tasks.filter(t => t.status !== 'Completed'), over = open.filter(isOverdue).length, td = today(), due = open.filter(t => t.deadline === td).length;
   const d = new Date(), date = d.toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' }), hr = d.getHours();
   const hi = hr < 6 ? 'Goedenacht' : hr < 12 ? 'Goedemorgen' : hr < 18 ? 'Goedemiddag' : 'Goedenavond';
-  const head = `<div class="hub-head"><div><div class="eyebrow">${ic('apps')} THP OS</div><h1 class="h1">${hi}, Omar</h1></div>
+  const head = `<div class="hub-head"><div><div class="eyebrow">${esc(date.charAt(0).toUpperCase() + date.slice(1))}</div><h1 class="h1">${hi}, Omar</h1></div>
     <button type="button" class="btn-outline btn-sm" data-os="${OS.edit ? 'done' : 'edit'}">${OS.edit ? `${ic('check')} Done` : `${ic('edit')} Edit`}</button></div>`;
   if (OS.edit) return head + OS_CATS.map(cat => `<div class="hub-sec"><span>${cat.name}</span></div><section class="card hub-edit" data-cat="${cat.id}">${order.map(id => appById(id)).filter(a => appCat(a) === cat.id).map(a => `<div class="hub-er" data-app="${a.id}">
       <button type="button" class="hub-h" data-drag="${a.id}" aria-label="Drag to reorder ${esc(a.name)}">${ic('grip')}</button>
@@ -72,7 +88,6 @@ function viewHome() {
     <div class="btn-row"><button type="button" class="btn-ghost btn-sm" data-os="reset">Reset to default</button></div>`;
   const list = order.filter(id => !hidden.includes(id)).map(appById);
   return head + `<section class="card hub-sum">
-      <a class="hs-date" href="#/m/00"><span>${esc(date.charAt(0).toUpperCase() + date.slice(1))}</span>${ic('chev')}</a>
       <div class="hs-stats">
         <a href="#/m/09" data-tf="All"><b>${open.length}</b><span>Open</span></a>
         <a href="#/m/09" data-tf="All" class="${over ? 'hot' : ''}"><b>${over || due}</b><span>${over ? 'Overdue' : 'Due today'}</span></a>
@@ -107,6 +122,7 @@ function osAfterRender(mod) {
     else if (a === 'up') move(b.dataset.id, -1);
     else if (a === 'down') move(b.dataset.id, 1);
     else if (a === 'reset') { osSave({}); render(); }
+    else if (a === 'lzretry') { delete LZ[b.dataset.id]; render(); }
   });
   document.addEventListener('change', e => { const t = e.target; if (t.dataset && t.dataset.osShow) osHide(t.dataset.osShow, !t.checked); });
   window.addEventListener('hashchange', () => { if (!isHomeHash(location.hash)) OS.edit = false; });
