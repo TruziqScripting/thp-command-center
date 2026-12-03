@@ -32,6 +32,7 @@ NODE_PATH=/workspace/thp/node_modules node "$ROOT"/test/dash-test.js "$ROOT" >$T
 ONLY_MENU=1 NODE_PATH=/workspace/thp/node_modules timeout 200 node "$ROOT"/test/click-test.js "$ROOT" >$T/click.txt 2>&1 && ok "click-test (zijbalk/menu klikbaar, desktop + iPhone)" || { ko "click-test"; tail -8 $T/click.txt; }
 NODE_PATH=/workspace/thp/node_modules timeout 200 node "$ROOT"/test/seed-sync-test.js "$ROOT" >$T/seed.txt 2>&1 && ok "seed-sync (geen starters naar cloud met rijen)" || { ko "seed-sync"; tail -8 $T/seed.txt; }
 node "$ROOT"/test/lesmanager.js "$ROOT" $T/lm >$T/lesmanager.txt 2>&1 && ok "lesmanager ($(tail -1 $T/lesmanager.txt))" || { ko lesmanager; grep -E "✗|Error" $T/lesmanager.txt | head -5; }
+node "$ROOT"/test/docs-folders.js "$URL" >$T/docs-folders.txt 2>&1 && ok "docs folders" || { ko "docs folders"; tail -8 $T/docs-folders.txt; }
 RLS=/workspace/thp-members/supabase/tests/run.sh
 if [ -z "${SUPABASE_DB_URL:-}" ]; then echo "WARN  RLS suite SKIPPED: SUPABASE_DB_URL is not set (run by THP Database / with the URL in env)";
 elif [ -x "$RLS" ] || [ -f "$RLS" ]; then bash "$RLS" >$T/rls.txt 2>&1 && ok RLS || { ko RLS; tail -5 $T/rls.txt; }; fi

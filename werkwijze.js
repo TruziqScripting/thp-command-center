@@ -34,8 +34,9 @@ const WW_SECTIONS = () => [
     'Lijst of raster: wissel met de knop rechtsboven; je keuze wordt onthouden.',
     'Tik op een note voor de preview (alleen lezen); <b>Edit</b> om te bewerken.']) },
   { id: 'docs', icon: 'doc', title: 'Docs & preview', body: WW_UL([
-    'Docs is voor alles wat officieel is: THP Knowledge, handleidingen, briefs en je Content Library.',
-    'THP Knowledge (merk, pijlers, structuur, workflows) staat in de map <b>THP Knowledge</b> in Docs. De Knowledge Center-module (10) houdt losse entries met status bij.',
+    'Docs toont officiële documenten in vaste mappen: Brand, Ecosysteem &amp; Platform, Academy, Lifestyle, Movement, Apparel, Content, Website, Strategie &amp; Roadmap, Werkwijze en Archief. Eigen mappen blijven zichtbaar.',
+    'In dezelfde mappen staan ook de kennisbank en, voor admins, Notion-bronnen. De indeling komt uit het mappenbestand; er wordt niets in de database geschreven en er wordt geen document verwijderd of hernoemd. Dubbele seed-docs (twee apparaten) verschijnen als één rij; beide kopieën blijven bewaard.',
+    'Op de bijbehorende module (Brand Kit, Academy, Website, …) staat een Docs-knop naar de juiste map.',
     'Exporteren: <b>PDF</b> via Afdrukken → Bewaar als PDF; <b>Web page (.html)</b> inclusief afbeeldingen; Word en Markdown.',
     'Preview: swipe of gebruik ← → voor het volgende/vorige document of note. Knoppen: sluiten, delen/exporteren, bewerken. Bijlagen staan onderaan.']) },
   { id: 'files', icon: 'files', title: 'Files', body: WW_UL([
