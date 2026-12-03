@@ -20,9 +20,10 @@ const DEFAULT_THEME = "auto"; // "auto" | "dark" | "light"
 const APP_URL = "https://truziqscripting.github.io/thp-command-center/"; // tap opens THP Command Center
 const QUOTES = /*QUOTES*/; // PROJECT THP — 50 Official Quotes v1.0: [chapter, English, Nederlands]
 const THEME_NL = { "The Pulse": "De Pulse", "The Shock": "De Shock", "The Movement": "De Beweging", "The Inner War": "De Innerlijke Strijd", "The Evolution": "De Evolutie" };
-const STEP = 37; // coprime with 50 → each quote once per 50-day cycle, never the same two days in a row (same order as the web widget)
+const EPOCH = Date.UTC(2026, 11, 3); // Daily Pulse chronologisch (THP Database / THP Widget): 3 dec 2026 (Europe/Amsterdam) = quote 1, dan 2..50, daarna weer 1
 const OPT = parseOpts(args.widgetParameter, { theme: DEFAULT_THEME, lang: DEFAULT_LANG });
-const indexFor = d => ((Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5) * STEP) % QUOTES.length + QUOTES.length) % QUOTES.length;
+const amsDate = d => { const p = {}; try { new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Amsterdam", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(d).forEach(x => { p[x.type] = x.value; }); } catch (e) {} return p.year ? [+p.year, +p.month - 1, +p.day] : [d.getFullYear(), d.getMonth(), d.getDate()]; };
+const indexFor = d => { const [y, m, dd] = amsDate(d), day = Math.round((Date.UTC(y, m, dd) - EPOCH) / 864e5); return ((day % QUOTES.length) + QUOTES.length) % QUOTES.length; };
 const font = (w, s) => new Font(w === 700 ? "AvenirNext-Bold" : w === 600 ? "AvenirNext-DemiBold" : "AvenirNext-Medium", s);
 const fit = (t, base, max) => t.length > max ? Math.max(base * 0.72, base * max / t.length) : base;
 function addText(stack, s, f, color, lines, scale) {

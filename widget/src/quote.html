@@ -8,7 +8,7 @@
 <meta name="description" content="THP Daily Pulse — one quote a day in The Heart Pulse style. Live the Moment. Embrace the Shock. Feel the Pulse.">
 <link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32-v5.png">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon-v5.png">
-<link rel="stylesheet" href="../fonts.css?v=49">
+<link rel="stylesheet" href="../fonts.css?v=50">
 <style>
 /* THP Daily Pulse widget. Brand: pure black & white, Clash Display (headings) + Urbanist (body),
    minimalist layout, geometric pulse lines. "Less decoration. More meaning." */
@@ -191,7 +191,7 @@ html.bare body,html.bare .cf,html.bare .cf-stage{background:none!important;paddi
                   'Draai het één keer om de preview te zien.',
                   'Houd je beginscherm ingedrukt → <b>+</b> → <b>Scriptable</b> → kies een formaat → <b>Wijzig widget</b> → Script: <b>THP-Quote</b>.'] }
   };
-  var STEP = 37; /* coprime with 50 → every quote shows exactly once per 50-day cycle, neighbours differ */
+  var EPOCH = Date.UTC(2026, 11, 3); /* Daily Pulse chronologisch (zoals THP Database en THP Widget): dag 0 = 3 dec 2026 (Europe/Amsterdam) = quote 1, daarna 2..50 en weer 1 */
   var OPTS = { lang: ['en', 'nl'], theme: ['auto', 'dark', 'light'], size: ['small', 'medium', 'large'] };
   var DEFAULTS = { lang: 'en', theme: 'dark', size: 'large' };
   var STORE = 'thp-dailypulse-v1';
@@ -210,13 +210,15 @@ html.bare body,html.bare .cf,html.bare .cf-stage{background:none!important;paddi
 
   function today() {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(new URLSearchParams(location.search).get('date') || '');
-    var d = m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date();
+    if (m) return new Date(+m[1], +m[2] - 1, +m[3]);
+    var p = {}; try { new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Amsterdam', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; }); } catch (e) {}
+    var d = p.year ? new Date(+p.year, +p.month - 1, +p.day) : new Date();
     return new Date(d.getFullYear(), d.getMonth(), d.getDate());
   }
-  /* Same result on every device for the same local calendar date. */
+  /* Zelfde quote op elk apparaat: kalenderdag in Europe/Amsterdam. */
   function indexFor(d) {
-    var day = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
-    return ((day * STEP) % QUOTES.length + QUOTES.length) % QUOTES.length;
+    var day = Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - EPOCH) / 864e5);
+    return ((day % QUOTES.length) + QUOTES.length) % QUOTES.length;
   }
   function shownTheme() { return state.theme === 'auto' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : state.theme; }
 
