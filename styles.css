@@ -1162,3 +1162,6 @@ html.kb-open .composer .form-acts{bottom:-12px;margin-bottom:-12px;padding-botto
 .topbar{border-bottom:0}
 .topbar::after{content:'';position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--line);transform:scaleY(.5);transform-origin:bottom;opacity:0;transition:opacity .15s;pointer-events:none}
 html.is-scrolled .topbar::after{opacity:1}
+
+/* v49: wordmark bovenin het menu niet tegen de rand */
+.drawer-head{padding-top:4px}.drawer-brand{display:flex;align-items:center;padding-top:2px}.drawer-word{height:16px;margin-top:1px}

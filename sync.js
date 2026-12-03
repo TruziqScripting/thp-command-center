@@ -54,8 +54,11 @@ async function syncNow(manual) {
       const seenK = Object.keys(seen).filter(k => k.startsWith(kind + ':')), missing = seenK.filter(k => !local.has(k)).length;
       const allowTomb = !(missing > 3 && missing >= seenK.length * 0.4); // many synced items gone at once → treat as data loss, not deletes
       const keys = new Set([...local.keys(), ...[...remote.keys()].filter(k => k.startsWith(kind + ':'))]);
+      const starter = window.thpSeedGet ? (window.thpSeedGet()[kind] || {}) : {};
       for (const key of keys) {
         const L = local.get(key), R = remote.get(key), S = seen[key];
+        /* v49: cloud heeft al rijen → ongewijzigde startersinhoud van een verse browser nooit pushen (dubbele rijen); lokaal opruimen */
+        if (L && !R && !S && remote.size > 0 && Object.prototype.hasOwnProperty.call(starter, L.id) && (starter[L.id] ? window.thpSeedHash(L) === starter[L.id] : !L.updated)) { await K.drop(L.id); continue; }
         const Lh = L && syHash(syClean(L)), Rh = R && (R.data._h || syHash(syClean(R.data)));
         let Lt = L ? (L.updated || L.created || 0) : 0; if (L && S && Lh !== S.h && Lt <= S.u) Lt = now;
         const Rt = R ? (+R.data._u || Date.parse(R.updated_at) || 0) : 0;

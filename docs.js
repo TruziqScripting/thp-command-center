@@ -390,6 +390,7 @@ async function migrateKnowledge(force) {
     if (k.seedKey === 'brand-guide') { const t = state.tasks.find(t => /brand guide/i.test(t.title)); if (t) { d.taskIds = [t.id]; await saveDoc(d); } }
     made++;
   }
+  for (const d of DOCS) if (d.seedKey && made && !(window.thpSeedGet().doc || {})[d.id] && Date.now() - d.created < 60000) window.thpSeedMark('doc', d.id, window.thpSeedHash(d));
   // mark knowledge entries as moved (originals are kept, never deleted)
   state.knowledge.forEach(k => { k.movedToDocs = true; }); save();
   localStorage.setItem(MIG_KEY, '1');

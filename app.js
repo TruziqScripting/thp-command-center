@@ -87,12 +87,19 @@ const schemaFor = col => SCHEMAS[col] || SCHEMAS.item;
 const KEY = 'thp-command-center-v3';
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const today = () => new Date().toISOString().slice(0, 10);
+/* v49: startersinhoud (demo-taken/-docs) wordt geregistreerd, zodat sync die nooit als echte data naar de cloud duwt wanneer de cloud al rijen heeft (verse browser). Alleen ids; hash '' = ongewijzigd zolang er geen updated-veld is. */
+const SEED_KEY = 'thp-seed-v1';
+window.thpSeedMark = (kind, id, hash) => { try { const m = JSON.parse(localStorage.getItem(SEED_KEY)) || {}; (m[kind] = m[kind] || {})[id] = hash || ''; localStorage.setItem(SEED_KEY, JSON.stringify(m)); } catch (e) {} };
+window.thpSeedHash = o => { const s = JSON.stringify(o, (k, v) => (k === '_u' || k === '_h' || k === 'blob') ? undefined : v); let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
+window.thpSeedGet = () => { try { return JSON.parse(localStorage.getItem(SEED_KEY)) || {}; } catch (e) { return {}; } };
 function seed() {
   const t = (title, status, pillar, deadline = '') => ({ id: uid(), title, status, pillar, deadline, desc: '', created: Date.now() });
+  const tasks = [t('Finalize THP brand guide', 'In Progress', '', ''), t('Outline first Academy course', 'Planned', 'academy'),
+      t('Plan first Movement meetup', 'Backlog', 'movement'), t('Design PULSE drop #1', 'Review', 'apparel'), t('Set up Command Center', 'Completed', '')];
+  tasks.forEach(x => window.thpSeedMark('task', x.id, ''));
   return {
     v: 3,
-    tasks: [t('Finalize THP brand guide', 'In Progress', '', ''), t('Outline first Academy course', 'Planned', 'academy'),
-      t('Plan first Movement meetup', 'Backlog', 'movement'), t('Design PULSE drop #1', 'Review', 'apparel'), t('Set up Command Center', 'Completed', '')],
+    tasks,
     knowledge: [{ id: uid(), title: 'Core System Principle', body: 'ONE COMMAND CENTER · ONE KNOWLEDGE BASE · ONE CONNECTED ECOSYSTEM', status: 'Final', pillar: '', created: Date.now() },
       { id: uid(), title: 'Tagline', body: 'Live the Moment. Embrace the Shock. Feel the Pulse.', status: 'Approved', pillar: '', created: Date.now() }],
     files: [{ id: uid(), title: 'THP logo pack', category: 'Designs', link: '', pillar: '', notes: '', created: Date.now() }],
@@ -186,11 +193,15 @@ async function hardReload() {
 
 /* ===== Navigation ===== */
 function buildDrawer() {
-  $('#drawerNav').innerHTML = (typeof THP_APPS !== 'undefined' ? `<div class="nav-group"><div class="nav-label">${ic('apps')} THP OS</div><a href="#/home" data-mod="home">${ic('apps')}<span>Home · all apps</span></a>${THP_APPS.filter(a => a.entry && !a.parent).map(a => `<a href="${a.route}" data-mod="${a.id}">${ic(a.icon)}<span>${esc(a.name)}</span></a>`).join('')}</div><div class="nav-group"><div class="nav-label">${ic('layers')} Ecosysteem</div>${THP_APPS.filter(a => a.parent === 'ecosystem').map(a => `<a href="${a.route}" data-mod="${a.id}">${ic(a.icon)}<span>${esc(a.name)}</span></a>`).join('')}</div>` : '') + NAV_GROUPS.map(([label, icon, ids]) => `<div class="nav-group"><div class="nav-label">${ic(icon)} ${label}</div>
+  $('#drawerNav').innerHTML = (typeof THP_APPS !== 'undefined' ? `<div class="nav-group"><div class="nav-label">${ic('apps')} THP OS</div><a href="#/home" data-mod="home">${ic('apps')}<span>Home</span></a>${THP_APPS.filter(a => a.entry && !a.parent).map(a => `<a href="${a.route}" data-mod="${a.id}">${ic(a.icon)}<span>${esc(a.name)}</span></a>`).join('')}</div><div class="nav-group"><div class="nav-label">${ic('layers')} Ecosysteem</div>${THP_APPS.filter(a => a.parent === 'ecosystem').map(a => `<a href="${a.route}" data-mod="${a.id}">${ic(a.icon)}<span>${esc(a.name)}</span></a>`).join('')}</div>` : '') + NAV_GROUPS.map(([label, icon, ids]) => `<div class="nav-group"><div class="nav-label">${ic(icon)} ${label}</div>
     ${label === 'Knowledge' ? `<a href="#/notes" data-mod="notes">${ic('note')}<span>Notes</span><small>${ic('clip')}</small></a><a href="#/kb" data-mod="kb">${ic('search')}<span>Pulse AI</span><small>${ic('book')}</small></a>` : ''}
     ${ids.map(id => { const m = MODULES.find(x => x.id === id); return `<a href="#/m/${m.id}" data-mod="${m.id}">${ic(MOD_ICON[m.id])}<span>${esc(m.name)}</span></a>`; }).join('')}</div>`).join('') + `<div class="nav-group"><a href="#/werkwijze" data-mod="werkwijze">${ic('info')}<span>Werkwijze</span></a></div>`;
 }
-const openDrawer = o => { $('#drawer').classList.toggle('open', o); $('#scrim').classList.toggle('show', o); $('#drawer').setAttribute('aria-hidden', String(!o)); $('#drawer').inert = !o; };
+/* v49: vanaf 1024px is het menu een vaste zijbalk (CSS) en moet klikbaar blijven; alleen het uitschuifmenu op kleinere schermen is inert/aria-hidden als het dicht is (v47 zette inert altijd: zijbalk niet klikbaar). */
+const wideMenu = window.matchMedia('(min-width:1024px)');
+const openDrawer = o => { const d = $('#drawer'), vis = o || wideMenu.matches; d.classList.toggle('open', o); $('#scrim').classList.toggle('show', o && !wideMenu.matches); d.setAttribute('aria-hidden', String(!vis)); d.inert = !vis; };
+(wideMenu.addEventListener ? wideMenu.addEventListener('change', () => openDrawer(false)) : wideMenu.addListener(() => openDrawer(false)));
+openDrawer(false);
 $('#menuBtn').onclick = () => openDrawer(true);
 const moreTab = $('#moreTab'); if (moreTab) moreTab.onclick = e => { e.preventDefault(); openDrawer(true); };
 $('#closeDrawer').onclick = $('#scrim').onclick = () => openDrawer(false);
