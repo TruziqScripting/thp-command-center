@@ -37,6 +37,7 @@ const MODULES = [
 const TASK_GROUPS = ['Nu', 'Beslissingen Omar', 'Roadmap'], WAIT = 'Wacht op Omar';
 /* één bron voor alle tellers: status (ook afwijkende waarden van de database) en 'wacht op Omar' (veld waiting, status, tags/labels of groep) */
 const stOf = t => TASK_STATUSES.includes(t.status) ? t.status : /klaar|done|afgerond|gedaan/i.test(t.status || '') ? 'Completed' : /bezig|progress/i.test(t.status || '') ? 'In Progress' : /review/i.test(t.status || '') ? 'Review' : /backlog/i.test(t.status || '') ? 'Backlog' : 'Planned';
+const stView = t => isWait(t) ? WAIT : stOf(t), TASK_VIEW = () => [WAIT, ...TASK_STATUSES];
 const isWait = t => stOf(t) !== 'Completed' && (t.waiting === true || /wacht/i.test(t.status || '') || t.group === 'Beslissingen Omar' || [].concat(t.tags || [], t.labels || [], t.tag || [], t.label || []).some(x => /wacht[-_ ]?op[-_ ]?omar/i.test(String(x))));
 function taskStats() { const td = today(), open = state.tasks.filter(t => stOf(t) !== 'Completed');
   return { open, td, overdue: open.filter(isOverdue).length, today: open.filter(t => t.deadline === td).length, prog: open.filter(t => stOf(t) === 'In Progress').length, wait: open.filter(isWait).length }; }
@@ -234,7 +235,7 @@ function todayCard() {
   const next = open.filter(t => t.deadline).sort((a, b) => a.deadline.localeCompare(b.deadline)).slice(0, 2);
   const dueTxt = t => t.deadline < td ? 'Te laat · ' + fmtDate(t.deadline).replace(/ \d{4}$/, '') : t.deadline === td ? 'Vandaag' : fmtDate(t.deadline).replace(/ \d{4}$/, '');
   return `<section class="card today-card"><div class="tc-top"><span class="tc-date">${esc(d.charAt(0).toUpperCase() + d.slice(1))}</span></div>
-    <div class="tc-stats">${stat(open.length, 'Open', '#/m/09', ' data-tf="All"')}${overdue ? stat(overdue, 'Te laat', '#/m/09', ' data-tf="All"', true) : stat(dueToday, 'Vandaag', '#/m/09', ' data-tf="All"')}${stat(inProg, 'Bezig', '#/m/09', ' data-tf="In Progress"')}${stat(S.wait, WAIT, '#/m/09', ' data-tf="All" data-tgrp="' + WAIT + '"', S.wait > 0)}</div>
+    <div class="tc-stats">${stat(open.length, 'Open', '#/m/09', ' data-tf="All"')}${overdue ? stat(overdue, 'Te laat', '#/m/09', ' data-tf="All"', true) : stat(dueToday, 'Vandaag', '#/m/09', ' data-tf="All"')}${stat(inProg, 'Bezig', '#/m/09', ' data-tf="In Progress"')}${stat(S.wait, WAIT, '#/m/09', ' data-tf="' + WAIT + '"', S.wait > 0)}</div>
     ${next.length ? `<div class="tc-next">${next.map(t => `<button type="button" class="tc-task" data-act="edit" data-col="tasks" data-id="${t.id}"><span class="tg-ic">${taskCircle(t.status)}</span><span class="tc-t">${esc(t.title)}</span><span class="tc-due${t.deadline <= td ? ' hot' : ''}">${dueTxt(t)}</span></button>`).join('')}</div>` : ''}
     <div class="tc-actions"><button class="btn-primary" data-act="add" data-col="tasks">${ic('plus')} Nieuwe taak</button><button class="btn-outline" data-nact="new">${ic('note')} Nieuwe notitie</button><a class="icon-btn tc-search" href="#/kb" aria-label="Zoeken met Pulse AI">${ic('search')}</a></div></section>`;
 }
@@ -271,10 +272,12 @@ const TASK_CIRCLE = { Backlog: '<circle cx="12" cy="12" r="8.5"/>', Planned: '<c
 const taskCircle = s => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TASK_CIRCLE[s] || TASK_CIRCLE.Backlog}</svg>`;
 const taskNoteChip = t => { if (typeof notesForTask !== 'function') return ''; const ns = notesForTask(t.id); if (!ns.length) return ''; const fc = ns.reduce((s, n) => s + filesOf(n.id).length, 0);
   return `<button type="button" class="badge badge-btn-plain" data-nact="open-note" data-id="${ns[0].id}" aria-label="Open linked note">${ic('note')}${ns.length}${fc ? ` ${ic('clip')}${fc}` : ''}</button>`; };
+const taskNotion = t => { const u = t.notion || t.notion_url || ''; return /^https:\/\/(app\.|www\.)?notion\.(so|com)\//.test(u) ? `<a class="badge badge-btn-plain" href="${esc(u)}" target="_blank" rel="noopener">Notion</a>` : ''; };
 function taskRow(t) {
   const done = t.status === 'Completed', od = isOverdue(t);
-  const meta = [`<button type="button" class="badge badge-btn ${done ? 'badge-accent' : (KIND[t.status] === 'white' ? 'badge-white' : '')}" data-act="tstatus" data-id="${t.id}" aria-label="Change status: ${esc(t.status)}">${esc(t.status)}</button>`,
-    pillarChip(t.pillar), t.deadline ? badge((od ? 'Overdue · ' : 'Due ') + fmtDate(t.deadline), od ? 'white' : 'grey') : '', taskNoteChip(t)].join('');
+  const meta = [`<button type="button" class="badge badge-btn ${done ? 'badge-accent' : (KIND[t.status] === 'white' ? 'badge-white' : '')}" data-act="tstatus" data-id="${t.id}" aria-label="Change status: ${esc(t.status)}">${esc(isWait(t) ? WAIT : t.status)}</button>`,
+    t.priority ? badge(t.priority) : '', t.owner ? badge(t.owner, 'grey') : '',
+    pillarChip(t.pillar), t.deadline ? badge((od ? 'Overdue · ' : 'Due ') + fmtDate(t.deadline), od ? 'white' : 'grey') : '', taskNoteChip(t), taskNotion(t)].join('');
   return `<div class="task-row${done ? ' done' : ''}" data-status="${esc(t.status)}">
     <button type="button" class="tcheck" data-act="tcheck" data-id="${t.id}" aria-label="${done ? 'Mark as not completed' : 'Mark as completed'}" aria-pressed="${done}">${taskCircle(t.status)}</button>
     <button type="button" class="task-main" data-act="edit" data-col="tasks" data-id="${t.id}"><span class="task-t">${esc(t.title)}</span>${t.desc ? `<span class="task-d">${esc(t.desc)}</span>` : ''}</button>
@@ -284,15 +287,15 @@ function taskRow(t) {
 function viewTasks(mod) {
   const f = ui.tFilter || 'All';
   const inGrp = g => g === WAIT ? isWait : t => !g || t.group === g;
-  const TG = [WAIT, ...TASK_GROUPS].filter(g => state.tasks.some(inGrp(g))), tg = TG.includes(ui.tGrp) ? ui.tGrp : '', inG = inGrp(tg);
+  const TG = TASK_GROUPS.filter(g => state.tasks.some(inGrp(g))), tg = TG.includes(ui.tGrp) ? ui.tGrp : '', inG = inGrp(tg);
   const gchips = TG.length ? `<div class="chips tgrp" role="tablist">${['', ...TG].map(g => `<button type="button" class="chip" role="tab" aria-selected="${tg === g}" data-act="tgrp" data-v="${esc(g)}">${esc(g || 'Alle')} <small>${state.tasks.filter(t => inGrp(g)(t) && stOf(t) !== 'Completed').length}</small></button>`).join('')}</div>` : '';
-  const count = s => s === 'All' ? state.tasks.filter(inG).length : state.tasks.filter(t => stOf(t) === s && inG(t)).length;
-  const chips = `<div class="chips" role="tablist">${['All', ...TASK_STATUSES].map(s => `<button type="button" class="chip" role="tab" aria-selected="${f === s}" data-act="tfilter" data-v="${esc(s)}">${esc(s)} <small>${count(s)}</small></button>`).join('')}</div>`;
-  const groups = (f === 'All' ? TASK_STATUSES : [f]).map(s => {
-    const list = state.tasks.filter(t => stOf(t) === s && inG(t)), closed = ui.tClosed.has(s);
+  const count = s => s === 'All' ? state.tasks.filter(inG).length : state.tasks.filter(t => stView(t) === s && inG(t)).length;
+  const chips = `<div class="chips" role="tablist">${['All', ...TASK_VIEW()].filter(x => x !== WAIT || state.tasks.some(isWait)).map(s => `<button type="button" class="chip" role="tab" aria-selected="${f === s}" data-act="tfilter" data-v="${esc(s)}">${esc(s)} <small>${count(s)}</small></button>`).join('')}</div>`;
+  const groups = (f === 'All' ? TASK_VIEW().filter(x => x !== WAIT || state.tasks.some(t => isWait(t) && inG(t))) : [f]).map(s => {
+    const list = state.tasks.filter(t => stView(t) === s && inG(t)), closed = ui.tClosed.has(s);
     return `<section class="card task-group${closed ? ' closed' : ''}">
-      <div class="tg-head"><button type="button" class="tg-toggle" data-act="tgroup" data-v="${esc(s)}" aria-expanded="${!closed}"><span class="tg-ic">${taskCircle(s)}</span><span class="tg-t">${s}</span>${badge(String(list.length), list.length ? 'accent' : 'grey')}<span class="tg-chev">${ic('chev')}</span></button>
-      <button type="button" class="icon-btn tg-add" data-act="add" data-col="tasks" data-preset-status="${esc(s)}" aria-label="Add task to ${esc(s)}">${ic('plus')}</button></div>
+      <div class="tg-head"><button type="button" class="tg-toggle" data-act="tgroup" data-v="${esc(s)}" aria-expanded="${!closed}"><span class="tg-ic">${taskCircle(s === WAIT ? 'Review' : s)}</span><span class="tg-t">${esc(s)}</span>${badge(String(list.length), list.length ? 'accent' : 'grey')}<span class="tg-chev">${ic('chev')}</span></button>
+      ${s === WAIT ? '' : `<button type="button" class="icon-btn tg-add" data-act="add" data-col="tasks" data-preset-status="${esc(s)}" aria-label="Add task to ${esc(s)}">${ic('plus')}</button>`}</div>
       ${closed ? '' : `<div class="task-list">${list.map(taskRow).join('') || `<div class="empty">No ${s.toLowerCase()} tasks</div>`}</div>`}
     </section>`;
   }).join('');
