@@ -1,0 +1,37 @@
+{
+  "folders": [
+    { "id": "brand", "name": "Brand", "icon": "brand" },
+    { "id": "ecosysteem", "name": "Ecosysteem & Platform", "icon": "layers" },
+    { "id": "academy", "name": "Academy", "icon": "academy" },
+    { "id": "lifestyle", "name": "Lifestyle", "icon": "folder" },
+    { "id": "movement", "name": "Movement", "icon": "folder" },
+    { "id": "apparel", "name": "Apparel", "icon": "folder" },
+    { "id": "content", "name": "Content", "icon": "folder" },
+    { "id": "website", "name": "Website", "icon": "globe" },
+    { "id": "strategie", "name": "Strategie & Roadmap", "icon": "folder" },
+    { "id": "werkwijze", "name": "Werkwijze", "icon": "folder" },
+    { "id": "archief", "name": "Archief", "icon": "folder" },
+    { "id": "overig", "name": "Overig", "icon": "folder", "hideEmpty": true }
+  ],
+  "kb": {
+    "brand-foundation": "brand", "brand-philosophy": "brand", "brand-fundamentals": "brand", "brand-core-values": "brand",
+    "brand-essence": "brand", "visual-direction": "brand", "brand-communication": "brand", "brand-language": "brand",
+    "pillars-overview": "ecosysteem", "digital-platform": "ecosysteem", "command-center": "ecosysteem",
+    "academy-structure": "academy", "academy-courses": "academy", "academy-learning-materials": "academy", "academy-tools": "academy", "personal-levels": "academy",
+    "pillar-lifestyle": "lifestyle", "pillar-movement": "movement", "pillar-apparel": "apparel",
+    "content-system": "content", "content-daily": "content", "content-quotes": "content", "content-insights": "content",
+    "content-weekly-plan": "content", "content-quality": "content", "official-quotes": "content",
+    "organization": "strategie", "growth-strategy": "strategie",
+    "creative-tools": "werkwijze", "workflows-and-status": "werkwijze", "brand-v3-boundaries": "werkwijze"
+  },
+  "kbCategory": { "brand": "brand", "visual": "brand", "pillars": "ecosysteem", "product": "ecosysteem", "academy": "academy", "ranks": "academy", "voice": "content", "website": "website", "strategy": "strategie", "ops": "werkwijze", "archive": "archief", "other": "overig" },
+  "cc": { "brand-guide": "brand", "vision": "brand", "ecosystem": "ecosysteem", "structure": "ecosysteem", "workflows": "werkwijze", "files": "werkwijze", "principles": "werkwijze" },
+  "ccFolder": { "thp knowledge": "werkwijze", "content library": "content", "general": "overig" },
+  "titles": { "brand-v3-boundaries": "Official Boundaries & Document Status" },
+  "modules": {
+    "01": "brand", "brand": "brand", "02": "ecosysteem", "ecosystem": "ecosysteem", "eco-members": "ecosysteem",
+    "03": "academy", "courses": "academy", "academy": "academy", "04": "lifestyle", "05": "movement", "06": "apparel",
+    "07": "content", "website": "website", "12": "strategie", "13": "werkwijze"
+  },
+  "notionSlug": "notion-sources-v1"
+}

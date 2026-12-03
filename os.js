@@ -75,6 +75,7 @@ function osParent(mod, h) {
   if (/^#\/cloud\/./.test(h)) return { href: '#/cloud', label: 'Cloud' };
   { const m = h.match(/^#\/academy\/courses\/([^/]+)(\/([^/]+))?(\/edit)?$/); if (m) return m[1] === 'new' ? { href: '#/academy/courses', label: 'Courses' } : m[3] && m[3] !== 'edit' && m[4] ? { href: `#/academy/courses/${m[1]}/${m[3]}`, label: 'Les' } : m[3] && m[3] !== 'edit' && m[3] !== 'new' ? { href: '#/academy/courses/' + m[1], label: 'Course' } : m[3] ? { href: '#/academy/courses/' + m[1], label: 'Course' } : { href: '#/academy/courses', label: 'Courses' }; }
   if (/^#\/website\/./.test(h)) return { href: '#/website', label: 'Website' };
+  if (/^#\/docs\/f\//.test(h)) return { href: '#/docs', label: 'Docs' };
   if (/^#\/brand\/./.test(h)) return { href: '#/brand', label: 'Brand Kit' };
   if (/^#\/m\/14\/./.test(h)) return { href: '#/m/14', label: 'Settings' };
   if (/^#\/ecosystem\/members\/preview/.test(h)) return { href: '#/ecosystem/members', label: 'Ledenapp' };

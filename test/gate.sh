@@ -25,6 +25,7 @@ if [ -f /workspace/thp-academy-addons/test/academy-test.js ]; then
 fi
 node "$ROOT"/test/cards-test.js "$ROOT" >$T/cards.txt 2>&1 && ok "cards v2 (THP Tools)" || { ko "cards v2"; tail -5 $T/cards.txt; }
 NODE_PATH=/workspace/thp/node_modules node "$ROOT"/test/dash-test.js "$ROOT" >$T/dash.txt 2>&1 && ok "dashboard + chat + feed" || { ko "dashboard + chat + feed"; tail -8 $T/dash.txt; }
+node "$ROOT"/test/docs-folders.js "$URL" >$T/docs-folders.txt 2>&1 && ok "docs folders" || { ko "docs folders"; tail -8 $T/docs-folders.txt; }
 RLS=/workspace/thp-members/supabase/tests/run.sh
 if [ -z "${SUPABASE_DB_URL:-}" ]; then echo "WARN  RLS suite SKIPPED: SUPABASE_DB_URL is not set (run by THP Database / with the URL in env)";
 elif [ -x "$RLS" ] || [ -f "$RLS" ]; then bash "$RLS" >$T/rls.txt 2>&1 && ok RLS || { ko RLS; tail -5 $T/rls.txt; }; fi

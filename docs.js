@@ -15,7 +15,7 @@ let DOCS = [], docsReady = false;
 Object.assign(ui, { dq: '', dFolder: 'All', dStatus: 'All' });
 const docById = id => DOCS.find(d => d.id === id);
 const docFiles = id => NFILES.filter(f => f.docId === id).sort((a, b) => a.created - b.created);
-const docFolders = () => [...new Set([...DOC_FOLDERS, ...DOCS.map(d => d.folder || 'General')])];
+const docFolders = () => [...new Set([...(typeof DF !== 'undefined' && DF.map ? DF.map.folders.map(f => f.name) : DOC_FOLDERS), ...DOCS.map(d => d.folder || 'General')])];
 async function loadDocs() {
   try { DOCS = await NDB.all('docs'); } catch (e) { DOCS = []; }
   docsReady = true;
@@ -76,20 +76,141 @@ function docRow(d) {
 function viewDocs() {
   const m = location.hash.match(/^#\/doc\/([\w-]+)/);
   if (m) return viewDocEditor(m[1]);
-  const head = `<div class="page-head app-head"><div class="eyebrow">${ic('doc')} THP OS · Docs</div><h1 class="h1">Docs</h1></div>`;
-  if (!docsReady) return head + `<div class="card card-pad empty">Loading documents…</div>`;
-  const q = ui.dq.trim().toLowerCase();
-  const list = DOCS.filter(d => (ui.dFolder === 'All' || (d.folder || 'General') === ui.dFolder) && (ui.dStatus === 'All' || d.status === ui.dStatus) && (!q || (d.title + ' ' + textOf(d.html)).toLowerCase().includes(q)))
-    .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (a.folder === b.folder ? (a.order ?? 99) - (b.order ?? 99) || (b.updated - a.updated) : 0));
-  const folders = docFolders(), cnt = f => f === 'All' ? DOCS.length : DOCS.filter(d => (d.folder || 'General') === f).length;
-  const groups = (ui.dFolder === 'All' ? folders : [ui.dFolder]).map(f => { const items = list.filter(d => (d.folder || 'General') === f); const grid = typeof pvMode === 'function' && pvMode('docs') === 'grid'; return items.length ? `<section class="card doc-group${grid ? ' as-grid' : ''}"><div class="dg-head">${ic('folder')}<span>${esc(f)}</span><small>${items.length}</small></div>${grid ? `<div class="pv-grid">${items.map(d => pvCard('doc', d)).join('')}</div>` : items.map(docRow).join('')}</section>` : ''; }).join('');
-  return head + toolbar(`${DOCS.length} documents · ${folders.length} folders`, `<button class="btn-primary" data-dact="new">${ic('plus')} New doc</button>`) +
-    `<div class="notes-filters"><label class="field">${ic('search')}<input id="dSearch" type="search" placeholder="Search documents" value="${esc(ui.dq)}" autocomplete="off" aria-label="Search documents"></label>
-    <select id="dStatus" class="nsel" aria-label="Filter by status">${['All', ...INFO_STATUSES].map(s => `<option value="${s}" ${ui.dStatus === s ? 'selected' : ''}>${s === 'All' ? 'All statuses' : s}</option>`).join('')}</select>${typeof pvToggle === 'function' ? pvToggle('docs') : ''}</div>
-    <div class="chips" role="tablist">${['All', ...folders].map(f => `<button type="button" class="chip" role="tab" aria-selected="${ui.dFolder === f}" data-dact="folder" data-v="${esc(f)}">${f === 'All' ? '' : ic('folder')}${esc(f)} <small>${cnt(f)}</small></button>`).join('')}</div>
-    ${groups || `<div class="card card-pad empty">${DOCS.length ? 'No results' : 'No documents'}</div>`}`;
+  return dfView();
 }
 
+/* ---------- Folders: one structure for CC docs, the knowledge base (kb_docs) and Notion sources ----------
+   Folder per item comes from docs-folders.json (kb slug / seedKey / old folder name); nothing is written to the
+   database and no doc is renamed. Notion sources come from the admin-only kb_docs row named in notionSlug. */
+const DF_CACHE = 'thp-docs-kb-v1';
+const DF = { map: null, kb: null, notion: null, busy: false, loaded: false };
+if (!ICON.book) ICON.book = '<path d="M4.5 4.5A1.5 1.5 0 0 1 6 3h12.5v15H6a1.5 1.5 0 0 0-1.5 1.5z"/><path d="M4.5 19.5A1.5 1.5 0 0 0 6 21h12.5v-3"/>';
+if (!ICON.chain) ICON.chain = '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>';
+const dfTitle = (slug, t) => String((DF.map && DF.map.titles && DF.map.titles[slug]) || t || '').replace(/\s*\(?\b[Vv]\d+(\.\d+)?\b\)?/g, '').replace(/\s*(→|->)\s*/g, ' naar ').replace(/^[^\p{L}\p{N}]+/u, '').replace(/\s{2,}/g, ' ').trim();
+async function dfLoadMap() {
+  if (DF.loading || DF.loaded) return; DF.loading = true;
+  try { const r = await fetch('docs-folders.json', { cache: 'no-cache' }); if (r.ok) DF.map = await r.json(); } catch (e) {}
+  if (!DF.map) DF.map = { folders: [{ id: 'overig', name: 'Overig' }], kb: {}, kbCategory: {}, cc: {}, ccFolder: {}, titles: {}, modules: {} };
+  try { const c = JSON.parse(localStorage.getItem(DF_CACHE) || 'null'); if (c) { DF.kb = c.kb || null; DF.notion = c.notion || null; } } catch (e) {}
+  if (!DF.kb) { try { const b = JSON.parse(localStorage.getItem('thp-kb-cache-v1') || 'null'); if (Array.isArray(b)) DF.kb = b.map(r => ({ slug: r.slug, category: r.category, title: r.title, visibility: r.visibility, updated_at: r.updated_at, body: r.body })); } catch (e) {} }
+  DF.loaded = true; render();
+}
+const dfAdmin = () => !!(window.THP_SB && THP_SB.session && THP_SB.isAdmin && THP_SB.isAdmin());
+async function dfLoadKb() {
+  if (DF.busy || DF.fresh || !dfAdmin() || !navigator.onLine || !DF.map) return;
+  DF.busy = true;
+  try {
+    const rows = await THP_SB.rest('kb_docs?select=slug,category,title,body,data,visibility,updated_at&order=category.asc,sort.asc,title.asc');
+    const ns = DF.map.notionSlug || 'notion-sources-v1', nrow = rows.find(r => r.slug === ns);
+    DF.kb = rows.filter(r => !/^notion-/.test(r.slug)).map(r => ({ slug: r.slug, category: r.category, title: r.title, visibility: r.visibility, updated_at: r.updated_at, body: r.body }));
+    DF.notion = nrow && nrow.data && Array.isArray(nrow.data.items) ? nrow.data.items.filter(x => x && x.title && /^https:\/\/(app\.|www\.)?notion\.(so|com)\//.test(x.url || '')).map(x => ({ title: String(x.title), url: String(x.url), folder: String(x.folder || '') })) : (DF.notion || []);
+    try { localStorage.setItem(DF_CACHE, JSON.stringify({ kb: DF.kb, notion: DF.notion })); } catch (e) {}
+  } catch (e) {}
+  DF.fresh = true; DF.busy = false; render();
+}
+const dfFolders = () => (DF.map && DF.map.folders) || [];
+const dfFolderById = id => dfFolders().find(f => f.id === id);
+function dfDocFolder(d) {
+  const M = DF.map || {};
+  if (d.seedKey && M.cc && M.cc[d.seedKey]) return M.cc[d.seedKey];
+  const raw = String(d.folder || 'General').trim(), low = raw.toLowerCase();
+  const byName = dfFolders().find(f => f.id === low || f.name.toLowerCase() === low);
+  if (byName) return byName.id;
+  if (M.ccFolder && M.ccFolder[low]) return M.ccFolder[low];
+  return 'x:' + raw;
+}
+const dfKbFolder = r => { const M = DF.map || {}; return (M.kb && M.kb[r.slug]) || (M.kbCategory && M.kbCategory[r.category]) || 'overig'; };
+/* the same seed doc can exist twice (migrated on two devices before the first sync): show the newest copy only */
+function dfDocs() {
+  const best = {}, out = [];
+  DOCS.forEach(d => { if (!d.seedKey) { out.push(d); return; } const b = best[d.seedKey]; if (!b || (d.updated || 0) > (b.updated || 0)) best[d.seedKey] = d; });
+  return out.concat(Object.values(best));
+}
+function dfItems() {
+  const items = [];
+  dfDocs().forEach(d => items.push({ kind: 'doc', folder: dfDocFolder(d), title: d.title || 'Naamloos document', doc: d, text: d.title + ' ' + textOf(d.html), order: d.order ?? 50, updated: d.updated || 0 }));
+  (DF.kb || []).forEach(r => items.push({ kind: 'kb', folder: dfKbFolder(r), title: dfTitle(r.slug, r.title), slug: r.slug, admin: r.visibility === 'admin', text: dfTitle(r.slug, r.title) + ' ' + (r.body || ''), order: 60, updated: Date.parse(r.updated_at || '') || 0 }));
+  (DF.notion || []).forEach(n => items.push({ kind: 'notion', folder: dfFolderById(n.folder) ? n.folder : 'overig', title: dfTitle('', n.title), url: n.url, text: n.title, order: 70, updated: 0 }));
+  return items;
+}
+function dfFolderList(items) {
+  const known = dfFolders().map(f => ({ ...f, n: items.filter(i => i.folder === f.id).length })).filter(f => f.n || !f.hideEmpty);
+  const extra = [...new Set(items.map(i => i.folder).filter(id => id.startsWith('x:')))].sort().map(id => ({ id, name: id.slice(2), icon: 'folder', n: items.filter(i => i.folder === id).length }));
+  return known.concat(extra);
+}
+const dfSort = (a, b) => (b.doc && b.doc.pinned ? 1 : 0) - (a.doc && a.doc.pinned ? 1 : 0) || a.order - b.order || a.title.localeCompare(b.title, 'nl');
+const DF_ST = { Final: 'Definitief', Approved: 'Goedgekeurd', Draft: 'Concept', Archived: 'Gearchiveerd', Deprecated: 'Vervallen' };
+const dfDocHref = d => typeof pvHref === 'function' ? pvHref('doc', d.id) : '#/doc/' + d.id;
+const dfDocRow = d => `<a class="set-row doc-row df-doc" href="${dfDocHref(d)}"><span class="set-ic">${ic(d.pinned ? 'pin' : 'doc')}</span><span class="set-l">${esc(dfTitle('', d.title) || 'Naamloos document')}</span><span class="set-v">${d.status ? badge(DF_ST[d.status] || d.status, KIND[d.status] || 'grey') : ''}</span><span class="set-ch">${ic('chev')}</span></a>`;
+function dfRow(i) {
+  if (i.kind === 'doc') return dfDocRow(i.doc);
+  const href = i.kind === 'kb' ? '#/brand/' + encodeURIComponent(i.slug) : i.url;
+  return `<a class="set-row df-row" data-kind="${i.kind}" href="${esc(href)}"${i.kind === 'notion' ? ' target="_blank" rel="noopener"' : ''}><span class="set-ic">${ic(i.kind === 'kb' ? 'book' : 'chain')}</span><span class="set-l">${esc(i.title)}</span><span class="set-v">${i.admin ? '<span class="df-tag">Admin</span>' : ''}</span><span class="set-ch">${ic('chev')}</span></a>`;
+}
+function dfSection(label, list) {
+  if (!list.length) return '';
+  const docs = list.filter(i => i.kind === 'doc'), rest = list.filter(i => i.kind !== 'doc');
+  const grid = docs.length && typeof pvMode === 'function' && pvMode('docs') === 'grid';
+  return `<div class="hub-sec"><span>${esc(label)}</span><small>${list.length}</small></div>` +
+    (grid ? `<section class="card doc-group as-grid"><div class="pv-grid">${docs.map(i => pvCard('doc', i.doc)).join('')}</div></section>` + (rest.length ? `<section class="set-list df-list">${rest.map(dfRow).join('')}</section>` : '')
+      : `<section class="set-list df-list">${docs.concat(rest).map(dfRow).join('')}</section>`);
+}
+function dfView() {
+  if (!DF.loaded) { dfLoadMap(); }
+  else dfLoadKb();
+  const fm = location.hash.match(/^#\/docs\/f\/([^/?#]+)/), fid = fm ? decodeURIComponent(fm[1]) : '';
+  if (!docsReady || !DF.loaded) return `<div class="page-head app-head"><h1 class="h1">Docs</h1></div><div class="card card-pad empty">Laden…</div>`;
+  const items = dfItems(), folders = dfFolderList(items), q = ui.dq.trim().toLowerCase();
+  const search = `<div class="notes-filters df-filters"><label class="field">${ic('search')}<input id="dSearch" type="search" placeholder="Zoek in alle mappen" value="${esc(ui.dq)}" autocomplete="off" aria-label="Zoek in alle mappen"></label></div>`;
+  const tog = typeof pvToggle === 'function' ? pvToggle('docs') : '';
+  const newBtn = f => tog + `<button type="button" class="icon-btn" data-dact="new"${f ? ` data-folder="${esc(f)}"` : ''} aria-label="Nieuw document">${ic('plus')}</button>`;
+  if (fid) {
+    const f = folders.find(x => x.id === fid) || dfFolderById(fid) || { id: fid, name: fid.replace(/^x:/, '') };
+    const list = items.filter(i => i.folder === f.id && (!q || i.text.toLowerCase().includes(q))).sort(dfSort);
+    const fname = f.id.startsWith('x:') ? f.name : (dfFolderById(f.id) || f).name;
+    return `<div class="page-head ld-top df-head"><h1 class="h1">${esc(fname)}</h1><span class="ld-tb">${newBtn(fname)}</span></div>${search}
+      ${list.length ? dfSection('Documenten', list.filter(i => i.kind === 'doc')) + dfSection('Kennisbank', list.filter(i => i.kind === 'kb')) + dfSection('Notion', list.filter(i => i.kind === 'notion')) : `<div class="card card-pad empty">${q ? 'Geen resultaten' : 'Leeg'}</div>`}`;
+  }
+  const head = `<div class="page-head ld-top df-head"><h1 class="h1">Docs</h1><span class="ld-tb">${newBtn('')}</span></div>`;
+  if (q) {
+    const hits = items.filter(i => i.text.toLowerCase().includes(q));
+    const by = folders.map(f => dfSection(f.name, hits.filter(i => i.folder === f.id).sort(dfSort))).join('');
+    return head + search + (by || `<div class="card card-pad empty">Geen resultaten</div>`);
+  }
+  const fl = `<section class="set-list df-folders">${folders.map(f => `<a class="set-row df-folder${f.n ? '' : ' off'}" href="#/docs/f/${encodeURIComponent(f.id)}" data-folder="${esc(f.id)}"><span class="set-ic">${ic(ICON[f.icon] ? f.icon : 'folder')}</span><span class="set-l">${esc(f.name)}</span><span class="set-v">${f.n}</span><span class="set-ch">${ic('chev')}</span></a>`).join('')}</section>`;
+  const recent = dfDocs().sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.updated || 0) - (a.updated || 0)).slice(0, 3);
+  const grid = typeof pvMode === 'function' && pvMode('docs') === 'grid';
+  const rec = recent.length ? `<div class="hub-sec"><span>Recent</span></div>${grid ? `<section class="card doc-group as-grid"><div class="pv-grid">${recent.map(d => pvCard('doc', d)).join('')}</div></section>` : `<section class="set-list doc-group df-list">${recent.map(dfDocRow).join('')}</section>`}` : '';
+  return head + search + rec + `<div class="hub-sec"><span>Mappen</span><small>${items.length}</small></div>` + fl;
+}
+function dfBack() {
+  if (!/^#\/docs\/f\//.test(location.hash)) return;
+  const page = document.querySelector('#app > .page'); if (!page) return;
+  let a = page.querySelector(':scope > .app-back');
+  if (!a) { page.insertAdjacentHTML('afterbegin', `<a class="app-back" href="#/docs">${ic('back')}<span>Docs</span></a>`); return; }
+  a.setAttribute('href', '#/docs'); const s = a.querySelector('span'); if (s) s.textContent = 'Docs';
+}
+/* Docs link in the header of the matching module (#/m/01, #/brand, #/website, …) */
+function dfModuleLink(mod) {
+  if (!DF.map || !DF.map.modules || !mod) return;
+  const fid = DF.map.modules[mod.id]; if (!fid) return;
+  const h = location.hash || '';
+  const ap = typeof appById === 'function' ? appById(mod.id) : null;
+  if (!(/^#\/m\/\d\d$/.test(h) || (ap && ap.route === h))) return;
+  const head = document.querySelector('#app .page-head'); if (!head || head.querySelector('.df-mod')) return;
+  const n = dfItems().filter(i => i.folder === fid).length, f = dfFolderById(fid);
+  head.insertAdjacentHTML('beforeend', `<a class="df-mod" href="#/docs/f/${encodeURIComponent(fid)}" aria-label="Docs ${esc(f ? f.name : fid)}">${ic('doc')}<span>Docs</span><small>${n}</small></a>`);
+}
+if (typeof osAfterRender === 'function') { const _ar = osAfterRender; osAfterRender = function (mod) { _ar(mod); try { dfBack(); if (DF.loaded) dfModuleLink(mod); else dfLoadMap(); } catch (e) {} }; } // eslint-disable-line no-global-assign
+(() => {
+  const st = document.createElement('style');
+  st.textContent = `.df-head{align-items:center}.df-filters{margin:0 0 4px}.df-list .set-l{font-weight:600}.df-k{font-size:12px;color:var(--mute)}.df-tag{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--text)}
+  .df-folder .set-v{font-variant-numeric:tabular-nums;color:var(--text);font-weight:600}.df-folder.off .set-v{color:var(--mute);font-weight:500}.df-folder.off{opacity:.6}
+  .df-list .chip,.df-list .status{flex:none}.df-head .ld-tb{display:flex;align-items:center;gap:8px}
+  .page-head .df-mod{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;margin-top:8px;border:1px solid var(--line);border-radius:999px;color:var(--text);text-decoration:none;font-size:13px;font-weight:600}
+  .page-head .df-mod .ic{width:16px;height:16px}.page-head .df-mod small{color:var(--mute);font-weight:600}`;
+  document.head.appendChild(st);
+})();
 /* ---------- Editor ---------- */
 let curDoc = null, docTimer = null;
 function viewDocEditor(id) {
@@ -106,7 +227,7 @@ function viewDocEditor(id) {
       <button type="button" class="icon-btn" data-dact="export" aria-label="Export">${ic('down')}</button>
       <button type="button" class="icon-btn" data-dact="more" aria-label="More">${ic('more')}</button></div>
     <div class="de-paper">
-      <div class="de-crumb">${ic('folder')} ${esc(d.folder || 'General')}${d.seedKey ? ' · from THP data' : ''}</div>
+      <div class="de-crumb">${(() => { const fid = DF.map ? dfDocFolder(d) : ''; const f = fid && (dfFolderById(fid) || { name: fid.replace(/^x:/, '') }); return f ? `<a href="#/docs/f/${encodeURIComponent(fid)}">${ic('folder')} ${esc(f.name)}</a>` : `${ic('folder')} ${esc(d.folder || 'General')}`; })()}</div>
       <textarea id="dTitle" class="de-title" rows="1" placeholder="Document title" aria-label="Document title">${esc(d.title)}</textarea>
       <div class="ns-stamps hint">${statusChip(d.status)} Updated <span id="dUpdated">${fmtStamp(d.updated)}</span></div>
       <div class="ns-tool de-tool" role="toolbar" aria-label="Formatting">
@@ -406,7 +527,7 @@ document.addEventListener('click', async e => {
     const d = await noteToDoc(n); location.hash = '#/doc/' + d.id; return;
   }
   const a = b.dataset.dact, d = curDoc;
-  if (a === 'new') { const nd = await createDoc({ folder: ui.dFolder !== 'All' ? ui.dFolder : 'General' }); location.hash = '#/doc/' + nd.id; setTimeout(() => document.getElementById('dTitle')?.focus(), 80); }
+  if (a === 'new') { const nd = await createDoc({ folder: b.dataset.folder || 'General' }); location.hash = '#/doc/' + nd.id; setTimeout(() => document.getElementById('dTitle')?.focus(), 80); }
   else if (a === 'folder') { ui.dFolder = b.dataset.v; render(); }
   else if (!d) return;
   else if (a === 'pin') { d.pinned = !d.pinned; await saveDoc(d); b.classList.toggle('on', d.pinned); b.setAttribute('aria-pressed', String(d.pinned)); }
