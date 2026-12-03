@@ -31,6 +31,7 @@ node "$ROOT"/test/cards-test.js "$ROOT" >$T/cards.txt 2>&1 && ok "cards v2 (THP 
 NODE_PATH=/workspace/thp/node_modules node "$ROOT"/test/dash-test.js "$ROOT" >$T/dash.txt 2>&1 && ok "dashboard + chat + feed" || { ko "dashboard + chat + feed"; tail -8 $T/dash.txt; }
 ONLY_MENU=1 NODE_PATH=/workspace/thp/node_modules timeout 200 node "$ROOT"/test/click-test.js "$ROOT" >$T/click.txt 2>&1 && ok "click-test (zijbalk/menu klikbaar, desktop + iPhone)" || { ko "click-test"; tail -8 $T/click.txt; }
 NODE_PATH=/workspace/thp/node_modules timeout 200 node "$ROOT"/test/seed-sync-test.js "$ROOT" >$T/seed.txt 2>&1 && ok "seed-sync (geen starters naar cloud met rijen)" || { ko "seed-sync"; tail -8 $T/seed.txt; }
+NODE_PATH=/workspace/thp/node_modules timeout 120 node "$ROOT"/test/edge-strip.js "$URL" >$T/edge.txt 2>&1 && ok "edge-strip (iOS 26 bovenrand zonder blur)" || { ko "edge-strip"; tail -8 $T/edge.txt; }
 node "$ROOT"/test/lesmanager.js "$ROOT" $T/lm >$T/lesmanager.txt 2>&1 && ok "lesmanager ($(tail -1 $T/lesmanager.txt))" || { ko lesmanager; grep -E "✗|Error" $T/lesmanager.txt | head -5; }
 node "$ROOT"/test/docs-folders.js "$URL" >$T/docs-folders.txt 2>&1 && ok "docs folders" || { ko "docs folders"; tail -8 $T/docs-folders.txt; }
 RLS=/workspace/thp-members/supabase/tests/run.sh

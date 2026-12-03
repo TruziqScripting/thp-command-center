@@ -1165,3 +1165,7 @@ html.is-scrolled .topbar::after{opacity:1}
 
 /* v49: wordmark bovenin het menu niet tegen de rand */
 .drawer-head{padding-top:4px}.drawer-brand{display:flex;align-items:center;padding-top:2px}.drawer-word{height:16px;margin-top:1px}
+
+/* iOS 26: de beginscherm-app tekent bovenin een zachte scherprandblur over alles wat onder de statusbalk staat. WebKit laat die weg (en vult de statusbalk met een kleur) als er bovenaan een fixed element ligt dat bijna de volle breedte heeft en een achtergrond kent. De kleur wordt uit de stijl gelezen, niet uit pixels: achtergrond-clip op tekst in een leeg element tekent dus niets. Alleen in de geinstalleerde iOS-app; statusbalkstijl is hiervoor default, zodat de pagina onder de statusbalk begint. */
+.edge-strip{display:none}
+@supports (-webkit-touch-callout:none){@media (display-mode:standalone),(display-mode:fullscreen){.edge-strip{display:block;position:fixed;top:0;left:0;right:0;height:max(env(safe-area-inset-top,0px),11px);z-index:2147483647;pointer-events:none;background-color:var(--bg);-webkit-background-clip:text;background-clip:text}}}
