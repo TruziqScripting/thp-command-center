@@ -40,7 +40,7 @@ function osHide(id, hide) { const s = osLoad(), h = new Set(s.hidden || []); hid
 
 /* Lazy add-on code: heavy add-ons load on first open (all are precached by the SW for offline). */
 const THP_V = ((document.currentScript && /[?&]v=(\w+)/.exec(document.currentScript.src)) || [])[1] || '';
-const LAZY = { kb: ['kb.js'], werkwijze: ['werkwijze.js'], leden: ['leden.js'], ecosystem: ['leden.js', 'ecosystem.js'], 'eco-members': ['leden.js', 'ecosystem.js'], cloud: ['cloud.js'], brand: ['brandkit.js'], courses: ['courses.js'] };
+const LAZY = { kb: ['kb.js'], werkwijze: ['werkwijze.js'], leden: ['leden.js'], ecosystem: ['leden.js', 'ecosystem.js'], 'eco-members': ['leden.js', 'ecosystem.js'], cloud: ['cloud.js'], brand: ['brandkit.js'], courses: ['courses.js'], lessen: ['lesmanager.js'] };
 const _lz = {}, LZ = {};
 function thpLoad(src) {
   return _lz[src] || (_lz[src] = new Promise((ok, no) => { const s = document.createElement('script'); s.src = src + (THP_V ? '?v=' + THP_V : ''); s.async = false;
@@ -74,6 +74,7 @@ function osParent(mod, h) {
   if (/^#\/leden\/m\//.test(h)) return { href: '#/leden', label: 'Leden' };
   if (/^#\/cloud\/./.test(h)) return { href: '#/cloud', label: 'Cloud' };
   { const m = h.match(/^#\/academy\/courses\/([^/]+)(\/([^/]+))?(\/edit)?$/); if (m) return m[1] === 'new' ? { href: '#/academy/courses', label: 'Courses' } : m[3] && m[3] !== 'edit' && m[4] ? { href: `#/academy/courses/${m[1]}/${m[3]}`, label: 'Les' } : m[3] && m[3] !== 'edit' && m[3] !== 'new' ? { href: '#/academy/courses/' + m[1], label: 'Course' } : m[3] ? { href: '#/academy/courses/' + m[1], label: 'Course' } : { href: '#/academy/courses', label: 'Courses' }; }
+  if (/^#\/lessen\/./.test(h)) return typeof lmParent === 'function' && lmParent(h) || { href: '#/lessen', label: 'Lesmanager' };
   if (/^#\/website\/./.test(h)) return { href: '#/website', label: 'Website' };
   if (/^#\/brand\/./.test(h)) return { href: '#/brand', label: 'Brand Kit' };
   if (/^#\/m\/14\/./.test(h)) return { href: '#/m/14', label: 'Settings' };

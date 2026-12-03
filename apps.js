@@ -22,6 +22,7 @@ const THP_APPS = [
   { id: 'eco-members', category: 'core', parent: 'ecosystem', name: 'Ledenapp', icon: 'users', route: '#/ecosystem/members', entry: 'viewEco', match: /^#\/ecosystem\/members(\/|$)/, desc: 'THP Members' },
   { id: 'ecowidgets', category: 'core', parent: 'ecosystem', name: 'Widgets', icon: 'phone', route: '#/ecosystem/widgets', entry: 'viewEcoWidgets', match: /^#\/ecosystem\/widgets(\/|$)/, desc: 'CC-, Quote- en Ledenwidget' },
   { id: 'leden', category: 'core', parent: 'ecosystem', name: 'Leden', icon: 'users', route: '#/leden', entry: 'viewLeden', match: /^#\/leden(\/|$)/, desc: 'Leden, feed & moderatie' },
+  { id: 'lessen', category: 'addon', parent: 'academy', name: 'Lesmanager', icon: 'academy', route: '#/lessen', entry: 'viewLessen', match: /^#\/lessen(\/|$)/, desc: 'Lessen beheren' },
   { id: 'courses', category: 'addon', parent: 'academy', name: 'Courses', icon: 'academy', route: '#/academy/courses', entry: 'viewCourses', match: /^#\/academy\/courses(\/|$)/, desc: 'Courses & lessen' },
   { id: 'brand', category: 'core', name: 'Brand Kit', icon: 'brand', route: '#/brand', entry: 'viewBrand', match: /^#\/brand(\/|$)/, desc: 'Merk, logo\'s & taal' },
   { id: 'cloud', category: 'core', name: 'Cloud', icon: 'cloud', route: '#/cloud', entry: 'viewCloud', match: /^#\/cloud(\/|$)/, desc: 'Privé bestanden' },
