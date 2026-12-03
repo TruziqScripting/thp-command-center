@@ -1157,3 +1157,8 @@ html.kb-open .composer .form-acts{bottom:-12px;margin-bottom:-12px;padding-botto
 .ws-body p{margin:0;font-size:14px;line-height:1.5;white-space:normal;overflow-wrap:anywhere}
 .ws-soon .thp-tile{opacity:.45;pointer-events:none}
 @media (max-width:520px){.ws-kvs{grid-template-columns:1fr}}
+
+/* v48: geen vaste rand onder de header (zoals leden v18). Bovenaan naadloos, haarlijn pas bij scrollen. */
+.topbar{border-bottom:0}
+.topbar::after{content:'';position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--line);transform:scaleY(.5);transform-origin:bottom;opacity:0;transition:opacity .15s;pointer-events:none}
+html.is-scrolled .topbar::after{opacity:1}

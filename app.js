@@ -188,7 +188,7 @@ async function hardReload() {
 function buildDrawer() {
   $('#drawerNav').innerHTML = (typeof THP_APPS !== 'undefined' ? `<div class="nav-group"><div class="nav-label">${ic('apps')} THP OS</div><a href="#/home" data-mod="home">${ic('apps')}<span>Home · all apps</span></a>${THP_APPS.filter(a => a.entry && !a.parent).map(a => `<a href="${a.route}" data-mod="${a.id}">${ic(a.icon)}<span>${esc(a.name)}</span></a>`).join('')}</div><div class="nav-group"><div class="nav-label">${ic('layers')} Ecosysteem</div>${THP_APPS.filter(a => a.parent === 'ecosystem').map(a => `<a href="${a.route}" data-mod="${a.id}">${ic(a.icon)}<span>${esc(a.name)}</span></a>`).join('')}</div>` : '') + NAV_GROUPS.map(([label, icon, ids]) => `<div class="nav-group"><div class="nav-label">${ic(icon)} ${label}</div>
     ${label === 'Knowledge' ? `<a href="#/notes" data-mod="notes">${ic('note')}<span>Notes</span><small>${ic('clip')}</small></a><a href="#/kb" data-mod="kb">${ic('search')}<span>Pulse AI</span><small>${ic('book')}</small></a>` : ''}
-    ${ids.map(id => { const m = MODULES.find(x => x.id === id); return `<a href="#/m/${m.id}" data-mod="${m.id}">${ic(MOD_ICON[m.id])}<span>${esc(m.name)}</span><small>${m.id}</small></a>`; }).join('')}</div>`).join('') + `<div class="nav-group"><a href="#/werkwijze" data-mod="werkwijze">${ic('info')}<span>Werkwijze</span></a></div>`;
+    ${ids.map(id => { const m = MODULES.find(x => x.id === id); return `<a href="#/m/${m.id}" data-mod="${m.id}">${ic(MOD_ICON[m.id])}<span>${esc(m.name)}</span></a>`; }).join('')}</div>`).join('') + `<div class="nav-group"><a href="#/werkwijze" data-mod="werkwijze">${ic('info')}<span>Werkwijze</span></a></div>`;
 }
 const openDrawer = o => { $('#drawer').classList.toggle('open', o); $('#scrim').classList.toggle('show', o); $('#drawer').setAttribute('aria-hidden', String(!o)); $('#drawer').inert = !o; };
 $('#menuBtn').onclick = () => openDrawer(true);
@@ -220,7 +220,7 @@ function render() {
 }
 function header(mod, extra = '') {
   const db = mod.db ? dbById(mod.db) : null;
-  return `<div class="page-head"><div class="eyebrow">${ic(MOD_ICON[mod.id])} ${mod.id}</div><h1 class="h1">${esc(mod.name)}</h1></div>${extra}`;
+  return `<div class="page-head"><h1 class="h1">${esc(mod.name)}</h1></div>${extra}`;   /* v48: geen modulenummer (zoals v47: geen 01–14) */
 }
 const cardHead = (title, icon, right = '') => `<div class="card-head"><h2 class="h2">${icon ? ic(icon) : ''}${esc(title)}</h2>${right}</div>`;
 const toolbar = (left, right) => `<div class="toolbar"><span class="hint">${left}</span>${right}</div>`;
@@ -300,7 +300,7 @@ function viewTasks(mod) {
     </section>`;
   }).join('');
   const open = taskStats().open.length;
-  return header(mod, toolbar(`${open} open · ${state.tasks.length} totaal`, `<button class="btn-primary" data-act="add" data-col="tasks"${f !== 'All' ? ` data-preset-status="${esc(f)}"` : ''}>${ic('plus')} New task</button>`)) + gchips + chips + `<div class="task-groups">${groups}</div>`;
+  return header(mod, toolbar(`${open} open, ${state.tasks.length} totaal`, `<button class="btn-primary" data-act="add" data-col="tasks"${f !== 'All' ? ` data-preset-status="${esc(f)}"` : ''}>${ic('plus')} Nieuwe taak</button>`)) + gchips + chips + `<div class="task-groups">${groups}</div>`;
 }
 function openStatusPicker(id) {
   const t = state.tasks.find(x => x.id === id); if (!t) return;
@@ -492,6 +492,7 @@ document.addEventListener('drop', e => {
   if (t) { t.status = c.dataset.drop; save(); render(); }
 });
 window.addEventListener('hashchange', () => { openDrawer(false); render(); window.scrollTo(0, 0); });
+{ const sc = () => document.documentElement.classList.toggle('is-scrolled', window.scrollY > 2); window.addEventListener('scroll', sc, { passive: true }); window.addEventListener('hashchange', () => setTimeout(sc, 0)); }
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') $('#modal').close(); });
 
 function initApp() {
