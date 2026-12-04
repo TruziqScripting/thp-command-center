@@ -22,7 +22,7 @@ if [ -d "$SUITES" ]; then
   if grep -qE "errs \[\] bad \[\]" $T/runall.txt && ! grep -qE "errs \[['\"]|bad \[['\"{]|Error|Traceback" $T/runall.txt; then ok runall; else ko runall; fi
   THP_KEEP_GATE=1 timeout 150 node "$SUITES/gate47.js" "$URL" >$T/gate47.txt 2>&1; grep -q '"errs": \[\]' $T/gate47.txt && ok "gate47 (login gate, fonts, pdf.js, CSP, a11y, push topic, deep link)" || { ko gate47; grep ASSERT $T/gate47.txt | head -5; }
   node "$SUITES/sw47.js" "$ROOT" >$T/sw47.txt 2>&1; grep -q '"errs":\[\]' $T/sw47.txt && ok "sw47 (cache strategy)" || { ko sw47; cat $T/sw47.txt; }
-  for s in v38 bk38 co39 ios40 shs40 rm40 rm44 eco40 novis45 ws45; do timeout 150 node "$SUITES/$s.js" "$URL" >$T/$s.txt 2>&1; grep -q '"errs": \[\]' $T/$s.txt && ok "$s" || ko "$s"; done
+  for s in v38 bk38 co39 ios40 shs40 rm40 rm44 eco40 novis45; do timeout 150 node "$SUITES/$s.js" "$URL" >$T/$s.txt 2>&1; grep -q '"errs": \[\]' $T/$s.txt && ok "$s" || ko "$s"; done
 else echo "WARN  suites dir $SUITES missing: mocked regression suites not run"; FAIL=1; fi
 if [ -f /workspace/thp-academy-addons/test/academy-test.js ]; then
   (cd /workspace/thp-academy-addons && NODE_PATH=/workspace/thp/node_modules timeout 300 node test/academy-test.js "$ROOT" $T/ac) >$T/academy.txt 2>&1 && ok "academy (THP Tools)" || { ko academy; tail -5 $T/academy.txt; }
@@ -33,6 +33,7 @@ ONLY_MENU=1 NODE_PATH=/workspace/thp/node_modules timeout 200 node "$ROOT"/test/
 NODE_PATH=/workspace/thp/node_modules timeout 200 node "$ROOT"/test/seed-sync-test.js "$ROOT" >$T/seed.txt 2>&1 && ok "seed-sync (geen starters naar cloud met rijen)" || { ko "seed-sync"; tail -8 $T/seed.txt; }
 NODE_PATH=/workspace/thp/node_modules timeout 120 node "$ROOT"/test/edge-strip.js "$URL" >$T/edge.txt 2>&1 && ok "edge-strip (iOS 26 bovenrand zonder blur)" || { ko "edge-strip"; tail -8 $T/edge.txt; }
 node "$ROOT"/test/lesmanager.js "$ROOT" $T/lm >$T/lesmanager.txt 2>&1 && ok "lesmanager ($(tail -1 $T/lesmanager.txt))" || { ko lesmanager; grep -E "✗|Error" $T/lesmanager.txt | head -5; }
+timeout 150 node "$ROOT"/test/website.js "$URL" $T >$T/website.txt 2>&1; grep -q '"errs": \[\]' $T/website.txt && ok "website + Apply Now (applications)" || { ko "website + Apply Now"; grep ASSERT $T/website.txt | head -5; }
 node "$ROOT"/test/docs-folders.js "$URL" >$T/docs-folders.txt 2>&1 && ok "docs folders" || { ko "docs folders"; tail -8 $T/docs-folders.txt; }
 RLS=/workspace/thp-members/supabase/tests/run.sh
 if [ -z "${SUPABASE_DB_URL:-}" ]; then echo "WARN  RLS suite SKIPPED: SUPABASE_DB_URL is not set (run by THP Database / with the URL in env)";

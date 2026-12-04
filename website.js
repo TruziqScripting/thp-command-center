@@ -1,7 +1,8 @@
-/* THP OS · Website manager (#/website): requests from the public site (public.service_requests, same Supabase project) + quick links + content placeholders.
-   Admin only via RLS (private.is_admin()): SELECT and UPDATE of status (the DB trigger allows status only). Status: new | in_progress | done.
+/* THP OS · Website (#/website): website stats and the Apply Now dashboard on public.applications (same Supabase project).
+   Admin only via RLS (private.is_admin()): SELECT all rows, UPDATE status + reviewed_by/reviewed_at (set together) and admin_notes.
+   Status: nieuw | in_behandeling | goedgekeurd | afgewezen. source = 'website' or 'website:<dienst>' (max 40); the dienst is shown as label and filter.
    New-count badge on the Home tile, the menu entry, the Ecosystem tile and the PWA app badge; refreshed on focus/visibility and via Supabase Realtime
-   (postgres_changes, RLS-filtered), with a light poll as fallback. No SDK, anon key from THP_SB only. */
+   (postgres_changes, RLS-filtered) with a light poll. No SDK, anon key from THP_SB only. The old service_requests table is not read anymore. */
 'use strict';
 Object.assign(ICON, {
   globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>',
@@ -13,22 +14,28 @@ Object.assign(ICON, {
   copy: '<rect x="8.5" y="8.5" width="12" height="12" rx="2"/><path d="M15.5 8.5V5a1.5 1.5 0 0 0-1.5-1.5H5A1.5 1.5 0 0 0 3.5 5v9A1.5 1.5 0 0 0 5 15.5h3.5"/>'
 });
 const WS_SITE = 'https://truziqscripting.github.io/thp-website/', WS_REPO = 'https://github.com/TruziqScripting/thp-website';
-const WS_ST = [['new', 'Nieuw'], ['in_progress', 'In behandeling'], ['done', 'Afgerond']];
+const WS_T = 'applications';
+const WS_ST = [['nieuw', 'Nieuw'], ['in_behandeling', 'In behandeling'], ['goedgekeurd', 'Goedgekeurd'], ['afgewezen', 'Afgewezen']];
 const WS_STL = Object.fromEntries(WS_ST);
-const WS_SVC = { 'intro-protocol': 'Intro Protocol', 'the-pulse-within': 'The Pulse Within', 'thp-experience': 'THP Experience', 'thp-experiences': 'THP Experience', coaching: 'Coaching', lifestyle: 'Lifestyle', 'events-meetups': 'Events & meetups', community: 'Community', apparel: 'Apparel', pulse: 'Pulse' };
-const WS_COLS = 'id,name,email,service,preferred_date,message,locale,status,created_at,updated_at';
-const WS = { rows: null, err: '', busy: false, f: '', newN: +(localStorage.getItem('thp-ws-new') || 0) || 0, at: 0, saving: 0 };
+const WS_SVC = { 'intro-protocol': 'Intro Protocol', 'the-pulse-within': 'The Pulse Within', 'thp-experience': 'THP Experience', 'thp-experiences': 'THP Experience', coaching: 'Coaching', lifestyle: 'Lifestyle', 'events-meetups': 'Events en meetups', events: 'Events', community: 'Community', apparel: 'Apparel', pulse: 'Pulse', academy: 'Academy', members: 'Members' };
+const WS_COLS = 'id,created_at,full_name,email,phone,instagram,age,city,motivation,goal,consent,source,status,reviewed_by,reviewed_at,admin_notes';
+const WS = { rows: null, err: '', busy: false, f: '', d: '', newN: +(localStorage.getItem('thp-ws-new') || 0) || 0, at: 0, saving: 0 };
 window.WS_NEW = () => WS.newN;
 const wsAdmin = () => !!(window.THP_SB && THP_SB.session && THP_SB.isAdmin());
 const wsErr = e => { const m = String(e && e.message || e); return /42501|permission|admin only|row-level/i.test(m) || (e && e.status === 403) ? 'Geen rechten.' : /failed to fetch|network/i.test(m) ? 'Geen verbinding.' : m; };
-const wsAgo = t => { if (!t) return '—'; const s = (Date.now() - new Date(t)) / 1000; return s < 3600 ? Math.max(1, Math.round(s / 60)) + 'm' : s < 86400 ? Math.round(s / 3600) + 'u' : s < 86400 * 30 ? Math.round(s / 86400) + 'd' : new Date(t).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' }); };
-const wsDT = t => t ? new Date(t).toLocaleString('nl-NL', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
-const wsD = d => d ? new Date(d + 'T12:00:00').toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) : '—';
-const wsSvc = s => WS_SVC[s] || s || '—';
+const wsAgo = t => { if (!t) return ''; const s = (Date.now() - new Date(t)) / 1000; return s < 3600 ? Math.max(1, Math.round(s / 60)) + 'm' : s < 86400 ? Math.round(s / 3600) + 'u' : s < 86400 * 30 ? Math.round(s / 86400) + 'd' : new Date(t).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' }); };
+const wsDT = t => t ? new Date(t).toLocaleString('nl-NL', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+/* 'website:thp-experience' → dienst 'thp-experience'; 'website' → '' */
+const wsSvcKey = src => { const m = String(src || '').match(/^[^:]*:(.+)$/); return m ? m[1].trim().toLowerCase() : ''; };
+const wsSvc = k => k ? (WS_SVC[k] || (k.charAt(0).toUpperCase() + k.slice(1)).replace(/[-_]+/g, ' ')) : '';
+const wsSrc = src => { const b = String(src || '').split(':')[0]; return b ? b.charAt(0).toUpperCase() + b.slice(1) : ''; };
+const wsMail = e => encodeURIComponent(e || '').replace(/%40/g, '@');
+const wsIg = h => String(h || '').trim().replace(/^@+/, '').replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/[/?#].*$/, '');
+const wsNewOf = rows => rows.filter(r => r.status === 'nieuw').length;
 
 /* ---------- data ---------- */
 function wsSetNew(n) {
-  n = Math.max(0, n | 0); if (WS.rows && WS.rows.filter(r => r.status === 'new').length !== n) WS.at = 0; // list is stale
+  n = Math.max(0, n | 0); if (WS.rows && wsNewOf(WS.rows) !== n) WS.at = 0; // list is stale
   if (n === WS.newN) return wsDom();
   WS.newN = n; try { localStorage.setItem('thp-ws-new', String(n)); } catch (e) {}
   if (typeof render === 'function' && (typeof isHomeHash === 'function' && isHomeHash(location.hash) || /^#\/ecosystem\/?$/.test(location.hash))) render(); else wsDom();
@@ -36,24 +43,37 @@ function wsSetNew(n) {
 }
 async function wsCount() {
   if (!wsAdmin() || !navigator.onLine) return;
-  try { const r = await THP_SB.rest('service_requests?select=id&status=eq.new&limit=1000'); wsSetNew((r || []).length); } catch (e) {}
+  try { const r = await THP_SB.rest(WS_T + '?select=id&status=eq.nieuw&limit=1000'); wsSetNew((r || []).length); } catch (e) {}
 }
 async function wsLoad(force) {
   if (!wsAdmin() || WS.busy || (!force && WS.rows && Date.now() - WS.at < 15000)) return;
   WS.busy = true; WS.err = '';
-  try { WS.rows = await THP_SB.rest('service_requests?select=' + WS_COLS + '&order=created_at.desc&limit=500') || []; WS.at = Date.now(); wsSetNew(WS.rows.filter(r => r.status === 'new').length); }
+  try { WS.rows = await THP_SB.rest(WS_T + '?select=' + WS_COLS + '&order=created_at.desc&limit=500') || []; WS.at = Date.now(); wsSetNew(wsNewOf(WS.rows)); }
   catch (e) { WS.err = wsErr(e); WS.rows = WS.rows || []; }
-  WS.busy = false; if (/^#\/website/.test(location.hash)) render();
+  WS.busy = false; if (/^#\/website/.test(location.hash) && !(document.activeElement && document.activeElement.id === 'wsNotes')) render();
 }
+async function wsPatch(row, body) {
+  const r = await THP_SB.rest(WS_T + '?id=eq.' + encodeURIComponent(row.id) + '&select=' + WS_COLS, { method: 'PATCH', prefer: 'return=representation', body });
+  if (!r || !r.length) { const e = new Error('Geen rechten.'); e.status = 403; throw e; }
+  Object.assign(row, r[0]);
+}
+/* status change also stamps the reviewer (auth.uid() of this session) and the time */
 async function wsStatus(id, st) {
-  const row = (WS.rows || []).find(r => String(r.id) === String(id)); if (!row || row.status === st || !WS_STL[st]) return;
-  const prev = row.status; row.status = st; WS.saving = row.id; render();
-  try {
-    const r = await THP_SB.rest('service_requests?id=eq.' + encodeURIComponent(row.id) + '&select=id,status,updated_at', { method: 'PATCH', prefer: 'return=representation', body: { status: st } });
-    if (!r || !r.length) { const e = new Error('Geen rechten.'); e.status = 403; throw e; }
-    Object.assign(row, r[0]); THP.ui.toast(WS_STL[st], { type: 'ok' });
-  } catch (e) { row.status = prev; THP.ui.alert({ title: 'Status niet gewijzigd', message: wsErr(e) }); }
-  WS.saving = 0; wsSetNew((WS.rows || []).filter(r => r.status === 'new').length); render();
+  const row = (WS.rows || []).find(r => String(r.id) === String(id)); if (!row || row.status === st || !WS_STL[st] || WS.saving) return;
+  const uid = THP_SB.uid(); if (!uid) return;
+  const prev = { status: row.status, reviewed_by: row.reviewed_by, reviewed_at: row.reviewed_at };
+  Object.assign(row, { status: st, reviewed_by: uid, reviewed_at: new Date().toISOString() }); WS.saving = row.id; render();
+  try { await wsPatch(row, { status: st, reviewed_by: uid, reviewed_at: row.reviewed_at }); THP.ui.toast(WS_STL[st], { type: 'ok' }); }
+  catch (e) { Object.assign(row, prev); THP.ui.alert({ title: 'Status niet gewijzigd', message: wsErr(e) }); }
+  WS.saving = 0; wsSetNew(wsNewOf(WS.rows || [])); render();
+}
+async function wsNotes(id) {
+  const row = (WS.rows || []).find(r => String(r.id) === String(id)), ta = document.getElementById('wsNotes'); if (!row || !ta || WS.saving) return;
+  const v = ta.value.trim() || null; if (v === (row.admin_notes || null)) return THP.ui.toast('Opgeslagen', { type: 'ok' });
+  WS.saving = row.id; const btn = document.querySelector('[data-wsn]'); if (btn) btn.disabled = true;
+  try { await wsPatch(row, { admin_notes: v }); THP.ui.toast('Opgeslagen', { type: 'ok' }); }
+  catch (e) { THP.ui.alert({ title: 'Notitie niet opgeslagen', message: wsErr(e) }); }
+  WS.saving = 0; if (btn) btn.disabled = false;
 }
 
 /* ---------- realtime (Phoenix websocket, RLS-filtered postgres_changes) ---------- */
@@ -67,12 +87,12 @@ async function wsRtOpen() {
   const w = new WebSocket(THP_SB.url.replace(/^http/, 'ws') + '/realtime/v1/websocket?apikey=' + encodeURIComponent(THP_SB.key) + '&vsn=1.0.0');
   WSR.ws = w;
   w.onopen = () => {
-    wsRtSend({ topic: 'realtime:thp-service-requests', event: 'phx_join', payload: { config: { broadcast: { self: false }, presence: { key: '' }, postgres_changes: [{ event: '*', schema: 'public', table: 'service_requests' }] }, access_token: tok } });
+    wsRtSend({ topic: 'realtime:thp-applications', event: 'phx_join', payload: { config: { broadcast: { self: false }, presence: { key: '' }, postgres_changes: [{ event: '*', schema: 'public', table: WS_T }] }, access_token: tok } });
     WSR.hb = setInterval(() => wsRtSend({ topic: 'phoenix', event: 'heartbeat', payload: {} }), 25000);
   };
   w.onmessage = m => {
     let d; try { d = JSON.parse(m.data); } catch (e) { return; }
-    if (d.event === 'phx_reply' && d.topic === 'realtime:thp-service-requests' && d.payload) { WSR.joined = d.payload.status === 'ok'; if (WSR.joined) WSR.retry = 0; }
+    if (d.event === 'phx_reply' && d.topic === 'realtime:thp-applications' && d.payload) { WSR.joined = d.payload.status === 'ok'; if (WSR.joined) WSR.retry = 0; }
     if (d.event === 'postgres_changes' || d.event === 'INSERT' || d.event === 'UPDATE') { clearTimeout(WSR.deb); WSR.deb = setTimeout(() => (/^#\/website/.test(location.hash) ? wsLoad(true) : wsCount()), 400); }
   };
   w.onclose = () => { clearInterval(WSR.hb); WSR.ws = null; WSR.joined = false; if (!document.hidden && wsAdmin()) WSR.t = setTimeout(wsRtOpen, Math.min(60000, 2000 * 2 ** WSR.retry++)); };
@@ -83,7 +103,7 @@ function wsWake() { if (!wsAdmin()) return; wsCount(); if (/^#\/website/.test(lo
 document.addEventListener('visibilitychange', () => { if (document.hidden) wsRtClose(); else wsWake(); });
 window.addEventListener('focus', wsWake);
 window.addEventListener('online', wsWake);
-setInterval(() => { if (!document.hidden && wsAdmin() && !WSR.joined) wsCount(); }, 120000);
+setInterval(() => { if (!document.hidden && wsAdmin()) wsCount(); }, 120000);
 if (window.THP_SB) THP_SB.onChange(() => { WS.rows = null; wsRtClose(); if (wsAdmin()) setTimeout(wsWake, 50); else wsSetNew(0); });
 setTimeout(wsWake, 1200);
 
@@ -101,35 +121,54 @@ if (typeof osAfterRender === 'function') { const _ar = osAfterRender; osAfterRen
 setTimeout(wsDom, 0);
 
 /* ---------- views ---------- */
-const wsTile = (href, icon, label, sub, o = {}) => `<a class="thp-tile${o.cls ? ' ' + o.cls : ''}" href="${href}"${o.ext ? ' target="_blank" rel="noopener"' : ''}${o.id ? ` data-ws="${o.id}"` : ''}${o.off ? ' aria-disabled="true" tabindex="-1"' : ''}><span class="thp-tile__icon">${ic(icon)}</span><span class="thp-tile__label">${esc(label)}</span>${sub ? `<span class="thp-tile__sub">${esc(sub)}</span>` : ''}</a>`;
+const wsTile = (href, icon, label, sub, o = {}) => `<a class="thp-tile${o.cls ? ' ' + o.cls : ''}" href="${href}"${o.ext ? ' target="_blank" rel="noopener"' : ''}${o.id ? ` data-ws="${o.id}"` : ''}><span class="thp-tile__icon">${ic(icon)}</span><span class="thp-tile__label">${esc(label)}</span>${sub ? `<span class="thp-tile__sub">${esc(sub)}</span>` : ''}</a>`;
 const wsPill = st => `<span class="ws-st ws-st--${esc(st)}">${esc(WS_STL[st] || st)}</span>`;
+/* stats that the chips do not show already: intake per period, number of diensten, median response time (created to reviewed) */
+const wsDur = ms => { const h = ms / 3600000; return h < 1 ? Math.max(1, Math.round(ms / 60000)) + 'm' : h < 48 ? Math.round(h) + 'u' : Math.round(h / 24) + 'd'; };
+function wsStats(rows) {
+  const ago = d => Date.now() - d * 86400000, rt = rows.filter(r => r.reviewed_at).map(r => new Date(r.reviewed_at) - new Date(r.created_at)).filter(x => x >= 0).sort((a, b) => a - b);
+  const med = rt.length ? wsDur(rt.length % 2 ? rt[rt.length >> 1] : (rt[rt.length / 2 - 1] + rt[rt.length / 2]) / 2) : '0';
+  const S = [['7 dagen', rows.filter(r => new Date(r.created_at) >= ago(7)).length], ['30 dagen', rows.filter(r => new Date(r.created_at) >= ago(30)).length], ['Diensten', new Set(rows.map(r => wsSvcKey(r.source)).filter(Boolean)).size], ['Reactietijd', med]];
+  return `<div class="ws-stats">${S.map(([l, n]) => `<div class="ws-stat"><b>${WS.rows === null ? '' : n}</b><span>${esc(l)}</span></div>`).join('')}</div>`;
+}
 function wsList() {
   const rows = WS.rows || [], cnt = k => rows.filter(r => r.status === k).length;
-  const list = rows.filter(r => !WS.f || r.status === WS.f);
+  const svcs = [...new Set(rows.map(r => wsSvcKey(r.source)).filter(Boolean))].sort();
+  if (WS.d && !svcs.includes(WS.d)) WS.d = '';
+  const list = rows.filter(r => (!WS.f || r.status === WS.f) && (!WS.d || wsSvcKey(r.source) === WS.d));
   const chips = [['', 'Alle', rows.length], ...WS_ST.map(([k, l]) => [k, l, cnt(k)])];
-  return `<div class="chips ws-chips" role="tablist">${chips.map(([k, l, n]) => `<button type="button" class="chip" role="tab" data-wsf="${k}" aria-selected="${WS.f === k}">${esc(l)}${rows.length ? ` <small>${n}</small>` : ''}</button>`).join('')}</div>
+  return `<div class="chips ws-chips" role="tablist" aria-label="Status">${chips.map(([k, l, n]) => `<button type="button" class="chip" role="tab" data-wsf="${k}" aria-selected="${WS.f === k}">${esc(l)} <small>${n}</small></button>`).join('')}</div>
+    ${svcs.length > 1 ? `<div class="chips ws-chips ws-svc" role="tablist" aria-label="Dienst">${[['', 'Alle diensten'], ...svcs.map(k => [k, wsSvc(k)])].map(([k, l]) => `<button type="button" class="chip" role="tab" data-wsd="${esc(k)}" aria-selected="${WS.d === k}">${esc(l)}</button>`).join('')}</div>` : ''}
     ${WS.err ? `<p class="au-err">${esc(WS.err)}</p>` : ''}
-    <div class="ws-list">${list.length ? list.map(r => `<a class="ws-card${r.status === 'new' ? ' is-new' : ''}" href="#/website/r/${esc(r.id)}" data-wsr="${esc(r.id)}">
-      <span class="ws-c1"><b>${esc(r.name)}</b><time datetime="${esc(r.created_at)}">${wsAgo(r.created_at)}</time></span>
-      <span class="ws-c2">${esc(wsSvc(r.service))}${r.preferred_date ? ' · ' + esc(wsD(r.preferred_date)) : ''}</span>
-      <span class="ws-c3"><span class="ws-msg">${esc(r.message)}</span>${wsPill(r.status)}</span></a>`).join('') : `<div class="empty">${WS.busy || WS.rows === null ? 'Laden…' : 'Geen aanvragen'}</div>`}</div>`;
+    <div class="ws-list">${list.length ? list.map(r => { const sv = wsSvc(wsSvcKey(r.source)); return `<a class="ws-card${r.status === 'nieuw' ? ' is-new' : ''}" href="#/website/r/${esc(r.id)}" data-wsr="${esc(r.id)}">
+      <span class="ws-c1"><b>${esc(r.full_name)}</b><time datetime="${esc(r.created_at)}">${wsAgo(r.created_at)}</time></span>
+      <span class="ws-c2">${sv ? `<span class="ws-tag">${esc(sv)}</span>` : ''}${r.city ? `<span>${esc(r.city)}</span>` : ''}${r.age ? `<span>${esc(String(r.age))}</span>` : ''}</span>
+      <span class="ws-c3"><span class="ws-msg">${esc(r.motivation)}</span>${wsPill(r.status)}</span></a>`; }).join('') : `<div class="empty ws-empty">${ic('inbox')} ${WS.busy || WS.rows === null ? 'Laden' : 'Geen aanmeldingen'}</div>`}</div>`;
 }
 function wsDetail(id) {
   const r = (WS.rows || []).find(x => String(x.id) === String(id));
-  if (!r) return `<div class="empty">${WS.busy || WS.rows === null ? 'Laden…' : 'Aanvraag niet gevonden'}</div>`;
-  const kv = (l, v) => `<div class="ld-kv"><span>${l}</span><b>${v}</b></div>`;
-  return `<div class="page-head app-head"><div class="eyebrow">${ic('inbox')} Aanvraag #${esc(r.id)}</div><h1 class="h1">${esc(r.name)}</h1></div>
+  if (!r) return `<div class="empty">${WS.busy || WS.rows === null ? 'Laden' : 'Aanmelding niet gevonden'}</div>`;
+  const kv = (l, v) => v ? `<div class="ld-kv"><span>${l}</span><b>${v}</b></div>` : '';
+  const ig = wsIg(r.instagram), me = THP_SB.uid();
+  const rev = r.reviewed_by ? (r.reviewed_by === me ? 'Jij' : esc(String(r.reviewed_by).slice(0, 8))) : '';
+  return `<div class="page-head app-head"><div class="eyebrow">${ic('inbox')} Apply Now</div><h1 class="h1">${esc(r.full_name)}</h1></div>
     <div class="seg ws-seg" role="radiogroup" aria-label="Status">${WS_ST.map(([k, l]) => `<button type="button" role="radio" aria-checked="${r.status === k}" data-wss="${k}" data-id="${esc(r.id)}"${WS.saving ? ' disabled' : ''}>${esc(l)}</button>`).join('')}</div>
-    <section class="card card-pad"><div class="ld-kvs ws-kvs">${kv('Dienst', esc(wsSvc(r.service)))}${kv('Voorkeursdatum', esc(wsD(r.preferred_date)))}${kv('Ontvangen', esc(wsDT(r.created_at)))}${kv('Taal', r.locale === 'en' ? 'EN' : 'NL')}${r.updated_at && r.updated_at !== r.created_at ? kv('Bijgewerkt', esc(wsDT(r.updated_at))) : ''}${kv('E-mail', `<a href="mailto:${esc(encodeURIComponent(r.email).replace(/%40/g, '@'))}">${esc(r.email)}</a>`)}</div></section>
-    <section class="card card-pad ws-body"><p>${esc(r.message).replace(/\n/g, '<br>')}</p></section>
-    <div class="btn-row"><a class="btn-primary btn-sm" href="mailto:${esc(encodeURIComponent(r.email).replace(/%40/g, '@'))}?subject=${esc(encodeURIComponent('THP · ' + wsSvc(r.service)))}">${ic('mail')} Mail</a><button type="button" class="btn-outline btn-sm" data-wsx="copy" data-v="${esc(r.email)}">${ic('copy')} E-mail kopiëren</button></div>`;
+    <section class="card card-pad"><div class="ld-kvs ws-kvs">${kv('Dienst', esc(wsSvc(wsSvcKey(r.source))))}${kv('Ontvangen', esc(wsDT(r.created_at)))}
+      ${kv('E-mail', `<a href="mailto:${esc(wsMail(r.email))}">${esc(r.email)}</a>`)}${kv('Telefoon', r.phone ? `<a href="tel:${esc(String(r.phone).replace(/[^\d+]/g, ''))}">${esc(r.phone)}</a>` : '')}
+      ${kv('Instagram', ig ? `<a href="https://instagram.com/${esc(encodeURIComponent(ig))}" target="_blank" rel="noopener">@${esc(ig)}</a>` : '')}${kv('Leeftijd', r.age ? esc(String(r.age)) : '')}${kv('Stad', esc(r.city || ''))}
+      ${kv('Bron', esc(wsSrc(r.source)))}${kv('Voorwaarden', r.consent ? 'Akkoord' : 'Nee')}${kv('Beoordeeld door', rev)}${kv('Beoordeeld op', esc(wsDT(r.reviewed_at)))}</div></section>
+    <section class="card card-pad ws-body"><h3>Motivatie</h3><p>${esc(r.motivation).replace(/\n/g, '<br>')}</p></section>
+    ${r.goal ? `<section class="card card-pad ws-body"><h3>Doel</h3><p>${esc(r.goal).replace(/\n/g, '<br>')}</p></section>` : ''}
+    <section class="card card-pad ws-notes"><label class="au-f"><span>Notities</span><textarea id="wsNotes" rows="3" maxlength="2000" aria-label="Notities">${esc(r.admin_notes || '')}</textarea></label>
+      <div class="btn-row"><button type="button" class="btn-outline btn-sm" data-wsn="${esc(r.id)}">Opslaan</button></div></section>
+    <div class="btn-row"><a class="btn-primary btn-sm" href="mailto:${esc(wsMail(r.email))}?subject=${esc(encodeURIComponent('THP Apply Now'))}">${ic('mail')} Mail</a><button type="button" class="btn-outline btn-sm" data-wsx="copy" data-v="${esc(r.email)}">${ic('copy')} Kopieer e-mail</button></div>`;
 }
 function wsHome() {
-  return `<div class="page-head app-head"><div class="eyebrow">${ic('globe')} Website manager</div><h1 class="h1">Website</h1></div>
-    <div class="thp-grid ws-grid">${wsTile(WS_SITE, 'globe', 'Live site', 'thp-website', { ext: true, id: 'site' })}${wsTile(WS_SITE + 'diensten.html', 'tag', 'Diensten', 'Aanvraagformulier', { ext: true, id: 'form' })}${wsTile(WS_REPO, 'git', 'Repo', 'GitHub', { ext: true, id: 'repo' })}</div>
-    <div class="hub-sec"><span>Aanvragen</span>${WS.newN ? `<small>${WS.newN} nieuw</small>` : ''}</div>${wsList()}
-    <div class="hub-sec"><span>Content</span></div>
-    <div class="thp-grid ws-grid ws-soon" data-ws-section="content">${wsTile('#/website', 'tag', 'Diensten', 'Binnenkort', { off: true, id: 'c-diensten' })}${wsTile('#/website', 'cc', 'Prijzen', 'Binnenkort', { off: true, id: 'c-prijzen' })}${wsTile('#/website', 'cal', 'Events', 'Binnenkort', { off: true, id: 'c-events' })}</div>`;
+  const rows = WS.rows || [];
+  return `<div class="page-head app-head"><div class="eyebrow">${ic('globe')} Website</div><h1 class="h1">Website</h1></div>
+    <div class="thp-grid ws-grid">${wsTile(WS_SITE, 'globe', 'Live site', 'thp-website', { ext: true, id: 'site' })}${wsTile(WS_REPO, 'git', 'Repo', 'GitHub', { ext: true, id: 'repo' })}</div>
+    ${wsStats(rows)}
+    <div class="hub-sec"><span>Apply Now</span></div>${wsList()}`;
 }
 function viewWebsite() {
   if (!wsAdmin()) return `<div class="page-head app-head"><h1 class="h1">Website</h1></div><div class="empty">${ic('lock')} Log in als admin</div><div class="btn-row"><a class="btn-primary btn-sm" href="#/m/14">Inloggen</a></div>`;
@@ -139,7 +178,8 @@ function viewWebsite() {
 }
 document.addEventListener('click', e => {
   const f = e.target.closest('[data-wsf]'); if (f) { WS.f = f.dataset.wsf; render(); return; }
+  const d = e.target.closest('[data-wsd]'); if (d) { WS.d = d.dataset.wsd; render(); return; }
   const s = e.target.closest('[data-wss]'); if (s) { wsStatus(s.dataset.id, s.dataset.wss); return; }
-  const off = e.target.closest('.thp-tile[aria-disabled="true"]'); if (off) { e.preventDefault(); return; }
+  const n = e.target.closest('[data-wsn]'); if (n) { wsNotes(n.dataset.wsn); return; }
   const x = e.target.closest('[data-wsx="copy"]'); if (x) { (navigator.clipboard ? navigator.clipboard.writeText(x.dataset.v) : Promise.reject()).then(() => THP.ui.toast('Gekopieerd', { type: 'ok' }), () => THP.ui.toast('Kopiëren mislukt', { type: 'err' })); }
 });

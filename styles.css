@@ -1148,15 +1148,26 @@ html.kb-open .composer .form-acts{bottom:-12px;margin-bottom:-12px;padding-botto
 .ws-c2{font-size:12px;color:var(--sec);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ws-c3{display:flex;align-items:center;gap:8px;margin-top:auto;min-width:0}.ws-msg{flex:1;min-width:0;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ws-st{flex:none;height:20px;padding:0 7px;border-radius:99px;border:1px solid var(--line);font-size:10.5px;font-weight:700;line-height:18px;color:var(--sec);white-space:nowrap}
-.ws-st--new{background:var(--text);border-color:var(--text);color:var(--bg)}
-.ws-st--in_progress{border-color:var(--text);color:var(--text)}
-.ws-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;margin:0 0 12px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+.ws-st--nieuw{background:var(--text);border-color:var(--text);color:var(--bg)}
+.ws-st--in_behandeling,.ws-st--goedgekeurd{border-color:var(--text);color:var(--text)}
+.ws-st--afgewezen{color:var(--mute)}
+.ws-seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;margin:0 0 12px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
 .ws-seg button{height:36px;border:0;border-radius:9px;background:transparent;color:var(--sec);font:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:background .15s,color .15s,transform .12s;-webkit-tap-highlight-color:transparent}
 .ws-seg button[aria-checked="true"]{background:var(--text);color:var(--bg)}
 .ws-seg button:active{transform:scale(.96)}.ws-seg button:disabled{opacity:.5}
 .ws-body p{margin:0;font-size:14px;line-height:1.5;white-space:normal;overflow-wrap:anywhere}
-.ws-soon .thp-tile{opacity:.45;pointer-events:none}
-@media (max-width:520px){.ws-kvs{grid-template-columns:1fr}}
+.ws-c2{display:flex;align-items:center;gap:8px}.ws-c2>span{flex:none}.ws-c2>span:last-child{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.ws-tag{height:18px;padding:0 7px;border-radius:99px;border:1px solid var(--line);font-size:10.5px;font-weight:700;line-height:16px;color:var(--text)}
+.ws-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 4px}
+.ws-stat{display:flex;flex-direction:column;justify-content:center;gap:2px;height:72px;min-width:0;padding:0 12px;border-radius:var(--r-card,20px);background:var(--panel);border:1px solid var(--line)}
+.ws-stat b{font-family:var(--display);font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums;min-height:26px}.ws-stat span{font-size:11.5px;color:var(--sec);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ws-svc{margin-top:-4px}
+.ws-empty{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:8px;height:92px;padding:0;border-radius:var(--r-card,20px);border:1px solid var(--line);background:var(--panel)}
+.ws-body h3{margin:0 0 6px;font-size:12px;font-weight:600;color:var(--sec)}
+.ws-body+.ws-body,.ws-body+.ws-notes,.card+.ws-notes{margin-top:10px}
+.ws-notes textarea{min-height:88px;border-radius:14px;border:1px solid var(--line);background:var(--bg);padding:10px 12px;font:inherit;font-size:16px;color:var(--text);width:100%;resize:vertical}
+.ws-notes .btn-row{margin-top:8px}
+@media (max-width:520px){.ws-kvs{grid-template-columns:1fr}.ws-seg{grid-template-columns:repeat(2,1fr)}}
 
 /* v48: geen vaste rand onder de header (zoals leden v18). Bovenaan naadloos, haarlijn pas bij scrollen. */
 .topbar{border-bottom:0}
@@ -1228,3 +1239,4 @@ html #modalForm input,html #modalForm select,html #modalForm textarea,html .comp
 html dialog,html .ui-sheet{border-radius:24px;border:1px solid var(--line);box-shadow:0 24px 60px -24px rgba(0,0,0,.6)}
 html .ui-b{border-radius:999px;font-weight:620}
 html .ui-toast{border-radius:999px;font-weight:620}
+@media (max-width:520px){html .ws-seg{border-radius:24px}}

@@ -29,7 +29,7 @@ function ecoHub() {
     ${ecoTile('#/leden', 'users', 'Leden', 'Admin')}
     ${ecoTile('#/leden/feed', 'feed', 'Feed', 'Updates')}
     ${ecoTile('#/chat', 'chat', 'Chat', typeof chUnread === 'function' && chUnread() ? chUnread() + ' nieuw' : 'Leden ↔ leader')}
-    ${ecoTile('#/website', 'layers', 'Website manager', typeof WS !== 'undefined' && WS.newN ? WS.newN + ' nieuw' : 'Aanvragen', { id: 'website' })}
+    ${ecoTile('#/website', 'layers', 'Website manager', typeof WS !== 'undefined' && WS.newN ? WS.newN + ' nieuw' : 'Apply Now', { id: 'website' })}
     ${ecoTile(typeof SITE_URL !== 'undefined' ? SITE_URL : 'https://truziqscripting.github.io/thp-website/', 'globe', 'Website', 'Live', { ext: true })}
     ${ecoTile(typeof dashNotion === 'function' ? dashNotion() : 'https://app.notion.com/', 'doc', 'Notion', 'Roadmap', { ext: true })}</div>`;
 }
