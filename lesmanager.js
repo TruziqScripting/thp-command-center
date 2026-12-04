@@ -40,11 +40,15 @@ async function lmProg() {
 const lmFocusIn = () => { const a = document.activeElement; return !!(a && a.closest && a.closest('.lm-ed') && /INPUT|TEXTAREA|SELECT/.test(a.tagName)); };
 const lmLessons = cid => (LM.l || []).filter(l => l.course_id === cid).sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0));
 function lmMods(cid) { const out = []; lmLessons(cid).forEach(l => { const k = l.module || ''; let g = out.find(m => m.k === k); if (!g) out.push(g = { k, ls: [] }); g.ls.push(l); }); return out; }
+/* Archief: ingetrokken lessen (module begint met Archief, bv. The Pulse Within oude week 3, 5, 7). Blijven beheerbaar, tellen niet mee in lessen, modules en voltooid. */
+const lmArch = l => /^archief/i.test(String(l && l.module || '').trim());
+const lmLive = cid => lmLessons(cid).filter(l => !lmArch(l));
+const lmArchN = cid => lmLessons(cid).filter(lmArch).length;
 const lmDone = id => LM.prog ? LM.prog[id] || 0 : null;
 
 /* ---------- lestekst: parse en schrijf (verliesvrij; wat niet past blijft een vrije sectie) ---------- */
 const lmNorm = s => String(s || '').replace(/\r/g, '').split('\n').map(x => x.replace(/\s+$/, '')).join('\n').replace(/\n{3,}/g, '\n\n').trim();
-const LM_WS = /^(#\/[a-z0-9][a-z0-9\/_-]*)\s*(?:,\s*(.*))?$/i, LM_VR = /^voor\s+(vraag(?:en)?\s+[\d\s,en]+?)\s*$/i;
+const LM_WS = /^(#\/[a-z0-9][a-z0-9\/_-]*)\s*(?:,\s*(.*))?$/i, LM_VR = /^voor\s+((?:vraag|vragen|vraagen)\s+\d[\d\s,&en]*?)\s*$/i;
 function lmWsParse(t) {
   const m = t.match(/^(.+?):\s*(.*)$/); if (!m) return { name: t, route: '', vraag: '', note: '' };
   const r = m[2].match(LM_WS); if (!r) return { name: m[1], route: '', vraag: '', note: m[2] };
@@ -89,7 +93,9 @@ function lmSer(d) {
 }
 
 /* ---------- voorbeeld: dezelfde opbouw als lessonBody() in de ledenapp (v17), eigen klassen ---------- */
-const LM_WSR = /^(.+?):\s*(#\/[a-z0-9][a-z0-9\/_-]*)\s*(?:,\s*voor\s+(vraag(?:en)?\s+[\d\s,en]+?))?\s*\.?$/i;
+/* zelfde werkblad-regel als WS_RE/wsNote in de ledenapp: "Naam: #/route", optioneel ", voor vraag 1", ", voor vragen 1 en 2" of een toelichting */
+const LM_WSR = /^([^:#]+?):\s*(#\/[a-z0-9][a-z0-9\/_-]*)\s*(?:[,:]\s*(.+?))?\s*\.?$/i;
+const lmWsNote = t => { const s = String(t || '').trim(), v = s.match(/^voor\s+((?:vraag|vragen|vraagen)\s+\d.*)$/i), x = v ? v[1].replace(/^vraagen/i, 'vragen') : s; return x ? x[0].toUpperCase() + x.slice(1) : ''; };
 function lmBody(src) {
   const lines = String(src || '').replace(/\r/g, '').split('\n'), head = [], secs = []; let cur = null;
   lines.forEach(ln => { const m = ln.match(/^#{2,4}\s+(.+)$/); if (m) secs.push(cur = { t: m[1].trim(), l: [] }); else (cur ? cur.l : head).push(ln); });
@@ -97,8 +103,8 @@ function lmBody(src) {
     const flushP = () => { if (para.length) out.push(`<p>${para.map(esc).join('<br>')}</p>`); para = []; };
     const flushL = () => { if (!list) return;
       const ws = list.t === 'ul' && list.i.map(x => x.match(LM_WSR));
-      if (ws && ws.every(Boolean)) out.push(`<div class="lmp-list lmp-wsl">${ws.map(w => `<a class="lmp-li lmp-ws" data-lmp="${esc(w[2])}"><span class="lmp-ic">${ic('lmnotes')}</span><span class="lmp-tx"><b>${esc(w[1].trim())}</b>${w[3] ? `<small>${esc(w[3].replace(/^v/, 'V'))}</small>` : ''}</span>${ic('chev')}</a>`).join('')}</div>`);
-      else out.push(`<${list.t} class="${list.t === 'ol' ? 'lmp-qs' : ''}">${list.i.map((x, k) => { const w = ws && ws[k]; return `<li>${w ? `<a class="lmp-wsa" data-lmp="${esc(w[2])}">${esc(w[1].trim())}</a>${w[3] ? ` <small class="lmp-mute">${esc(w[3])}</small>` : ''}` : esc(x)}</li>`; }).join('')}</${list.t}>`);
+      if (ws && ws.every(Boolean)) out.push(`<div class="lmp-list lmp-wsl">${ws.map(w => `<a class="lmp-li lmp-ws" data-lmp="${esc(w[2])}"><span class="lmp-ic">${ic('lmnotes')}</span><span class="lmp-tx"><b>${esc(w[1].trim())}</b>${w[3] ? `<small>${esc(lmWsNote(w[3]))}</small>` : ''}</span>${ic('chev')}</a>`).join('')}</div>`);
+      else out.push(`<${list.t} class="${list.t === 'ol' ? 'lmp-qs' : ''}">${list.i.map((x, k) => { const w = ws && ws[k]; return `<li>${w ? `<a class="lmp-wsa" data-lmp="${esc(w[2])}">${esc(w[1].trim())}</a>${w[3] ? ` <small class="lmp-mute">${esc(lmWsNote(w[3]))}</small>` : ''}` : esc(x)}</li>`; }).join('')}</${list.t}>`);
       list = null; };
     ls.forEach(ln => { const s = ln.trim(); let m;
       if (!s) { flushP(); flushL(); return; }
@@ -109,7 +115,7 @@ function lmBody(src) {
   return blocks(head) + secs.map((s, i) => { const task = /^jouw opdracht/i.test(s.t), wb = /^werkblad/i.test(s.t); return `<details class="lmp-ls${task ? ' lmp-task' : ''}${wb ? ' lmp-wb' : ''}"${task || wb || i === 0 ? ' open' : ''}><summary><span>${esc(s.t)}</span>${ic('chev')}</summary><div class="lmp-b">${blocks(s.l)}</div></details>`; }).join('');
 }
 function lmPreview(c, l, d) {
-  const ls = lmLessons(c.id), i = Math.max(0, ls.findIndex(x => x.id === l.id)), n = ls.length || 1, at = l._new ? n + 1 : i + 1, tot = l._new ? n + 1 : n, pc = Math.round(at / tot * 100);
+  const ls = lmLessons(c.id).filter(x => x.id === l.id || !lmArch(x)), i = Math.max(0, ls.findIndex(x => x.id === l.id)), n = ls.length || 1, at = l._new ? n + 1 : i + 1, tot = l._new ? n + 1 : n, pc = Math.round(at / tot * 100);
   const prev = l._new ? ls[n - 1] : ls[i - 1], next = l._new ? null : ls[i + 1];
   return `<div class="lmp-app"><span class="lmp-back">${ic('left')}${esc(c.title)}</span><article class="lmp-reader"><div class="lmp-meta"><span class="lmp-eb">${esc(d.module || c.title)}</span><span class="lmp-eb">${at}/${tot}</span></div><span class="lmp-bar lmp-rdbar"><i style="width:${pc}%"></i></span><h1 class="lmp-h1">${esc(d.title || 'Zonder titel')}</h1>
     ${/^https:\/\//.test(d.video_url || '') ? `<div class="lmp-vid">${ic('lmplay')}</div>` : ''}
@@ -147,7 +153,7 @@ const lmRow = (href, title, sub, chip, extra = '') => `<a class="set-row lm-row"
 function lmViewCourses() {
   const C = LM.c || [];
   return lmHead('Lesmanager', `<button type="button" class="icon-btn" data-lm="refresh" aria-label="Vernieuwen">${ic('refresh')}</button>`) + (LM.err ? `<p class="au-err" role="alert">${esc(LM.err)}</p>` : '') +
-    (!C.length ? lmEmpty(LM.c ? 'Nog geen courses' : 'Laden') : `<section class="set-list lm-list">${C.map(c => { const ls = lmLessons(c.id), m = lmMods(c.id).length, dn = ls.reduce((s, l) => s + (lmDone(l.id) || 0), 0);
+    (!C.length ? lmEmpty(LM.c ? 'Nog geen courses' : 'Laden') : `<section class="set-list lm-list">${C.map(c => { const ls = lmLive(c.id), m = lmMods(c.id).filter(g => !/^archief/i.test(g.k.trim())).length, dn = ls.reduce((s, l) => s + (lmDone(l.id) || 0), 0);
       return lmRow('#/lessen/' + esc(c.id), c.title, `${lmN(m, 'module', 'modules')} · ${lmN(ls.length, 'les', 'lessen')}${LM.prog && dn ? ' · ' + dn + ' voltooid' : ''}`, lmChip(c.published)); }).join('')}</section>`);
 }
 function lmSortBtns(kind, key, i, n) {
@@ -156,7 +162,7 @@ function lmSortBtns(kind, key, i, n) {
 function lmViewCourse(c) {
   const mods = lmMods(c.id), so = LM.sort === c.id;
   const tools = `<button type="button" class="icon-btn${so ? ' on' : ''}" data-lm="sort" data-id="${esc(c.id)}" aria-label="Volgorde" aria-pressed="${so}"${mods.length > 1 ? '' : ' disabled'}>${ic('lmsort')}</button><button type="button" class="icon-btn" data-lm="newmod" data-id="${esc(c.id)}" aria-label="Nieuwe module">${ic('plus')}</button>`;
-  return lmHead(c.title, tools, `<div class="lm-sub">${lmChip(c.published)}<span>${lmN(lmLessons(c.id).length, 'les', 'lessen')}</span></div>`) +
+  return lmHead(c.title, tools, `<div class="lm-sub">${lmChip(c.published)}<span>${lmN(lmLive(c.id).length, 'les', 'lessen')}</span>${lmArchN(c.id) ? `<span>${lmArchN(c.id)} in archief</span>` : ''}</div>`) +
     (!mods.length ? lmEmpty('Nog geen modules') : `<section class="set-list lm-list">${mods.map((m, i) => { const pub = m.ls.every(l => l.published), dn = m.ls.reduce((s, l) => s + (lmDone(l.id) || 0), 0);
       return so ? `<div class="set-row lm-row lm-so"><span class="lm-l"><b>${esc(m.k || 'Lessen')}</b><small>${lmN(m.ls.length, 'les', 'lessen')}</small></span>${lmSortBtns('mod', m.k, i, mods.length)}</div>`
         : lmRow(`#/lessen/${esc(c.id)}/m/${lmEnc(m.k)}`, m.k || 'Lessen', lmN(m.ls.length, 'les', 'lessen') + (LM.prog && dn ? ' · ' + dn + ' voltooid' : ''), lmChip(pub)); }).join('')}</section>`) +

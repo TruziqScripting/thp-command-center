@@ -7,14 +7,14 @@
    Gebruik: NODE_PATH=/tmp/pwt/node_modules node test/lesmanager.js [repo-dir] [screens-dir] */
 const puppeteer = require('puppeteer-core'), http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..')), SH = process.argv[3] || '/workspace/thp-screens', PORT = +(process.env.LM_PORT || 8971), U = `http://127.0.0.1:${PORT}/`;
-const MEMBERS_APP = process.env.MEMBERS_APP || '/workspace/thp-members-compact16/app.js';
+const MEMBERS_APP = process.env.MEMBERS_APP || ['/workspace/thp-members-app/app.js', '/workspace/thp-members-compact16/app.js'].find(f => fs.existsSync(f));
 fs.mkdirSync(SH, { recursive: true });
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2' };
 const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split('?')[0]); if (u.endsWith('/')) u += 'index.html'; const f = path.join(ROOT, path.normalize(u));
   if (u === '/sw.js' || !f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(PORT, '127.0.0.1');
 let n = 0; const fails = []; const ok = (c, m) => { n++; if (c) console.log('  ✓ ' + m); else { fails.push(m); console.log('  ✗ ' + m); } };
 const W = ms => new Promise(r => setTimeout(r, ms));
-const FX = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/course-texts-20261130b.json'), 'utf8'));
+const FX = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/course-texts-20261204-5weken.json'), 'utf8'));
 const UID = '11111111-1111-4111-8111-111111111111';
 const TH = { light: { accent: '#000000', bg: '#ffffff', surface: '#f2f2f2', text: '#000000' }, dark: { accent: '#ffffff', bg: '#000000', surface: '#1c1c1c', text: '#ffffff' } };
 let clock = Date.parse('2026-11-30T21:00:00Z'); const ts = () => new Date(clock += 1000).toISOString().replace('Z', '+00:00');
@@ -79,14 +79,22 @@ const membersBody = fs.existsSync(MEMBERS_APP) ? (() => { const s = fs.readFileS
       await ev(g, () => document.querySelector('.ac-courses [data-app=lessen]').click()); await g.waitForSelector('.lm-list .lm-row', { timeout: 8000 }).catch(() => {}); await W(400);
       ok(await ev(g, () => location.hash) === '#/lessen' && (await txt(g, '#app h1')) === 'Lesmanager', 'route #/lessen opent de Lesmanager');
       const crs = await ev(g, () => [...document.querySelectorAll('.lm-list .lm-row')].map(r => r.innerText.replace(/\s+/g, ' ').trim()));
-      ok(crs.length === 3 && /^Intro Protocol 3 modules · 3 lessen · 4 voltooid CONCEPT$/i.test(crs[0]) && /8 modules · 8 lessen/.test(crs[1]) && /6 modules · 6 lessen/.test(crs[2]), 'courses: rijen met modules, lessen, voltooid en status (' + crs[0] + ')');
+      ok(crs.length === 3 && /^Intro Protocol 3 modules · 3 lessen · 4 voltooid CONCEPT$/i.test(crs[0]) && /^The Pulse Within 5 modules · 5 lessen CONCEPT$/i.test(crs[1]) && /6 modules · 6 lessen/.test(crs[2]), 'courses: rijen met modules, lessen, voltooid en status (' + crs[0] + ')');
       ok(await ev(g, () => [...document.querySelectorAll('.lm-row')].every(r => r.getBoundingClientRect().height >= 56 && r.getBoundingClientRect().height <= 64)), 'compacte rijen 56–64px');
       ok(await ev(g, () => document.querySelector('.page-solo .app-back') ? /THP Academy/.test(document.querySelector('.app-back').innerText) : true), 'terug naar THP Academy');
       await shot('courses');
+      /* The Pulse Within 5 weken: Archief-lessen blijven beheerbaar, tellen niet mee; voorbeeld telt als ledenapp */
+      await go(g, '#/lessen/c2', '.lm-row', 8000); await W(300);
+      const pm = await ev(g, () => ({ sub: [...document.querySelectorAll('.lm-sub span')].map(x => x.textContent), rows: [...document.querySelectorAll('.lm-list .lm-row b')].map(x => x.textContent) }));
+      ok(pm.sub.slice(-2).join('|') === '5 lessen|3 in archief' && pm.rows.slice(0, 5).join('|') === 'Week 1|Week 2|Week 3|Week 4|Week 5' && pm.rows.slice(5).every(x => /^Archief, was Week [357]$/.test(x)), 'The Pulse Within: 5 lessen, 3 in archief (' + pm.sub.join('|') + ' / ' + pm.rows.join('|') + ')');
+      await go(g, '#/lessen/c2/l/l8', '.lmp-meta', 8000); await W(300);
+      ok(/^Week 5\s*5\/5$/.test((await txt(g, '.lmp-meta')).trim()), 'voorbeeld: Week 5 is 5/5, Archief telt niet (' + (await txt(g, '.lmp-meta')) + ')');
+      ok(await ev(g, () => [...document.querySelectorAll('.lmp-lesson .lmp-ws')].length) === 4 && !/#\//.test(await txt(g, '.lmp-lesson')), 'voorbeeld: toolregels als links, geen ruwe #/-tekst');
+      await go(g, '#/lessen', '.lm-row', 8000); await W(300);
       /* course → modules */
       await ev(g, () => document.querySelector('.lm-row').click()); await g.waitForSelector('[data-lm=sort]'); await W(300);
       const mods = await ev(g, () => [...document.querySelectorAll('.lm-list .lm-row')].map(r => r.innerText.replace(/\s+/g, ' ').trim()));
-      ok(mods.length === 3 && /^Module 1 · Dag 1 1 les · 3 voltooid CONCEPT$/i.test(mods[0]), 'modules: rijen met lessen, voltooid en status (' + mods[0] + ')');
+      ok(mods.length === 3 && /^Dag 1 1 les · 3 voltooid CONCEPT$/i.test(mods[0]), 'modules: rijen met lessen, voltooid en status (' + mods[0] + ')');
       ok(/Intro Protocol/.test(await txt(g, '#app h1')) && /Lesmanager/.test(await txt(g, '.app-back')), 'course: titel en terug naar Lesmanager');
       await shot('course');
       /* volgorde: module 2 omhoog → sort 1..n opnieuw */
@@ -96,7 +104,7 @@ const membersBody = fs.existsSync(MEMBERS_APP) ? (() => { const s = fs.readFileS
       if (theme === 'light') await shot('volgorde');
       WR.length = 0; await ev(g, () => document.querySelectorAll('.lm-so')[1].querySelector('[data-d="-1"]').click()); await W(700);
       ok(WR.length === 2 && WR.every(w => w.m === 'PATCH' && Object.keys(w.body).join() === 'sort') && DB.course_lessons.find(l => l.id === 'l2').sort === 1 && DB.course_lessons.find(l => l.id === 'l1').sort === 2, 'volgorde: alleen sort van 2 lessen bijgewerkt');
-      ok(/^Module 2/.test(await ev(g, () => document.querySelector('.lm-so').innerText)), 'volgorde: lijst direct bijgewerkt');
+      ok(/^Dag 2/.test(await ev(g, () => document.querySelector('.lm-so').innerText)), 'volgorde: lijst direct bijgewerkt');
       await ev(g, () => document.querySelectorAll('.lm-so')[0].querySelector('[data-d="1"]').click()); await W(700); await ev(g, () => document.querySelector('[data-lm=sort]').click()); await W(250);
       /* course publiceren: in-app dialoog, annuleren schrijft niets */
       WR.length = 0; await ev(g, () => document.querySelector('[data-lm=cpub]').click()); const ct = await dlg(g, false);
@@ -111,9 +119,9 @@ const membersBody = fs.existsSync(MEMBERS_APP) ? (() => { const s = fs.readFileS
       const F = await ev(g, () => ({ title: document.querySelector('[data-lmf=title]').value, quote: document.querySelector('[data-lmf=quote]').value, intro: document.querySelector('[data-lmf=intro]').value.slice(0, 20),
         secs: [...document.querySelectorAll('.lm-sec[data-sec]')].map(s => s.querySelector('.lm-st').value), qs: [...document.querySelectorAll('.lm-sec-task .lm-q input')].map(i => i.value), tl: (document.querySelector('.lm-sec-task .lm-lab') || {}).textContent, ws: [...document.querySelectorAll('.lm-sec-task .lm-w')].map(w => [w.querySelector('input').value, w.querySelector('select').value]) }));
       ok(F.title === 'Welkom bij THP' && /^Je bent hier niet per ongeluk/.test(F.quote) && /^Vandaag maak je/.test(F.intro), 'editor: titel, quote en intro gevuld');
-      ok(F.secs.join('|') === 'Wat je ontvangt|De kern|In één zin|Jouw opdracht', 'editor: secties in volgorde (' + F.secs.join('|') + ')');
+      ok(F.secs.join('|') === 'Wat je ontvangt|De kern|Zo werk je vandaag|In één zin|Jouw opdracht', 'editor: secties in volgorde (' + F.secs.join('|') + ')');
       ok(F.qs.length === 2 && /^Waarom denk je/.test(F.qs[0]), 'editor: Jouw opdracht als vragen');
-      ok(F.tl === 'Tools bij de opdracht' && F.ws.length === 2 && F.ws[1][0] === 'Notes' && F.ws[1][1] === '#/a/notes' && F.ws[0][1] === '', 'editor: Tools bij de opdracht onder Jouw opdracht (' + JSON.stringify(F.ws) + ')');
+      ok(F.tl === 'Tools bij de opdracht' && F.ws.length === 1 && F.ws[0][0] === 'Notes' && F.ws[0][1] === '#/a/notes', 'editor: Tools bij de opdracht onder Jouw opdracht (' + JSON.stringify(F.ws) + ')');
       ok(!/werkblad/i.test(await visibleText(g)), 'editor en voorbeeld: geen kop voor losse werkbladen (alleen Tools bij de opdracht)');
       ok(await ev(g, () => [...document.querySelectorAll('.lm-ed input,.lm-ed select,.lm-ed textarea')].filter(e => e.offsetParent).every(e => e.getBoundingClientRect().height >= 44)), 'editor: velden minstens 44px');
       ok(await ev(g, () => document.documentElement.scrollWidth <= 390), 'editor: geen horizontale overloop');
@@ -127,14 +135,14 @@ const membersBody = fs.existsSync(MEMBERS_APP) ? (() => { const s = fs.readFileS
       await W(400); ok(await ev(g, () => { const d = JSON.parse(localStorage.getItem('thp-lm-d:l1') || 'null'); return !!d && d.d.title === 'Welkom bij Project THP'; }), 'autosave: concept op dit apparaat');
       /* Tools bij de opdracht: rij toevoegen, tool kiezen → naam ingevuld, vraag kiezen */
       await ev(g, () => document.querySelector('[data-lm=wadd]').click()); await W(300);
-      await g.select('[data-lmf="s.3.w.2.route"]', '#/academy/shock'); await W(300);
-      ok(await ev(g, () => document.querySelector('[data-lmf="s.3.w.2.name"]').value) === 'Shock Breakdown Template', 'tool: kiezen vult de naam');
-      ok(await ev(g, () => [...document.querySelector('[data-lmf="s.3.w.2.route"]').options].length) === 11, 'tool: keuze uit 10 bestaande tools');
-      await g.select('[data-lmf="s.3.w.2.vraag"]', 'vraag 2'); await W(300);
+      await g.select('[data-lmf="s.4.w.1.route"]', '#/academy/shock'); await W(300);
+      ok(await ev(g, () => document.querySelector('[data-lmf="s.4.w.1.name"]').value) === 'Shock Breakdown Template', 'tool: kiezen vult de naam');
+      ok(await ev(g, () => [...document.querySelector('[data-lmf="s.4.w.1.route"]').options].length) === 11, 'tool: keuze uit 10 bestaande tools');
+      await g.select('[data-lmf="s.4.w.1.vraag"]', 'vraag 2'); await W(300);
       ok(await ev(g, () => { const r = [...document.querySelectorAll('.lm-pv .lmp-li.lmp-ws, .lm-pv .lmp-wsa')].map(a => a.dataset.lmp + '|' + a.innerText.replace(/\s+/g, ' ').trim()); return r.some(x => x.startsWith('#/academy/shock|Shock Breakdown Template')); }), 'voorbeeld: toolregel met route');
       /* vraag toevoegen */
       await ev(g, () => document.querySelector('[data-lm=qadd]').click()); await W(250);
-      ok(await ev(g, () => document.activeElement && document.activeElement.dataset.lmf === 's.3.q.2'), 'vraag toevoegen: focus op de nieuwe vraag');
+      ok(await ev(g, () => document.activeElement && document.activeElement.dataset.lmf === 's.4.q.2'), 'vraag toevoegen: focus op de nieuwe vraag');
       await g.keyboard.type('Wat neem je mee naar morgen?'); await W(200);
       /* tab Voorbeeld */
       await ev(g, () => document.querySelector('[data-lm=tab][data-t=pv]').click()); await W(350);
@@ -151,7 +159,7 @@ const membersBody = fs.existsSync(MEMBERS_APP) ? (() => { const s = fs.readFileS
       const w1 = WR[0] || {};
       ok(w1.m === 'PATCH' && /id=eq\.l1/.test(w1.q) && /updated_at=eq\./.test(w1.q) && !('published' in w1.body) && w1.body.title === 'Welkom bij Project THP', 'opslaan als concept: PATCH met conflictbewaking, status ongewijzigd');
       const saved = DB.course_lessons.find(l => l.id === 'l1').body;
-      ok(/## Jouw opdracht\n\n[^#]*3\. Wat neem je mee naar morgen\?\n\n- Welkomstblad: ruimte[^\n]*\n- Notes: #\/a\/notes, om je antwoorden[^\n]*\n- Shock Breakdown Template: #\/academy\/shock, voor vraag 2\n\nWil je dat/.test(saved) && !/werkblad/i.test(saved.replace(/Welkomstblad/g, '')), 'lestekst: tools onder de vragen in Jouw opdracht, geen aparte toolkop');
+      ok(/## Jouw opdracht\n\n[^#]*3\. Wat neem je mee naar morgen\?\n\n- Notes: #\/a\/notes, voor vraag 1 en 2\n- Shock Breakdown Template: #\/academy\/shock, voor vraag 2$/.test(saved) && !/werkblad/i.test(saved.replace(/welkomstblad/gi, '')), 'lestekst: tools onder de vragen in Jouw opdracht, geen aparte toolkop');
       ok(await ev(g, () => localStorage.getItem('thp-lm-d:l1') === null) && !/Niet opgeslagen/.test(await txt(g, '[data-lm-state]')), 'na opslaan: lokaal concept weg, status Opgeslagen');
       /* publiceren / depubliceren */
       WR.length = 0; await ev(g, () => document.querySelector('[data-lm=pub]').click()); const pt = await dlg(g, true);
@@ -179,7 +187,7 @@ const membersBody = fs.existsSync(MEMBERS_APP) ? (() => { const s = fs.readFileS
       DENY = false; await ev(g, () => document.querySelector('[data-lm=save]').click()); await W(700);
       /* sectie verwijderen: in-app dialoog */
       const before = await ev(g, () => document.querySelectorAll('.lm-sec[data-sec]').length);
-      await ev(g, () => document.querySelector('[data-lm=sdel][data-i="2"]').click()); const sd = await dlg(g, false);
+      await ev(g, () => document.querySelector('[data-lm=sdel][data-i="3"]').click()); const sd = await dlg(g, false);
       ok(/In één zin/.test(sd) && (await ev(g, () => document.querySelectorAll('.lm-sec[data-sec]').length)) === before, 'sectie verwijderen: dialoog, Annuleren houdt de sectie');
       /* scripts */
       await ev(g, () => document.querySelector('[data-lm=tab][data-t=script]').click()); await g.waitForSelector('[data-lms=script]'); await W(300);
@@ -223,6 +231,11 @@ const membersBody = fs.existsSync(MEMBERS_APP) ? (() => { const s = fs.readFileS
           if (lessonBody) { out.parN++; [b, s1].forEach(x => { if (normM(lessonBody(x)) !== normL(lmBody(x))) out.par.push(x.slice(0, 40)); }); } });
         const tricky = ['', 'Alleen tekst', '> q\n> q2\n\ntekst', '## Werkbladen\n\n* ster: #/a/todo\n- Gewoon', '## Jouw opdracht\n\n1. a\n\ntussen\n\n2. b', '### Kop\n\n- a\n- b', '## Werkbladen\n\n- Naam: #/academy/map , voor vraag 1', '## Jouw opdracht\n\n1. a\n\n## Werkblad\n\nPersonal Level Check: een invulblad'];
         tricky.forEach(b => check(b, 'tricky:'));
+        /* vernieuwde courses (4 dec): "voor vragen 1 en 2" en toelichtingen zijn ook toolregels, in editor en voorbeeld gelijk aan de ledenapp */
+        const vr = lmWsParse('Notes: #/a/notes, voor vragen 1 en 2'); if (vr.vraag !== 'vragen 1 en 2' || vr.route !== '#/a/notes') out.rt.push('vragen niet herkend: ' + JSON.stringify(vr));
+        const nb = '## Jouw opdracht\n\n1. a\n2. b\n\n- Notes: #/a/notes, voor vragen 1 en 2\n- To do: #/a/todo, om je actie te plannen';
+        check(nb, 'vragen:'); if ((lmBody(nb).match(/lmp-li lmp-ws/g) || []).length !== 2 || !/Vragen 1 en 2/.test(lmBody(nb)) || !/Om je actie te plannen/.test(lmBody(nb))) out.rt.push('vragen: geen 2 toolrijen met label');
+        if (lessonBody && normM(lessonBody(nb)) !== normL(lmBody(nb))) out.par.push('vragen');
         return out;
       }, FX.lessons.map(l => l.body), membersBody);
       ok(!R.rt.length, `parse/schrijf: inhoud blijft, stabiel, geen aparte toolkop (${FX.lessons.length} lesteksten + randgevallen) ${R.rt.length ? JSON.stringify(R.rt) : ''}`);
