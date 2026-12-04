@@ -28,7 +28,7 @@
 .ac-ck span{display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--bg);font-size:13px;cursor:pointer}
 .ac-ck input:checked+span{background:var(--text);border-color:var(--text);color:var(--bg)}
 .ac-ck input:focus-visible+span{outline:2px solid var(--mute)}
-.st-ml input,.st-ml select,.st-step textarea,.dly-qs textarea{width:100%;min-height:42px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:9px 12px;font-size:16px;line-height:1.5;color:var(--text);outline:none}
+.st-ml input,.st-ml select,.st-step textarea,.dly-qs textarea{width:100%;min-height:44px;border-radius:var(--r-in,14px);border:1px solid var(--line);background:var(--bg);padding:9px 12px;font-size:16px;line-height:1.5;color:var(--text);outline:none}
 .st-step textarea,.dly-qs textarea{resize:vertical;margin-top:10px}
 :is(.st-ml,.st-step,.dly-qs) :is(input,select,textarea):focus{border-color:var(--mute);box-shadow:0 0 0 3px var(--panel)}
 .st-saved,.dly-saved{opacity:0;transition:opacity .2s}
@@ -119,8 +119,8 @@
 .ac-grid{grid-auto-rows:1fr}
 .ac-grid .ac-ct{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .ac-grid .ac-tx{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.ac-card{justify-content:flex-start;transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease;-webkit-tap-highlight-color:transparent}
-@media (hover:hover){.ac-card:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.1)}}
+.ac-card{justify-content:flex-start;transition:transform .2s var(--ease,ease),border-color .2s var(--ease,ease);-webkit-tap-highlight-color:transparent}
+@media (hover:hover){.ac-card:hover{transform:translateY(-2px);border-color:var(--line-strong,var(--mute))}}
 .ac-card:active{transform:scale(.98)}
 @media (prefers-reduced-motion:reduce){.ac-card{transition:none}.ac-card:hover,.ac-card:active{transform:none}}
 /* Kaarten v2 (THP Academy › THP Tools, ook Persoonlijk in THP Members): gelijke compacte hoogte, icoon + nummer, titel max. 2 regels,
@@ -129,9 +129,9 @@
 .ac-hub{--ac-h:112px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:var(--ac-h);gap:8px;margin:0 0 10px}
 @media (min-width:600px){.ac-hub{--ac-h:120px;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}}
 @media (min-width:900px){.ac-hub{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.ac-hub>.ac-card{position:relative;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;height:auto;min-height:44px;aspect-ratio:auto;min-width:0;padding:11px 12px 10px;border-radius:14px;background:var(--panel);border:1px solid var(--line);color:var(--text);text-decoration:none;overflow:hidden;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform 150ms ease,box-shadow 150ms ease,border-color 150ms ease}
+.ac-hub>.ac-card{position:relative;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;height:auto;min-height:44px;aspect-ratio:auto;min-width:0;padding:11px 12px 10px;border-radius:var(--r-tile,18px);background:var(--panel);border:1px solid var(--line);color:var(--text);text-decoration:none;overflow:hidden;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .2s var(--ease,ease),border-color .2s var(--ease,ease)}
 .ac-hub>.ac-card>*{flex:none}
-.ac-hub>.ac-card .thp-tile__icon{width:30px;height:30px;border-radius:9px;background:var(--text);color:var(--bg)}
+.ac-hub>.ac-card .thp-tile__icon{width:30px;height:30px;border-radius:12px;background:var(--text);color:var(--bg)}
 .ac-hub>.ac-card .thp-tile__icon .ic{width:16px;height:16px}
 .ac-hub .ac-nr{position:absolute;top:12px;right:12px;font-size:11px;font-weight:600;line-height:1;letter-spacing:.06em;font-variant-numeric:tabular-nums;color:var(--mute)}
 .ac-hub>.ac-card .thp-tile__label{margin-top:auto;width:100%;font-family:var(--display,inherit);font-weight:600;font-size:14px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:break-word}
@@ -143,7 +143,7 @@
 @media (max-width:599px){.ac-hub>.ac-card:last-child:nth-child(odd){grid-column:1/-1}}
 @media (min-width:600px) and (max-width:899px){.ac-hub>.ac-card:last-child:nth-child(3n+1){grid-column:1/-1}}
 @media (min-width:900px){.ac-hub>.ac-card:last-child:nth-child(4n+1){grid-column:1/-1}}
-@media (hover:hover) and (pointer:fine){.ac-hub>.ac-card:hover{transform:translateY(-2px);border-color:var(--mute);box-shadow:0 8px 20px -10px rgba(0,0,0,.35)}}
+@media (hover:hover) and (pointer:fine){.ac-hub>.ac-card:hover{transform:translateY(-2px);border-color:var(--line-strong,var(--mute))}}
 .ac-hub>.ac-card:active,.ac-hub>.ac-card:hover:active{transform:scale(.98)}
 .ac-hub>.ac-card:focus-visible{outline:2px solid var(--text);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.ac-hub>.ac-card,.ac-hub>.ac-card .thp-tile__icon{transition:none}.ac-hub>.ac-card:hover,.ac-hub>.ac-card:active,.ac-hub>.ac-card:hover .thp-tile__icon{transform:none}}
