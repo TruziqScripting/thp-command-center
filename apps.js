@@ -8,7 +8,7 @@
 const _n = (v, one, many) => `${v} ${v === 1 ? one : many}`;
 const _open = () => (typeof taskStats === 'function' ? taskStats().open : state.tasks.filter(t => t.status !== 'Completed'));
 const THP_APPS = [
-  { id: 'cc', category: 'core', name: 'Command Center', icon: 'cc', route: '#/m/00', desc: 'Dashboard, 15 modules & tasks', wide: true,
+  { id: 'cc', category: 'core', name: 'Command Center', icon: 'cc', route: '#/m/00', desc: 'Dashboard, 14 modules & tasks', wide: true,
     line: () => { const o = _open(), od = o.filter(isOverdue).length; return _n(o.length, 'open task', 'open tasks') + (od ? ` · ${od} overdue` : ''); } },
   { id: 'docs', category: 'core', name: 'Docs', icon: 'doc', route: '#/docs', entry: 'viewDocs', match: /^#\/docs?(\/|$)/, desc: 'Documents & THP Knowledge',
     line: () => typeof DOCS !== 'undefined' && docsReady ? _n(DOCS.length, 'document', 'documents') : 'Documents' },

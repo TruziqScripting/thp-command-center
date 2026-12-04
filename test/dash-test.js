@@ -67,7 +67,7 @@ function db() { return {
           full: rows.every(top => { const rr = r.filter(x => Math.round(x.top) === top); return Math.abs(rr[0].left - gw.left) < 2 && Math.abs(rr[rr.length - 1].right - gw.right) < 2; }),
           same: new Set(r.map(x => Math.round(x.height))).size === 1, txt: document.querySelector('#app').innerText, legend: !!document.querySelector('.status-grid, .seg-track'),
           badge: (() => { const bd = document.querySelector('.dash-badge'); if (!bd) return null; const a = bd.getBoundingClientRect(), i = bd.parentElement.getBoundingClientRect(); return a.right > i.right - 4 && a.top < i.top + 4; })() }; });
-      ok(s.n === 14 && s.count === s.n, `modules-teller = zichtbare tegels (${s.count})`);
+      ok(s.n === 13 && s.count === s.n, `modules-teller = zichtbare tegels (${s.count})`);
       ok(!s.nums, 'geen 01–14 nummers op de tegels');
       ok(s.rows === 7 && s.full && s.same, '390px: 2 kolommen × 7 rijen, elke rij gevuld, gelijke tegels');
       ok(s.badge !== false, 'badge rechtsboven op het icoon');

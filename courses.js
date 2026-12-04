@@ -5,7 +5,7 @@
 Object.assign(ICON, { play: '<path d="M8 5.5v13l10.5-6.5z"/>' }, ICON);
 const CO = { list: null, lessons: {}, err: '', busy: 0, edit: null, pend: null, msg: '', scripts: {}, sv: {}, sedit: null, smsg: '' };
 const CO_CACHE = 'thp-courses-cache-v1', CO_B = 'course-media';
-const CO_PILLARS = ['', 'Academy', 'Lifestyle', 'Movement', 'Apparel'], CO_ROLES = ['lid', 'leader', 'admin'], CO_MEM = ['free', 'paid'];
+const CO_PILLARS = ['', 'Academy', 'Lifestyle', 'Movement'], CO_ROLES = ['lid', 'leader', 'admin'], CO_MEM = ['free', 'paid'];
 const coOk = () => !!(window.THP_SB && THP_SB.session && THP_SB.isAdmin());
 const coStore = () => THP_SB.bucket(CO_B);
 const coSlug = t => String(t || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
@@ -25,7 +25,7 @@ async function coLoad(force) {
 }
 const coLess = cid => CO.lessons[cid] || [];
 const coBadges = c => `${c.published ? badge('Gepubliceerd', 'white') : badge('Concept')}${c.min_membership === 'paid' ? badge('paid') : ''}${c.min_role && c.min_role !== 'lid' ? badge(c.min_role) : ''}`;
-const coSel = (name, opts, v) => `<select name="${name}">${opts.map(o => `<option value="${esc(o)}"${o === (v || '') ? ' selected' : ''}>${esc(o || '—')}</option>`).join('')}</select>`;
+const coSel = (name, opts, v) => `<select name="${name}">${(v && !opts.includes(v) ? [...opts, v] : opts).map(o => `<option value="${esc(o)}"${o === (v || '') ? ' selected' : ''}>${esc(o || '—')}</option>`).join('')}</select>`;
 const coHead = (t, tools = '') => `<div class="page-head ld-top"><h1 class="h1">${esc(t)}</h1><span class="ld-tb">${tools}</span></div>`;
 function coListView() {
   const L = CO.list || [];

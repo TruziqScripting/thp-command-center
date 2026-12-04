@@ -12,17 +12,17 @@ const WW_SECTIONS = () => [
     'Kleine regels onder een tegel zijn live waarden (bijv. aantal notes, “Sync on”).']) },
   { id: 'app', icon: 'phone', title: 'App-gedrag', body: WW_UL([
     'Onderbalk: Home · Dashboard · New (nieuwe taak, note, doc …) · Tasks · Notes.',
-    '☰ menu: alle apps, alle 15 modules en deze Werkwijze.',
+    '☰ menu: alle apps, alle 14 modules en deze Werkwijze.',
     '‹ linksboven gaat terug naar het vorige niveau (bijv. les → Course, module → Dashboard).',
     'De app gedraagt zich als een echte app: niet in- of uitzoomen, geen tekstselectie of pop-upmenu buiten invoervelden. In tekstvelden en de editor kun je wel selecteren en kopiëren.',
     'Installeren: open de site in Safari → Deel → <b>Zet op beginscherm</b>. Werkt daarna ook offline en werkt zichzelf automatisch bij.',
     'Alles (taken, notes, docs, bestanden) staat alleen op dit apparaat, in de browseropslag van de app.']) },
   { id: 'cc', icon: 'cc', title: 'Command Center · Dashboard', body: WW_UL([
     'Vandaag-kaart: cijfers, taken die vandaag of te laat zijn en de aantallen per status; tik op een status om de takenlijst gefilterd te openen.',
-    'Modules: snelle toegang tot module 01–14. Bij de vier pijlers (03–06) staat het aantal gekoppelde taken & projecten. Daaronder je recente notes.',
+    'Modules: snelle toegang tot de modules. Bij de drie pijlers (03–05) staat het aantal gekoppelde taken & projecten. Daaronder je recente notes.',
     'System: de 9 databases met het aantal records.']) +
     `<div class="principle dash-pr">ONE <span>COMMAND CENTER</span> · ONE <span>KNOWLEDGE BASE</span> · ONE <span>CONNECTED ECOSYSTEM</span></div>` },
-  { id: 'modules', icon: 'grid', title: 'De 15 modules', body: `<div class="ww-mods">${MODULES.map(m => { const db = m.db ? dbById(m.db) : null; return `<div class="ww-mod"><b>${m.id} · ${esc(m.name)}</b><small>${esc(m.fn)}${db ? ` · ${esc(db.name)} (${esc(db.stores)})` : ''}</small><p>${esc(m.desc)}</p></div>`; }).join('')}</div>` },
+  { id: 'modules', icon: 'grid', title: 'De 14 modules', body: `<div class="ww-mods">${MODULES.map(m => { const db = m.db ? dbById(m.db) : null; return `<div class="ww-mod"><b>${m.id} · ${esc(m.name)}</b><small>${esc(m.fn)}${db ? ` · ${esc(db.name)} (${esc(db.stores)})` : ''}</small><p>${esc(m.desc)}</p></div>`; }).join('')}</div>` },
   { id: 'flows', icon: 'layers', title: 'Workflows', body: `<div class="ww-flow"><b>Taken</b>${WW_FLOW(TASK_STATUSES, true)}</div>
     <div class="ww-flow"><b>Informatie (Knowledge)</b>${WW_FLOW(INFO_STATUSES)}</div>
     <div class="ww-flow"><b>Projecten</b>${WW_FLOW(PROJECT_STATUSES)}</div>

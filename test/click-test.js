@@ -47,6 +47,7 @@ let n = 0; const fails = []; const ok = (c, m) => { n++; if (!c) fails.push(m); 
         if (open) { const ob = await p.$(open); if (await ob.isVisible()) { await tap(ob); await p.waitForTimeout(400); } }
         if (!(await (await p.$(sel)).isVisible()) && label === 'tabbar') break;
         const el = (await p.$$(sel))[i]; const want = await el.evaluate(e => e.getAttribute('href') || e.dataset.href || '');
+        if (/^https?:/.test(want)) { ok(await el.evaluate(e => e.target === '_blank'), `${mode} ${label}: item ${i} (${want}) opent extern in een nieuw tabblad`); await p.evaluate(() => { const c = document.querySelector('#closeDrawer'); if (c) c.click(); }); continue; }
         await tap(el); await p.waitForTimeout(500);
         const h = await p.evaluate(() => location.hash);
         ok(want === '#' || h === want, `${mode} ${label}: item ${i} (${want}) navigeert (nu ${h})`);

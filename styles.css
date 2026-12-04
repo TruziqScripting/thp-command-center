@@ -2,7 +2,7 @@
 /* THP Command Center — styled after the "YourBrand" UI template, mapped to THP theme variables (theme.js). */
 :root{--bg:#ffffff;--panel:#f2f2f2;--panel2:#e1e1e1;--line:#cbcbcb;--text:#000000;--sec:#292929;--mute:#5c5c5c;--accent:#000000;--accent2:#737373;--on-accent:#ffffff;--accent-text:#000000;--s1:#c7c7c7;--s2:#999999;--s3:#6b6b6b;--s4:#383838;--s5:#000000;
 --accent-soft:rgba(0,0,0,.07);--accent-line:rgba(0,0,0,.3);--banner-bg:#f2f2f2;--banner-border:rgba(0,0,0,.35);--bar-bg:rgba(255,255,255,.78);--shadow:0 1px 2px rgba(10,10,10,.04),0 1px 1px rgba(10,10,10,.06);--glow-shadow:0 6px 14px -4px rgba(0,0,0,.25);
---academy:var(--accent-text);--lifestyle:var(--text);--movement:var(--accent2);--apparel:var(--mute);
+--academy:var(--accent-text);--lifestyle:var(--text);--movement:var(--accent2);
 --sidebar-w:256px;--topbar-h:56px;--tab-h:60px;--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);
 --display:"Clash Display","Inter Display",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;--body:Urbanist,Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
 --ease:cubic-bezier(.16,1,.3,1);

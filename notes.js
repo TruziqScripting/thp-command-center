@@ -164,7 +164,7 @@ function sheetEl() {
   s = document.createElement('div'); s.id = 'noteSheet'; s.className = 'note-sheet'; s.setAttribute('role', 'dialog'); s.setAttribute('aria-modal', 'true'); s.setAttribute('aria-label', 'Note editor'); s.hidden = true;
   document.body.appendChild(s); return s;
 }
-const sel = (id, opts, v, label) => `<label class="ns-field"><span>${label}</span><select id="${id}">${opts.map(([ov, ol]) => `<option value="${esc(ov)}" ${ov === (v || '') ? 'selected' : ''}>${esc(ol)}</option>`).join('')}</select></label>`;
+const sel = (id, opts, v, label) => `<label class="ns-field"><span>${label}</span><select id="${id}">${(v && !opts.some(o => o[0] === v) && typeof pillarById === 'function' && pillarById(v) ? [...opts, [v, pillarById(v).name]] : opts).map(([ov, ol]) => `<option value="${esc(ov)}" ${ov === (v || '') ? 'selected' : ''}>${esc(ol)}</option>`).join('')}</select></label>`;
 function openNoteSheet(id) {
   const n = noteById(id);
   if (!n) { if (notesReady) location.replace('#/notes'); return; }

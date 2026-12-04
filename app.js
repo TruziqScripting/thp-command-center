@@ -1,14 +1,16 @@
 'use strict';
 /* ===== Static model ===== */
+/* Drie leerpijlers (kb_docs V3). THP Apparel is mode en merchandise (PULSE-collectie): geen pijler, alleen een link naar de showcase op de website. */
+const APPAREL_URL = 'https://truziqscripting.github.io/thp-website/apparel.html';
 const PILLARS = [
-  { id: 'academy', name: 'THP Academy', sub: 'Learn · Develop', color: 'var(--academy)', module: '03' },
-  { id: 'lifestyle', name: 'THP Lifestyle', sub: 'Live · Grow', color: 'var(--lifestyle)', module: '04' },
-  { id: 'movement', name: 'THP Movement', sub: 'Connect · Experience', color: 'var(--movement)', module: '05' },
-  { id: 'apparel', name: 'THP Apparel', sub: 'Fashion · Express', color: 'var(--apparel)', module: '06' }
+  { id: 'academy', name: 'THP Academy', sub: 'Education', color: 'var(--academy)', module: '03' },
+  { id: 'lifestyle', name: 'THP Lifestyle', sub: 'Mindset and lifestyle', color: 'var(--lifestyle)', module: '04' },
+  { id: 'movement', name: 'THP Movement', sub: 'Community and experiences', color: 'var(--movement)', module: '05' }
 ];
+const LEGACY_PILLARS = [{ id: 'apparel', name: 'THP Apparel', sub: '', color: 'var(--mute)', module: '06' }];   // bestaande taken en notities met pijler Apparel blijven leesbaar
 const DATABASES = [
   { id: 'brand', name: 'Brand Database', stores: 'Brand information', cols: ['m01'] },
-  { id: 'pillar', name: 'Pillar Database', stores: 'Four pillars', cols: ['m02', 'm03', 'm04', 'm05', 'm06'] },
+  { id: 'pillar', name: 'Pillar Database', stores: 'Pillars', cols: ['m02', 'm03', 'm04', 'm05', 'm06'] },
   { id: 'project', name: 'Project Database', stores: 'Projects', cols: ['projects'] },
   { id: 'task', name: 'Task Database', stores: 'Tasks', cols: ['tasks'] },
   { id: 'content', name: 'Content Database', stores: 'Content', cols: ['m07'] },
@@ -20,18 +22,17 @@ const DATABASES = [
 const MODULES = [
   { id: '00', name: 'Command Dashboard', fn: 'Central overview', db: null, desc: 'The central overview of Project THP: key numbers, pillars, databases and task status at a glance.' },
   { id: '01', name: 'Brand Center', fn: 'Brand identity', db: 'brand', desc: 'Everything that defines The Heart Pulse brand: mission, voice, logo, colours, typography and brand rules.' },
-  { id: '02', name: 'Ecosystem Center', fn: 'Four pillars', db: 'pillar', desc: 'How the four THP pillars — Academy, Lifestyle, Movement and Apparel — connect into one ecosystem.' },
-  { id: '03', name: 'Academy Center', fn: 'Courses & education', db: 'pillar', pillar: 'academy', desc: 'THP Academy: courses, programs, lessons and educational content. Learn · Develop.' },
-  { id: '04', name: 'Lifestyle Center', fn: 'Personal development', db: 'pillar', pillar: 'lifestyle', desc: 'THP Lifestyle: personal development, habits, routines and growth. Live · Grow.' },
-  { id: '05', name: 'Movement Center', fn: 'Community & experiences', db: 'pillar', pillar: 'movement', desc: 'THP Movement: community, events and shared experiences. Connect · Experience.' },
-  { id: '06', name: 'Apparel Center', fn: 'Fashion & PULSE', db: 'pillar', pillar: 'apparel', desc: 'THP Apparel: the PULSE fashion line, collections, drops and products. Fashion · Express.' },
+  { id: '02', name: 'Ecosystem Center', fn: 'Pillars and Apparel', db: 'pillar', desc: 'One connected ecosystem: three pillars (Academy, Lifestyle and Movement) and Apparel as fashion and merchandise.' },
+  { id: '03', name: 'Academy Center', fn: 'Courses & education', db: 'pillar', pillar: 'academy', desc: 'THP Academy: education, self-discovery, personal development and practical learning.' },
+  { id: '04', name: 'Lifestyle Center', fn: 'Mindset & lifestyle', db: 'pillar', pillar: 'lifestyle', desc: 'THP Lifestyle: mindset, habits, conscious living and personal identity.' },
+  { id: '05', name: 'Movement Center', fn: 'Community & experiences', db: 'pillar', pillar: 'movement', desc: 'THP Movement: community, events and shared experiences.' },
+  { id: '06', name: 'Apparel', fn: 'Fashion & merchandise', db: 'pillar', ext: APPAREL_URL, desc: 'THP Apparel: clothing collections, merchandise and the PULSE collection. Shown on the website.' },
   { id: '07', name: 'Content Studio', fn: 'Content & marketing', db: 'content', desc: 'Plan and track content and marketing: posts, campaigns, videos and channels.' },
   { id: '08', name: 'Project Management', fn: 'Project development', db: 'project', desc: 'Develop and track projects per pillar, with status and progress.' },
   { id: '09', name: 'Task Manager', fn: 'Tasks & deadlines', db: 'task', desc: 'Task list for all THP tasks: Backlog → Planned → In Progress → Review → Completed.' },
   { id: '10', name: 'THP Knowledge Center', fn: 'Central knowledge', db: 'knowledge', desc: 'The single source of truth for official THP information, with a clear status per entry.' },
   { id: '11', name: 'File Center', fn: 'Files & documents', db: 'file', desc: 'Register of all files and documents by category (metadata and links only).' },
   { id: '12', name: 'Strategy & Planning', fn: 'Goals & roadmap', db: 'strategy', desc: 'Goals, milestones and the roadmap for Project THP.' },
-  { id: '13', name: 'Quality Control', fn: 'Quality & consistency', db: 'knowledge', desc: 'Checks and checklists that keep the brand, content and products consistent.' },
   { id: '14', name: 'Settings & Archive', fn: 'Settings & history', db: 'archive', desc: 'App settings, data backup and the history archive.' }
 ];
 const TASK_GROUPS = ['Nu', 'Beslissingen Omar', 'Roadmap'], WAIT = 'Wacht op Omar';
@@ -123,7 +124,7 @@ const ui = { kFilter: 'All', fFilter: 'All', q: '', tFilter: 'All', tClosed: new
 /* ===== Helpers ===== */
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const pillarById = id => PILLARS.find(p => p.id === id);
+const pillarById = id => PILLARS.find(p => p.id === id) || LEGACY_PILLARS.find(p => p.id === id);
 const dbById = id => DATABASES.find(d => d.id === id);
 const badge = (txt, kind = 'grey') => `<span class="badge badge-${kind}">${esc(txt)}</span>`;
 const KIND = { Final: 'accent', Completed: 'accent', Done: 'accent', Approved: 'white', 'In Progress': 'white', Active: 'white', Review: 'white' };
@@ -170,13 +171,13 @@ const ICON = {
   link: '<path d="M14 4h6v6M20 4l-9 9M18 14v4.5A1.5 1.5 0 0 1 16.5 20h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/>'
 };
 const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n] || ''}</svg>`;
-const MOD_ICON = { '00': 'home', '01': 'brand', '02': 'eco', '03': 'academy', '04': 'lifestyle', '05': 'movement', '06': 'apparel', '07': 'content', '08': 'projects', '09': 'tasks', '10': 'knowledge', '11': 'files', '12': 'strategy', '13': 'quality', '14': 'settings' };
+const MOD_ICON = { '00': 'home', '01': 'brand', '02': 'eco', '03': 'academy', '04': 'lifestyle', '05': 'movement', '06': 'apparel', '07': 'content', '08': 'projects', '09': 'tasks', '10': 'knowledge', '11': 'files', '12': 'strategy', '14': 'settings' };
 const NAV_GROUPS = [
-  ['Overview', 'grid', ['00', '01', '02']],
-  ['Pillars', 'layers', ['03', '04', '05', '06']],
+  ['Overview', 'grid', ['00', '01', '02', '06']],
+  ['Pillars', 'layers', ['03', '04', '05']],
   ['Work', 'tasks', ['07', '08', '09']],
   ['Knowledge', 'knowledge', ['10', '11']],
-  ['Planning', 'strategy', ['12', '13']],
+  ['Planning', 'strategy', ['12']],
   ['System', 'settings', ['14']]
 ];
 
@@ -195,7 +196,7 @@ async function hardReload() {
 function buildDrawer() {
   $('#drawerNav').innerHTML = (typeof THP_APPS !== 'undefined' ? `<div class="nav-group"><div class="nav-label">${ic('apps')} THP OS</div><a href="#/home" data-mod="home">${ic('apps')}<span>Home</span></a>${THP_APPS.filter(a => a.entry && !a.parent).map(a => `<a href="${a.route}" data-mod="${a.id}">${ic(a.icon)}<span>${esc(a.name)}</span></a>`).join('')}</div><div class="nav-group"><div class="nav-label">${ic('layers')} Ecosysteem</div>${THP_APPS.filter(a => a.parent === 'ecosystem').map(a => `<a href="${a.route}" data-mod="${a.id}">${ic(a.icon)}<span>${esc(a.name)}</span></a>`).join('')}</div>` : '') + NAV_GROUPS.map(([label, icon, ids]) => `<div class="nav-group"><div class="nav-label">${ic(icon)} ${label}</div>
     ${label === 'Knowledge' ? `<a href="#/notes" data-mod="notes">${ic('note')}<span>Notes</span><small>${ic('clip')}</small></a><a href="#/kb" data-mod="kb">${ic('search')}<span>Pulse AI</span><small>${ic('book')}</small></a>` : ''}
-    ${ids.map(id => { const m = MODULES.find(x => x.id === id); return `<a href="#/m/${m.id}" data-mod="${m.id}">${ic(MOD_ICON[m.id])}<span>${esc(m.name)}</span></a>`; }).join('')}</div>`).join('') + `<div class="nav-group"><a href="#/werkwijze" data-mod="werkwijze">${ic('info')}<span>Werkwijze</span></a></div>`;
+    ${ids.map(id => { const m = MODULES.find(x => x.id === id); return `<a href="${m.ext || '#/m/' + m.id}"${m.ext ? ' target="_blank" rel="noopener"' : ''} data-mod="${m.id}">${ic(MOD_ICON[m.id])}<span>${esc(m.name)}</span></a>`; }).join('')}</div>`).join('') + `<div class="nav-group"><a href="#/werkwijze" data-mod="werkwijze">${ic('info')}<span>Werkwijze</span></a></div>`;
 }
 /* v49: vanaf 1024px is het menu een vaste zijbalk (CSS) en moet klikbaar blijven; alleen het uitschuifmenu op kleinere schermen is inert/aria-hidden als het dicht is (v47 zette inert altijd: zijbalk niet klikbaar). */
 const wideMenu = window.matchMedia('(min-width:1024px)');
@@ -238,7 +239,7 @@ const toolbar = (left, right) => `<div class="toolbar"><span class="hint">${left
 
 /* ===== Views ===== */
 /* Dashboard: één statusrij, Nu (dash.js), modules in een sluitend raster (geen nummers; badge = aantal gekoppelde taken/projecten rechtsboven op het icoon). */
-const MOD_NL = { '01': 'Merk', '02': 'Ecosysteem', '03': 'Academy', '04': 'Lifestyle', '05': 'Movement', '06': 'Apparel', '07': 'Contentstudio', '08': 'Projecten', '09': 'Taken', '10': 'Kennis', '11': 'Bestanden', '12': 'Strategie & planning', '13': 'Kwaliteit', '14': 'Instellingen & archief' };
+const MOD_NL = { '01': 'Merk', '02': 'Ecosysteem', '03': 'Academy', '04': 'Lifestyle', '05': 'Movement', '06': 'Apparel', '07': 'Contentstudio', '08': 'Projecten', '09': 'Taken', '10': 'Kennis', '11': 'Bestanden', '12': 'Strategie & planning', '14': 'Instellingen & archief' };
 function todayCard() {
   const S = taskStats(), open = S.open, td = S.td, overdue = S.overdue, dueToday = S.today, inProg = S.prog;
   const d = new Date().toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -261,7 +262,7 @@ function viewDashboard() {
   ${todayCard()}
   ${typeof dashNu === 'function' ? dashNu() : ''}
   <section class="card card-pad dash-sec">${cardHead('Modules', 'grid', `<span class="dn-n">${mods.length}</span>`)}
-    <div class="dash-grid"${fillGrid(mods.length)}>${mods.map(m => { const n = pn(m.id); return `<a class="dash-tile" href="#/m/${m.id}"><span class="dash-ic">${ic(MOD_ICON[m.id])}${n ? `<i class="dash-badge" aria-label="${n} open">${n > 99 ? '99+' : n}</i>` : ''}</span><span class="dash-l">${esc(MOD_NL[m.id] || m.name.replace(/ Center$/, ''))}</span></a>`; }).join('')}</div></section>
+    <div class="dash-grid"${fillGrid(mods.length)}>${mods.map(m => { const n = pn(m.id); return `<a class="dash-tile" href="${m.ext || '#/m/' + m.id}"${m.ext ? ' target="_blank" rel="noopener"' : ''}><span class="dash-ic">${ic(MOD_ICON[m.id])}${n ? `<i class="dash-badge" aria-label="${n} open">${n > 99 ? '99+' : n}</i>` : ''}</span><span class="dash-l">${esc(MOD_NL[m.id] || m.name.replace(/ Center$/, ''))}</span></a>`; }).join('')}</div></section>
   ${recentNotesCard()}
   <details class="card dash-sys"><summary>${ic('db')}<span><b>Systeem</b><small>${mods.length} modules · ${DATABASES.length} databases · ${records} records · ${PILLARS.length} pijlers</small></span>${ic('chev')}</summary>
     <div class="rows">${DATABASES.map(d => `<div class="row-item"><span class="ri-ic">${ic('db')}</span><div class="ri-main"><div class="ri-t">${esc(d.name)}</div></div>${badge(String(dbCount(d)), dbCount(d) ? 'accent' : 'grey')}</div>`).join('')}</div></details>`;
@@ -274,7 +275,7 @@ function pillarCards() {
   }).join('')}</div>`;
 }
 function viewEcosystem(mod) {
-  return header(mod) + `<div class="sec-title"><h2 class="h2">The four pillars</h2></div>${pillarCards()}` + itemList('m02', mod);
+  return header(mod) + `<div class="sec-title"><h2 class="h2">The three pillars</h2></div>${pillarCards()}` + itemList('m02', mod);
 }
 const TASK_CIRCLE = { Backlog: '<circle cx="12" cy="12" r="8.5"/>', Planned: '<circle cx="12" cy="12" r="8.5" stroke-dasharray="3.2 2.6"/>',
   'In Progress': '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/>',
@@ -355,6 +356,7 @@ function itemList(col, mod) {
   <div class="rows">${items.map(it => listRow(col, it, `${it.notes ? `<div class="hint pre">${esc(it.notes)}</div>` : ''}<div class="badges">${statusChip(it.status)}${pillarChip(it.pillar)}${itemLink(it.link)}</div>`)).join('') || '<div class="empty">No items</div>'}</div></section>`;
 }
 function viewGeneric(mod) {
+  if (mod.ext) return header(mod) + `<a class="btn-primary btn-sm" href="${mod.ext}" target="_blank" rel="noopener">${ic('link')} Website</a>` + (getCol('m' + mod.id).length ? itemList('m' + mod.id, mod) : '');   // bestaande items blijven bereikbaar
   return header(mod) + itemList('m' + mod.id, mod);
 }
 function viewSettings(mod) {
@@ -411,7 +413,7 @@ function openForm(col, id, presets = {}) {
     const v = val(f.k) ?? '';
     if (f.k === 'title') return `<label class="f-title"><span class="sr-only">${f.label}</span><input name="title" type="text" value="${esc(v)}" placeholder="${esc(f.label)}" autocomplete="off" enterkeyhint="done" required></label>`;
     if (f.type === 'textarea') return `<label class="f-textarea">${f.label}<textarea name="${f.k}" rows="3">${esc(v)}</textarea></label>`;
-    if (f.type === 'select') return `<label class="f-select">${f.label}<select name="${f.k}">${f.options.map(o => { const [ov, ol] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(ov)}" ${ov === v ? 'selected' : ''}>${esc(ol)}</option>`; }).join('')}</select></label>`;
+    if (f.type === 'select') return `<label class="f-select">${f.label}<select name="${f.k}">${(f.k === 'pillar' && v && !f.options.some(o => (Array.isArray(o) ? o[0] : o) === v) && pillarById(v) ? [...f.options, [v, pillarById(v).name]] : f.options).map(o => { const [ov, ol] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(ov)}" ${ov === v ? 'selected' : ''}>${esc(ol)}</option>`; }).join('')}</select></label>`;
  return `<label class="f-${f.type}">${f.label}<input name="${f.k}" type="${f.type}" value="${esc(v)}" ${f.req ? 'required' : ''} ${f.min != null ? `min="${f.min}" max="${f.max}"` : ''}></label>`;
   };
   const form = $('#modalForm');

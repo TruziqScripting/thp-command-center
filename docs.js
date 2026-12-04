@@ -463,25 +463,24 @@ function knowledgeDocs() {
     { seedKey: 'vision', order: 2, title: 'Vision, Mission & Philosophy', status: 'Draft', pillar: '', html:
       `<blockquote>Life is not something you simply observe. It is something you experience.</blockquote>
       <h1>Philosophy</h1><p><strong>Living by the Pulse Within.</strong> Foundation: Experience, Awareness &amp; Growth.</p>
-      <p><strong>Strategic principle:</strong> The philosophy is the foundation. The brand is the identity. The four domains are the expression. The people are the movement. The experience is the connection. The Pulse is what brings everything together.</p>
-      <h1>The Pulse</h1>${tbl(['Word', 'Meaning'], [['Moment', 'Experience life.'], ['Shock', 'Step out of your comfort zone.'], ['Pulse', 'Become aware of what moves you.']])}<p>From there: <strong>Awareness → Action → Growth.</strong></p>
-      <h1>Vision <em>(draft — refine wording)</em></h1><p>A lifestyle movement of people who live by the Pulse within: experiencing life fully, consciously and together.</p>
-      <h1>Mission <em>(draft — refine wording)</em></h1><p>Helping people experience, become aware and grow — through education (THP Academy), community (THP Movement), expression (THP Apparel) and conscious living (THP Lifestyle).</p>
-      <h1>Core values</h1>${li(['Authenticity', 'Awareness', 'Responsibility', 'Discipline', 'Growth', 'Connection', 'Experience', 'Respect', 'Contribution'])}
-      <h2>Non-negotiables</h2>${li(['Philosophy', 'People', 'Authenticity', 'Quality', 'Integrity', 'Legacy'])}
-      <h1>Future vision — 7 directions</h1><ol><li>Brand</li><li>Academy</li><li>Community</li><li>Apparel</li><li>Experience</li><li>Leadership</li><li>Legacy Development</li></ol>` },
-    { seedKey: 'ecosystem', order: 3, title: 'Ecosystem & the Four Pillars', status: 'Approved', pillar: '', html:
-      `<p>Master brand <strong>PROJECT THP — THE HEART PULSE</strong> with four pillars, connected into <strong>one ecosystem</strong>.</p>
+      <p><strong>Strategic principle:</strong> The philosophy is the foundation. The brand is the identity. The three pillars and Apparel are the expression. The people are the movement. The experience is the connection. The Pulse is what brings everything together.</p>
+      <h1>The Pulse</h1>${tbl(['Word', 'Meaning'], [['Moment (Live the Moment)', 'Be present. Become aware of yourself, your surroundings and the experiences that shape your life.'], ['Shock (Embrace the Shock)', 'Accept challenges, uncertainty and discomfort as opportunities for learning and transformation.'], ['Pulse (Feel the Pulse)', 'Stay connected to yourself, your values, your environment and the people around you.']])}<p>These three principles are the philosophical foundation of the whole ecosystem.</p>
+      <h1>Vision</h1><p>To establish an international movement that connects people through personal development, lifestyle, education, experiences and shared identity.</p>
+      <h1>Mission</h1><p>To create education, tools, experiences and a community that encourage personal development and meaningful living. THP Apparel is fashion and merchandise, with the PULSE collection.</p>
+      <h1>Core values</h1>${li(['<strong>Truth</strong>: honesty towards yourself and others', '<strong>Awareness</strong>: understanding yourself and your environment', '<strong>Courage</strong>: the courage to take action', '<strong>Discipline</strong>: staying committed to development', '<strong>Growth</strong>: continuously improving', '<strong>Connection</strong>: building meaningful relationships', '<strong>Freedom</strong>: taking ownership of your choices', '<strong>Experience</strong>: learning through life itself'])}
+      <h1>Growth stages</h1><ol><li>Foundation</li><li>Infrastructure</li><li>Education</li><li>Content</li><li>Community</li><li>Apparel (fashion and products)</li><li>Expansion</li></ol>` },
+    { seedKey: 'ecosystem', order: 3, title: 'Ecosystem & the Three Pillars', status: 'Approved', pillar: '', html:
+      `<p>Master brand <strong>PROJECT THP — THE HEART PULSE</strong> with three pillars (Academy, Lifestyle and Movement), connected into <strong>one ecosystem</strong>. THP Apparel is fashion and merchandise, shown on the website.</p>
       ${tbl(['Pillar', 'Focus', 'Module'], PILLARS.map(p => [`<strong>${esc(p.name)}</strong>`, esc(p.sub), esc(p.module + ' · ' + (MODULES.find(m => m.id === p.module) || {}).name)]))}
-      <h1>THP Academy</h1><p>Education, awareness and personal development. Learn · Develop.</p><h2>Education pillars</h2>${li(['Self-awareness', 'Personal development', 'Reflection', 'Mindset', 'Experience-based learning', 'Practical application'])}
+      <h1>THP Academy</h1><p>Education, awareness and personal development.</p><h2>Education pillars</h2>${li(['Self-awareness', 'Personal development', 'Reflection', 'Mindset', 'Experience-based learning', 'Practical application'])}
       <h2>THP Tools</h2>${li(['Pulse Mapping', 'Pulse Trigger Journal', 'Moment Timeline', 'Shock Breakdown Template', 'Story Reflection Page', 'Challenges'])}
-      <h1>THP Lifestyle</h1><p>Mindset, habits, health &amp; wellbeing, personal growth. Live · Grow.</p>
-      <h1>THP Movement</h1><p>Community, connection and experiences. Connect · Experience.</p>${li(['Community activities', 'Group challenges', 'Events &amp; gatherings', 'Social and outdoor experiences', 'Personal connections', 'Community projects'])}
+      <h1>THP Lifestyle</h1><p>Mindset, habits, health &amp; wellbeing, personal growth.</p>
+      <h1>THP Movement</h1><p>Community, connection and experiences.</p>${li(['Community activities', 'Group challenges', 'Events &amp; gatherings', 'Social and outdoor experiences', 'Personal connections', 'Community projects'])}
       <h2>Community guidelines <em>(draft)</em></h2>${li(['<strong>Respect</strong> — every person, every story.', '<strong>Authenticity</strong> — show up as you are.', '<strong>Responsibility</strong> — own your words and actions.', '<strong>Connection</strong> — support each other’s growth.', '<strong>Contribution</strong> — give back to the movement.'])}
-      <h1>THP Apparel</h1><p>Fashion, identity and expression: premium minimalist black/white streetwear, limited seasonal collections and the <strong>PULSE</strong> fashion line. Fashion · Express.</p>
+      <h1>THP Apparel</h1><p>Fashion and merchandise: clothing collections, T-shirts and hoodies, accessories, limited editions and brand merchandise. The <strong>PULSE</strong> collection is the motorcycle and motorsport identity within THP Apparel. Apparel is not a learning pillar and is shown on the website.</p>
       ${['m02', 'm03', 'm04', 'm05', 'm06'].map(c => itemsHtml(c, (MODULES.find(m => 'm' + m.id === c) || {}).name + ' items')).join('')}` },
-    { seedKey: 'structure', order: 4, title: 'Command Center Structure — 15 Modules & 9 Databases', status: 'Final', pillar: '', html:
-      `<p><strong>15 main modules · 9 central databases · 4 pillars · 1 connected ecosystem.</strong></p>
+    { seedKey: 'structure', order: 4, title: 'Command Center Structure — 14 Modules & 9 Databases', status: 'Final', pillar: '', html:
+      `<p><strong>14 main modules · 9 central databases · 3 pillars · Apparel · 1 connected ecosystem.</strong></p>
       <h1>Modules</h1>${tbl(['#', 'Module', 'Function', 'Database'], MODULES.map(m => [m.id, `<strong>${esc(m.name)}</strong>`, esc(m.fn) + ' — ' + esc(m.desc), m.db ? esc((dbById(m.db) || {}).name || '') : '—']))}
       <h1>Databases</h1>${tbl(['Database', 'Stores'], DATABASES.map(d => [`<strong>${esc(d.name)}</strong>`, esc(d.stores)]))}
       <h1>THP OS</h1><p>Command Center is one app inside <strong>THP OS</strong>, next to Docs, Notes, Files, Pulse AI, Widget and Settings.</p>` },
@@ -496,10 +495,10 @@ function knowledgeDocs() {
       <p>Everything is stored <strong>on this device</strong> (IndexedDB). Make a backup in Settings → Export all data (ZIP).</p>` },
     { seedKey: 'principles', order: 7, title: 'Principles & Organization', status: 'Approved', pillar: '', html:
       `<h1>Core system principle</h1><blockquote><strong>${esc(principle)}</strong></blockquote><h1>Tagline</h1><p><strong>${esc(tagline)}</strong></p>
-      <h1>Leadership</h1><p><strong>Omar — Founder · CEO · Creative Director.</strong> Owns the vision and philosophy, takes all strategic decisions, leads creative direction across the four domains and holds final responsibility.</p>${li(['One Founder', 'One central leadership', 'One vision and philosophy', 'No separate Executive Director position'])}
+      <h1>Leadership</h1><p><strong>Omar — Founder · CEO · Creative Director.</strong> Owns the vision and philosophy, takes all strategic decisions, leads creative direction across Academy, Lifestyle, Movement and Apparel and holds final responsibility.</p>${li(['One Founder', 'One central leadership', 'One vision and philosophy', 'No separate Executive Director position'])}
       <h2>Responsibilities</h2>${li(['<strong>Founder:</strong> vision, philosophy, strategy, creative direction, final approval', '<strong>Execution:</strong> may be delegated per domain, task or project', '<strong>Final responsibility:</strong> always stays with the Founder'])}
       ${know.filter(k => !/tagline|principle/i.test(k.title)).length ? `<h1>Knowledge entries</h1>${know.filter(k => !/tagline|principle/i.test(k.title)).map(k => `<h2>${esc(k.title)}</h2><p>${esc(k.body || '').replace(/\n/g, '<br>')}</p><p><em>Status: ${esc(k.status)}</em></p>`).join('')}` : ''}
-      ${itemsHtml('m12', 'Strategy items')}${itemsHtml('m13', 'Quality Control items')}` }
+      ${itemsHtml('m12', 'Strategy items')}` }
   ];
 }
 async function migrateKnowledge(force) {

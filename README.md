@@ -3,7 +3,7 @@
 **The Heart Pulse · Command & Control Center**
 *Live the Moment. Embrace the Shock. Feel the Pulse.*
 
-An installable web app (PWA) for running Project THP: 15 modules, 9 central databases, 4 pillars, 1 connected ecosystem.
+An installable web app (PWA) for running Project THP: 14 modules, 9 central databases, 3 pillars plus Apparel (fashion and merchandise), 1 connected ecosystem.
 
 **Live app:** https://truziqscripting.github.io/thp-command-center/
 
@@ -21,7 +21,7 @@ An installable web app (PWA) for running Project THP: 15 modules, 9 central data
 The app then opens full screen with its own THP icon and also works offline.
 
 ## Features
-- **Command Dashboard** – stats, the four pillars, database overview, task counts per status, all modules.
+- **Command Dashboard** – stats, the three pillars, database overview, task counts per status, all modules.
 - **Task Manager** – kanban: Backlog → Planned → In Progress → Review → Completed (add, edit, delete, move, deadline, pillar tag; drag & drop on desktop).
 - **THP Knowledge Center** – entries with status Final / Approved / Draft / Archived / Deprecated, filter and search.
 - **File Center** – file records by category: Designs, Documents, Information, Media, Templates, Archive (metadata and links only).
@@ -164,7 +164,7 @@ Installed copies were still opening the v42 shell, so Converter and Downloader s
 
 ## v36 — THP Academy add-on
 
-- THP Tools' Academy add-on (`academy/`): one **Academy** tile under Add-ons, 6 sub-tools with `parent: 'academy'` (Pulse Mapping, Challenges, Moment Timeline, Trigger Journal, Story Reflection, Daily Reflection). A small stub always loads; `academy.min.js`/`.min.css` load on the first visit to `#/academy` (still precached for offline use). Data lives in `state.academy` (included in Export/backup). See `academy/README.md`.
+- THP Tools' Academy add-on (`academy/`): one **Academy** tile under Add-ons, 7 sub-tools with `parent: 'academy'` (Pulse Mapping, Challenges, Moment Timeline, Trigger Journal, Shock Breakdown, Story Reflection, Daily Reflection). A small stub always loads; `academy.min.js`/`.min.css` load on the first visit to `#/academy` (still precached for offline use). Data lives in `state.academy` (included in Export/backup). See `academy/README.md`.
 - Pulse AI also searches your Academy entries, and the challenges (via `ACADEMY.chAll()`) once the Academy has been opened.
 - Werkwijze: Academy section; Home/Dashboard texts updated for v35.
 - SW `thp-cc-v36`, all assets `?v=36`.

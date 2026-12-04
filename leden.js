@@ -2,7 +2,7 @@
    Private member content (notes, to-dos, Academy entries) is never read — only counts from admin RPCs. */
 'use strict';
 const LD = { tab: 'members', q: '', role: '', pillar: '', mem: '', members: null, stats: null, err: '', prog: {}, mod: 'posts', posts: null, comments: null, chats: null, dels: null, busy: false, draft: { title: '', body: '', link: '', pillar: '', announcement: false, pinned: false, push: true }, edit: null, msg: '' };
-const LD_PILLARS = ['Academy', 'Lifestyle', 'Movement', 'Apparel'], LD_ROLES = ['lid', 'leader', 'admin'], LD_TOOLS = { map: 'Pulse Mapping', moment: 'Moment Timeline', trigger: 'Trigger Journal', story: 'Story Reflection', daily: 'Daily Reflection', challenge: 'Challenges' };
+const LD_PILLARS = ['Academy', 'Lifestyle', 'Movement'], LD_ROLES = ['lid', 'leader', 'admin'], LD_TOOLS = { map: 'Pulse Mapping', moment: 'Moment Timeline', trigger: 'Trigger Journal', story: 'Story Reflection', daily: 'Daily Reflection', challenge: 'Challenges' };
 const ldAgo = t => { if (!t) return '—'; const s = (Date.now() - new Date(t)) / 1000; return s < 3600 ? Math.max(1, Math.round(s / 60)) + 'm' : s < 86400 ? Math.round(s / 3600) + 'u' : s < 86400 * 60 ? Math.round(s / 86400) + 'd' : new Date(t).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: '2-digit' }); };
 /* Feed-opmaak (zoals de ledenapp leest): titel + lege regel + tekst + lege regel + link (https:// of #/-deeplink) */
 const LD_LINK = /^(https:\/\/\S+|\.?\/?#\/[\w\/-]*)$/;
@@ -87,7 +87,7 @@ function ldFeed() {
     <input name="title" maxlength="90" placeholder="Titel" value="${esc(d.title || '')}" aria-label="Titel">
     <textarea name="body" rows="4" maxlength="4800" placeholder="Bericht" required aria-label="Bericht">${esc(d.body)}</textarea>
     <input name="link" maxlength="300" placeholder="Link of #/deeplink" value="${esc(d.link || '')}" aria-label="Link" inputmode="url">
-    <div class="ld-cr">${ldSel2('pillar', [['', 'Hele community'], ...LD_PILLARS.map(p => [p, p])], d.pillar)}
+    <div class="ld-cr">${ldSel2('pillar', [['', 'Hele community'], ...(d.pillar && !LD_PILLARS.includes(d.pillar) ? [...LD_PILLARS, d.pillar] : LD_PILLARS).map(p => [p, p])], d.pillar)}
     <label class="ld-sw"><span>Aankondiging · push</span><span class="switch"><input type="checkbox" name="announcement"${d.announcement ? ' checked' : ''}><i></i></span></label>
     <label class="ld-sw"><span>Vastzetten</span><span class="switch"><input type="checkbox" name="pinned"${d.pinned ? ' checked' : ''}><i></i></span></label>
     ${ed ? '' : `<label class="ld-sw"><span>Push zonder aankondiging</span><span class="switch"><input type="checkbox" name="push"${d.push ? ' checked' : ''}><i></i></span></label>`}</div>

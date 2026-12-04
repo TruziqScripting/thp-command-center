@@ -40,7 +40,7 @@ function corpus() {
     (rows || []).forEach(r => add('kbdoc', '#/brand/' + r.slug, r.title, [r.body, r.data && JSON.stringify(r.data).replace(/[{}"\[\]]/g, ' ')].filter(Boolean).join('. '), 'Brand Kit · ' + r.category)); }
   PILLARS.forEach(p => add('pillar', p.id, p.name, `${p.sub}. Module ${p.module}.`, 'Pillar'));
   MODULES.forEach(m => add('module', m.id, `${m.id} · ${m.name}`, `${m.fn}. ${m.desc}`, 'Module'));
-  add('brand', 'principle', 'THP brand basics', 'THP – The Heart Pulse. Tagline: Live the Moment. Embrace the Shock. Feel the Pulse. Core principle: ONE COMMAND CENTER · ONE KNOWLEDGE BASE · ONE CONNECTED ECOSYSTEM. Pillars: THP Academy (Learn · Develop), THP Lifestyle (Live · Grow), THP Movement (Connect · Experience), THP Apparel (Fashion · Express, PULSE fashion line).', 'Brand');
+  add('brand', 'principle', 'THP brand basics', 'THP – The Heart Pulse. Tagline: Live the Moment. Embrace the Shock. Feel the Pulse. Core principle: ONE COMMAND CENTER · ONE KNOWLEDGE BASE · ONE CONNECTED ECOSYSTEM. Philosophy: Moment, Shock, Pulse. Three pillars: THP Academy (education), THP Lifestyle (mindset and lifestyle), THP Movement (community and experiences). THP Apparel is fashion and merchandise, with the PULSE collection.', 'Brand');
   return docs;
 }
 function retrieve(query, k = 40) {

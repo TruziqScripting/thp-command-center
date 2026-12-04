@@ -62,7 +62,7 @@ function viewPushCompose() {
   const opt = (arr, v) => arr.map(([k, l]) => `<option value="${esc(k)}"${k === v ? ' selected' : ''}>${esc(l)}</option>`).join('');
   return head + `<form class="card card-pad bk-edit" data-pushform>
     <div class="co-3"><label class="au-f"><span>Onderwerp</span><select name="topic">${opt(PUSH_TOPICS, 'announcements')}</select></label>
-      <label class="au-f"><span>Pijler</span><select name="pillar">${opt([['', 'Iedereen'], ['Academy', 'Academy'], ['Lifestyle', 'Lifestyle'], ['Movement', 'Movement'], ['Apparel', 'Apparel']], '')}</select></label>
+      <label class="au-f"><span>Pijler</span><select name="pillar">${opt([['', 'Iedereen'], ['Academy', 'Academy'], ['Lifestyle', 'Lifestyle'], ['Movement', 'Movement']], '')}</select></label>
       <label class="au-f"><span>Minimale rol</span><select name="min_role">${opt([['', 'Alle'], ['leader', 'leader'], ['admin', 'admin']], '')}</select></label></div>
     <label class="au-f"><span>Titel</span><input name="title" required maxlength="80" value="THP"></label>
     <label class="au-f"><span>Bericht</span><textarea name="body" rows="3" required maxlength="240"></textarea></label>
