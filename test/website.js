@@ -9,10 +9,10 @@ await g.evaluateOnNewDocument(()=>{window.__badge=[];navigator.setAppBadge=n=>{w
  close(){this.readyState=3}emit(o){this.onmessage&&this.onmessage({data:JSON.stringify(o)})}}window.WebSocket=FW;});
 const now=Date.now(),iso=m=>new Date(now-m*60000).toISOString();
 const R=(id,o)=>Object.assign({id,created_at:iso(5),full_name:'X',email:'x@test.local',phone:null,instagram:null,age:null,city:null,motivation:'Motivatie van minstens tien tekens.',goal:null,consent:true,source:'website',status:'nieuw',reviewed_by:null,reviewed_at:null,admin_notes:null},o);
-const FULL=[R('a4',{full_name:'<img src=x onerror=alert(1)>',source:'website:thp-experience',city:'Amsterdam',age:24,created_at:iso(5),motivation:'Ik wil graag meedoen aan de THP Experience.\nGraag info.',instagram:'@sanne.test',phone:'+31 6 1234 5678',goal:'Fitter en rustiger worden.'}),
- R('a3',{full_name:'Sanne de Vries',email:'sanne@test.local',source:'website:intro-protocol',city:'Utrecht',age:31,created_at:iso(90)}),
- R('a2',{full_name:'James Carter',email:'james@test.local',source:'website:thp-experience',status:'in_behandeling',reviewed_by:UID,reviewed_at:iso(60),created_at:iso(60*26)}),
- R('a1',{full_name:'Fatima El Amrani',email:'fatima@test.local',source:'website',status:'goedgekeurd',created_at:iso(60*24*9),admin_notes:'Gebeld'})];
+const FULL=[R('a4',{full_name:'<img src=x onerror=alert(1)>',source:'website:thp-experience',city:'Amsterdam',age:24,created_at:iso(5),motivation:'Ik wil graag meedoen aan de THP Experience.\nGraag info.',instagram:'@sanne.test',phone:'+31 6 1234 5678',goal:'thp-experience'}),
+ R('a3',{full_name:'Sanne de Vries',email:'sanne@test.local',source:'website:intro-protocol',city:'Utrecht',age:31,created_at:iso(90),goal:'lifestyle'}),
+ R('a2',{full_name:'James Carter',email:'james@test.local',source:'website:thp-experience',status:'in_behandeling',reviewed_by:UID,reviewed_at:iso(60),created_at:iso(60*26),goal:'community'}),
+ R('a1',{full_name:'Fatima El Amrani',email:'fatima@test.local',source:'website',status:'goedgekeurd',created_at:iso(60*24*9),admin_notes:'Gebeld',goal:'coaching'})];
 let ROWS=[];const writes=[];let deny=false;
 await g.setRequestInterception(true);
 g.on('request',r=>{const u=r.url();if(/thp-members\/config\.js/.test(u))return r.respond({status:200,contentType:'text/javascript',body:"window.C={version: '13'}"});
@@ -35,7 +35,7 @@ await ev(async()=>{await THP_SB.signInPassword('o@x.nl','goodpassword1')});await
 // 1. empty state (prod table is empty): dark + light
 for(const dark of [true,false]){await ev(()=>location.hash='#/website');await theme(dark);
  const E=await ev(()=>({t:document.querySelector('#app').innerText,stats:[...document.querySelectorAll('.ws-stat')].map(s=>s.innerText.replace(/\s+/g,' ')),h:[...document.querySelectorAll('.ws-stat')].map(s=>Math.round(s.getBoundingClientRect().height)),ow:document.documentElement.scrollWidth,cards:document.querySelectorAll('.ws-card').length}));
- A(/Geen aanmeldingen/.test(E.t),'empty state '+dark);A(E.cards===0,'no cards');A(E.stats.join('|')==='0 7 dagen|0 30 dagen|0 Diensten|0 Reactietijd','stats zero '+E.stats);A(new Set(E.h).size===1,'equal stat heights');A(E.ow<=390,'no overflow '+E.ow);A(!BADTXT.test(E.t),'no middot/arrow/version '+dark);
+ A(/Geen aanmeldingen/.test(E.t),'empty state '+dark);A(E.cards===0,'no cards');A(E.stats.join('|')==='0 7 dagen|0 30 dagen|0 Pijlers|0 Reactietijd','stats zero '+E.stats);A(new Set(E.h).size===1,'equal stat heights');A(E.ow<=390,'no overflow '+E.ow);A(!BADTXT.test(E.t),'no middot/arrow/version '+dark);
  A(/Apply Now/.test(E.t)&&/Alle\s*0/.test(E.t)&&/Afgewezen\s*0/.test(E.t),'status chips with counts');
  await g.screenshot({path:SH+'/cc-website-apply-empty-'+(dark?'dark':'light')+'.png',fullPage:true});}
 // 2. mocked rows
@@ -46,18 +46,20 @@ A(await ev(()=>window.__ws.some(w=>w.sent.some(d=>d.event==='phx_join'&&d.payloa
 await ev(()=>location.hash='#/aanvragen');await W(1200);A(await ev(()=>location.hash)==='#/website','#/aanvragen → #/website');
 const L=await ev(()=>({ids:[...document.querySelectorAll('.ws-card')].map(c=>c.dataset.wsr),h:[...document.querySelectorAll('.ws-card')].map(c=>Math.round(c.getBoundingClientRect().height)),stats:[...document.querySelectorAll('.ws-stat')].map(s=>s.innerText.replace(/\s+/g,' ')),svc:[...document.querySelectorAll('[data-wsd]')].map(c=>c.innerText),html:document.querySelector('#app').innerHTML,t:document.querySelector('#app').innerText,ow:document.documentElement.scrollWidth}));
 A(L.ids.join()==='a4,a3,a2,a1','newest first '+L.ids);A(new Set(L.h).size===1,'equal card heights '+L.h);A(L.ow<=390,'no overflow');A(!/<img src=x/.test(L.html),'escaped');
-A(L.stats.join('|')==='3 7 dagen|4 30 dagen|2 Diensten|25u Reactietijd','stats '+L.stats);A(L.svc.join('|')==='Alle diensten|Intro Protocol|THP Experience','dienst chips '+L.svc);
+A(L.stats.join('|')==='3 7 dagen|4 30 dagen|4 Pijlers|25u Reactietijd','stats '+L.stats);A(L.svc.join('|')==='Alle pijlers|Academy|Lifestyle|Movement|Coaching','pijler chips '+L.svc);
 A(/Nieuw\s*2/.test(L.t)&&/In behandeling\s*1/.test(L.t)&&/Goedgekeurd\s*1/.test(L.t)&&/Afgewezen\s*0/.test(L.t),'status counts');A(!BADTXT.test(L.t),'no middot/arrow/version in list');
 await g.screenshot({path:SH+'/cc-website-apply-list-light.png',fullPage:true});
 await ev(()=>document.querySelector('[data-wsf=nieuw]').click());await W(300);A((await ev(()=>[...document.querySelectorAll('.ws-card')].map(c=>c.dataset.wsr))).join()==='a4,a3','filter nieuw');
-await ev(()=>document.querySelector('[data-wsd="thp-experience"]').click());await W(300);A((await ev(()=>[...document.querySelectorAll('.ws-card')].map(c=>c.dataset.wsr))).join()==='a4','filter nieuw + dienst');
-await ev(()=>document.querySelector('[data-wsf=""]').click());await W(300);A((await ev(()=>[...document.querySelectorAll('.ws-card')].map(c=>c.dataset.wsr))).join()==='a4,a2','filter dienst');
+await ev(()=>document.querySelector('[data-wsd="Academy"]').click());await W(300);A((await ev(()=>[...document.querySelectorAll('.ws-card')].map(c=>c.dataset.wsr))).join()==='a4','filter nieuw + pijler');
+await ev(()=>document.querySelector('[data-wsf=""]').click());await W(300);A((await ev(()=>[...document.querySelectorAll('.ws-card')].map(c=>c.dataset.wsr))).join()==='a4','filter pijler');
+await ev(()=>document.querySelector('[data-wsd="Movement"]').click());await W(300);A((await ev(()=>[...document.querySelectorAll('.ws-card')].map(c=>c.dataset.wsr))).join()==='a2','oude goal community is Movement');
+A((await ev(()=>[...document.querySelectorAll('.ws-card[data-wsr=a2] .ws-tag')].map(t=>t.textContent))).join()==='Movement','kaart toont pijlerlabel');
 await ev(()=>document.querySelector('[data-wsd=""]').click());await W(300);
 // 3. detail
 await ev(()=>document.querySelector('[data-wsr="a4"]').click());await W(800);
 const D=await ev(()=>({h:location.hash,t:document.querySelector('#app').innerText,back:document.querySelector('.app-back')?.getAttribute('href'),on:document.querySelector('[data-wss][aria-checked=true]')?.dataset.wss,mail:document.querySelector('a[href^="mailto:"]')?.getAttribute('href'),ig:document.querySelector('a[href*="instagram.com"]')?.getAttribute('href'),tel:document.querySelector('a[href^="tel:"]')?.getAttribute('href'),ow:document.documentElement.scrollWidth}));
 A(D.h==='#/website/r/a4','detail route');A(D.back==='#/website','back to website');A(D.on==='nieuw','status nieuw selected');A(D.ow<=390,'detail no overflow');
-for(const s of ['THP Experience','Amsterdam','24','Graag info','Fitter en rustiger','Website','Akkoord','Motivatie','Doel','Notities'])A(D.t.includes(s),'detail has '+s);
+for(const s of ['THP Experience','Academy','Pijler','Amsterdam','24','Graag info','Website','Akkoord','Motivatie','Notities'])A(D.t.includes(s),'detail has '+s);
 A(D.ig==='https://instagram.com/sanne.test','instagram link '+D.ig);A(D.tel==='tel:+31612345678','tel link');A(/^mailto:x@test\.local/.test(D.mail||''),'mailto');A(!BADTXT.test(D.t),'no middot/arrow/version in detail');
 await ev(()=>document.querySelector('[data-wss=in_behandeling]').click());await W(900);
 const w0=writes[0]||{};A(writes.length===1&&/id=eq\.a4/.test(w0.path)&&w0.body.status==='in_behandeling'&&w0.body.reviewed_by===UID&&Math.abs(new Date(w0.body.reviewed_at)-Date.now())<10000&&Object.keys(w0.body).length===3,'PATCH status+reviewer '+JSON.stringify(writes));
@@ -73,11 +75,12 @@ await ev(()=>{document.querySelector('dialog.ui-dlg .ui-ok')?.click()});await W(
 await theme(true);A(await ev(()=>getComputedStyle(document.body).backgroundColor)==='rgb(0, 0, 0)','dark bg');await g.screenshot({path:SH+'/cc-website-apply-detail-dark.png',fullPage:true});
 await ev(()=>location.hash='#/website');await W(1000);await g.screenshot({path:SH+'/cc-website-apply-list-dark.png',fullPage:true});
 // realtime insert
-ROWS.unshift(R('a5',{full_name:'Nieuwe Aanmelding',created_at:new Date().toISOString(),source:'website:coaching'}));
+ROWS.unshift(R('a5',{full_name:'Nieuwe Aanmelding',created_at:new Date().toISOString(),source:'website:coaching',goal:'Iets anders'}));
 await ev(()=>location.hash='#/home');await W(600);await ev(()=>window.__ws[window.__ws.length-1].emit({topic:'realtime:thp-applications',event:'postgres_changes',payload:{data:{type:'INSERT',table:'applications'}}}));await W(1200);
 A(await badge('[data-app="website"]')==='2','realtime: home badge 2: '+await badge('[data-app="website"]'));
 await ev(()=>location.hash='#/ecosystem');await W(1000);A(await badge('[data-eco="website"]')==='2','ecosystem tile badge');
 await g.setViewport({width:1280,height:860,deviceScaleFactor:1});await ev(()=>location.hash='#/website');await W(1500);
-A(await ev(()=>getComputedStyle(document.querySelector('.ws-list')).gridTemplateColumns.split(' ').length)===3,'desktop 3 columns');A((await ev(()=>[...document.querySelectorAll('.ws-card')].map(c=>c.dataset.wsr))).join()==='a5,a4,a3,a2,a1','all after realtime');
+A(await ev(()=>getComputedStyle(document.querySelector('.ws-list')).gridTemplateColumns.split(' ').length)===3,'desktop 3 columns');
+A((await ev(()=>[...document.querySelectorAll('[data-wsd]')].map(c=>c.textContent).join('|')))==='Alle pijlers|Academy|Lifestyle|Movement|Coaching|Iets anders','onbekende goal blijft zoals hij is');A((await ev(()=>[...document.querySelectorAll('.ws-card')].map(c=>c.dataset.wsr))).join()==='a5,a4,a3,a2,a1','all after realtime');
 await ev(()=>THP_SB.signOut());await W(400);A(await ev(()=>!document.querySelector('.ws-badge')),'badge gone when signed out');
 console.log(JSON.stringify({errs,writes:writes.length},null,1));await b.close()})()

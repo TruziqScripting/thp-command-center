@@ -101,8 +101,8 @@ const WW_SECTIONS = () => [
     '<b>Telefoonweergave</b> toont de ledenapp op iPhone-formaat (390 × 844) binnen de Command Center. Ben je in deze browser ingelogd, dan zie je de app zoals jij hem ziet.',
     '<b>Widgets</b>: de iPhone-widgets (Takenwidget, Daily Pulse en de ledenwidget) met voorbeeld, installatie en sleutels. Het oude adres #/widget gaat vanzelf hierheen. Leden en Widgets staan ook onder Settings → Ecosystem.']) },
   { id: 'website', icon: 'globe', title: 'Website', body: WW_UL([
-    '<b>Website</b> op Home (en in Ecosysteem) is de beheerplek van de publieke site. Bovenaan <b>Live site</b> en <b>Repo</b>, daaronder de cijfers: aanmeldingen in 7 en 30 dagen, aantal diensten en de mediane reactietijd.',
-    '<b>Apply Now</b> toont de aanmeldingen van de website (public.applications). Nieuwste bovenaan; filter op status (Nieuw, In behandeling, Goedgekeurd, Afgewezen) en, bij meer diensten, op dienst. Tik een kaart voor alle gegevens.',
+    '<b>Website</b> op Home (en in Ecosysteem) is de beheerplek van de publieke site. Bovenaan <b>Live site</b> en <b>Repo</b>, daaronder de cijfers: aanmeldingen in 7 en 30 dagen, aantal pijlers en de mediane reactietijd.',
+    '<b>Apply Now</b> toont de aanmeldingen van de website (public.applications). Nieuwste bovenaan; filter op status (Nieuw, In behandeling, Goedgekeurd, Afgewezen) en, bij meer pijlers, op pijler (Academy, Lifestyle, Movement of Coaching). Tik een kaart voor alle gegevens.',
     'De status wijzigen zet ook <b>Beoordeeld door</b> (jij) en <b>Beoordeeld op</b> (nu). Notities zijn alleen voor admins en sla je op met <b>Opslaan</b>. Antwoorden gaat met <b>Mail</b>.',
     'Het getal op de tegel, in het menu en op het app-icoon is het aantal nieuwe aanmeldingen. Het ververst bij terugkeren naar de app en elke twee minuten. Kort adres: #/aanvragen.']) },
   { id: 'brand', icon: 'brand', title: 'Brand Kit', body: WW_UL([

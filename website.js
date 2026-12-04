@@ -18,6 +18,10 @@ const WS_T = 'applications';
 const WS_ST = [['nieuw', 'Nieuw'], ['in_behandeling', 'In behandeling'], ['goedgekeurd', 'Goedgekeurd'], ['afgewezen', 'Afgewezen']];
 const WS_STL = Object.fromEntries(WS_ST);
 const WS_SVC = { 'intro-protocol': 'Intro Protocol', 'the-pulse-within': 'The Pulse Within', 'thp-experience': 'THP Experience', 'thp-experiences': 'THP Experience', coaching: 'Coaching', lifestyle: 'Lifestyle', 'events-meetups': 'Events en meetups', events: 'Events', community: 'Community', apparel: 'Apparel', pulse: 'Pulse', academy: 'Academy', members: 'Members' };
+/* goal = pijler (nieuw: academy, lifestyle, movement, coaching; oud: cursus- en dienstslugs); onbekend blijft zoals het is */
+const WS_PIL = ['Academy', 'Lifestyle', 'Movement', 'Coaching'];
+const WS_GOAL = { academy: 'Academy', lifestyle: 'Lifestyle', movement: 'Movement', coaching: 'Coaching', 'intro-protocol': 'Academy', 'the-pulse-within': 'Academy', 'thp-experience': 'Academy', 'thp-experiences': 'Academy', 'events-meetups': 'Movement', community: 'Movement' };
+const wsPil = g => { const v = String(g || '').trim(); return v ? WS_GOAL[v.toLowerCase()] || v : ''; };
 const WS_COLS = 'id,created_at,full_name,email,phone,instagram,age,city,motivation,goal,consent,source,status,reviewed_by,reviewed_at,admin_notes';
 const WS = { rows: null, err: '', busy: false, f: '', d: '', newN: +(localStorage.getItem('thp-ws-new') || 0) || 0, at: 0, saving: 0 };
 window.WS_NEW = () => WS.newN;
@@ -128,19 +132,19 @@ const wsDur = ms => { const h = ms / 3600000; return h < 1 ? Math.max(1, Math.ro
 function wsStats(rows) {
   const ago = d => Date.now() - d * 86400000, rt = rows.filter(r => r.reviewed_at).map(r => new Date(r.reviewed_at) - new Date(r.created_at)).filter(x => x >= 0).sort((a, b) => a - b);
   const med = rt.length ? wsDur(rt.length % 2 ? rt[rt.length >> 1] : (rt[rt.length / 2 - 1] + rt[rt.length / 2]) / 2) : '0';
-  const S = [['7 dagen', rows.filter(r => new Date(r.created_at) >= ago(7)).length], ['30 dagen', rows.filter(r => new Date(r.created_at) >= ago(30)).length], ['Diensten', new Set(rows.map(r => wsSvcKey(r.source)).filter(Boolean)).size], ['Reactietijd', med]];
+  const S = [['7 dagen', rows.filter(r => new Date(r.created_at) >= ago(7)).length], ['30 dagen', rows.filter(r => new Date(r.created_at) >= ago(30)).length], ['Pijlers', new Set(rows.map(r => wsPil(r.goal)).filter(Boolean)).size], ['Reactietijd', med]];
   return `<div class="ws-stats">${S.map(([l, n]) => `<div class="ws-stat"><b>${WS.rows === null ? '' : n}</b><span>${esc(l)}</span></div>`).join('')}</div>`;
 }
 function wsList() {
   const rows = WS.rows || [], cnt = k => rows.filter(r => r.status === k).length;
-  const svcs = [...new Set(rows.map(r => wsSvcKey(r.source)).filter(Boolean))].sort();
-  if (WS.d && !svcs.includes(WS.d)) WS.d = '';
-  const list = rows.filter(r => (!WS.f || r.status === WS.f) && (!WS.d || wsSvcKey(r.source) === WS.d));
+  const pset = new Set(rows.map(r => wsPil(r.goal)).filter(Boolean)), pils = [...WS_PIL.filter(x => pset.has(x)), ...[...pset].filter(x => !WS_PIL.includes(x)).sort()];
+  if (WS.d && !pils.includes(WS.d)) WS.d = '';
+  const list = rows.filter(r => (!WS.f || r.status === WS.f) && (!WS.d || wsPil(r.goal) === WS.d));
   const chips = [['', 'Alle', rows.length], ...WS_ST.map(([k, l]) => [k, l, cnt(k)])];
   return `<div class="chips ws-chips" role="tablist" aria-label="Status">${chips.map(([k, l, n]) => `<button type="button" class="chip" role="tab" data-wsf="${k}" aria-selected="${WS.f === k}">${esc(l)} <small>${n}</small></button>`).join('')}</div>
-    ${svcs.length > 1 ? `<div class="chips ws-chips ws-svc" role="tablist" aria-label="Dienst">${[['', 'Alle diensten'], ...svcs.map(k => [k, wsSvc(k)])].map(([k, l]) => `<button type="button" class="chip" role="tab" data-wsd="${esc(k)}" aria-selected="${WS.d === k}">${esc(l)}</button>`).join('')}</div>` : ''}
+    ${pils.length > 1 ? `<div class="chips ws-chips ws-svc" role="tablist" aria-label="Pijler">${[['', 'Alle pijlers'], ...pils.map(k => [k, k])].map(([k, l]) => `<button type="button" class="chip" role="tab" data-wsd="${esc(k)}" aria-selected="${WS.d === k}">${esc(l)}</button>`).join('')}</div>` : ''}
     ${WS.err ? `<p class="au-err">${esc(WS.err)}</p>` : ''}
-    <div class="ws-list">${list.length ? list.map(r => { const sv = wsSvc(wsSvcKey(r.source)); return `<a class="ws-card${r.status === 'nieuw' ? ' is-new' : ''}" href="#/website/r/${esc(r.id)}" data-wsr="${esc(r.id)}">
+    <div class="ws-list">${list.length ? list.map(r => { const sv = wsPil(r.goal) || wsSvc(wsSvcKey(r.source)); return `<a class="ws-card${r.status === 'nieuw' ? ' is-new' : ''}" href="#/website/r/${esc(r.id)}" data-wsr="${esc(r.id)}">
       <span class="ws-c1"><b>${esc(r.full_name)}</b><time datetime="${esc(r.created_at)}">${wsAgo(r.created_at)}</time></span>
       <span class="ws-c2">${sv ? `<span class="ws-tag">${esc(sv)}</span>` : ''}${r.city ? `<span>${esc(r.city)}</span>` : ''}${r.age ? `<span>${esc(String(r.age))}</span>` : ''}</span>
       <span class="ws-c3"><span class="ws-msg">${esc(r.motivation)}</span>${wsPill(r.status)}</span></a>`; }).join('') : `<div class="empty ws-empty">${ic('inbox')} ${WS.busy || WS.rows === null ? 'Laden' : 'Geen aanmeldingen'}</div>`}</div>`;
@@ -153,12 +157,11 @@ function wsDetail(id) {
   const rev = r.reviewed_by ? (r.reviewed_by === me ? 'Jij' : esc(String(r.reviewed_by).slice(0, 8))) : '';
   return `<div class="page-head app-head"><div class="eyebrow">${ic('inbox')} Apply Now</div><h1 class="h1">${esc(r.full_name)}</h1></div>
     <div class="seg ws-seg" role="radiogroup" aria-label="Status">${WS_ST.map(([k, l]) => `<button type="button" role="radio" aria-checked="${r.status === k}" data-wss="${k}" data-id="${esc(r.id)}"${WS.saving ? ' disabled' : ''}>${esc(l)}</button>`).join('')}</div>
-    <section class="card card-pad"><div class="ld-kvs ws-kvs">${kv('Dienst', esc(wsSvc(wsSvcKey(r.source))))}${kv('Ontvangen', esc(wsDT(r.created_at)))}
+    <section class="card card-pad"><div class="ld-kvs ws-kvs">${kv('Pijler', esc(wsPil(r.goal)))}${kv('Dienst', esc(wsSvc(wsSvcKey(r.source))))}${kv('Ontvangen', esc(wsDT(r.created_at)))}
       ${kv('E-mail', `<a href="mailto:${esc(wsMail(r.email))}">${esc(r.email)}</a>`)}${kv('Telefoon', r.phone ? `<a href="tel:${esc(String(r.phone).replace(/[^\d+]/g, ''))}">${esc(r.phone)}</a>` : '')}
       ${kv('Instagram', ig ? `<a href="https://instagram.com/${esc(encodeURIComponent(ig))}" target="_blank" rel="noopener">@${esc(ig)}</a>` : '')}${kv('Leeftijd', r.age ? esc(String(r.age)) : '')}${kv('Stad', esc(r.city || ''))}
       ${kv('Bron', esc(wsSrc(r.source)))}${kv('Voorwaarden', r.consent ? 'Akkoord' : 'Nee')}${kv('Beoordeeld door', rev)}${kv('Beoordeeld op', esc(wsDT(r.reviewed_at)))}</div></section>
     <section class="card card-pad ws-body"><h3>Motivatie</h3><p>${esc(r.motivation).replace(/\n/g, '<br>')}</p></section>
-    ${r.goal ? `<section class="card card-pad ws-body"><h3>Doel</h3><p>${esc(r.goal).replace(/\n/g, '<br>')}</p></section>` : ''}
     <section class="card card-pad ws-notes"><label class="au-f"><span>Notities</span><textarea id="wsNotes" rows="3" maxlength="2000" aria-label="Notities">${esc(r.admin_notes || '')}</textarea></label>
       <div class="btn-row"><button type="button" class="btn-outline btn-sm" data-wsn="${esc(r.id)}">Opslaan</button></div></section>
     <div class="btn-row"><a class="btn-primary btn-sm" href="mailto:${esc(wsMail(r.email))}?subject=${esc(encodeURIComponent('THP Apply Now'))}">${ic('mail')} Mail</a><button type="button" class="btn-outline btn-sm" data-wsx="copy" data-v="${esc(r.email)}">${ic('copy')} Kopieer e-mail</button></div>`;
