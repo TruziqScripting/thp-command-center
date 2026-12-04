@@ -1169,3 +1169,62 @@ html.is-scrolled .topbar::after{opacity:1}
 /* iOS 26: de beginscherm-app tekent bovenin een zachte scherprandblur over alles wat onder de statusbalk staat. WebKit laat die weg (en vult de statusbalk met een kleur) als er bovenaan een fixed element ligt dat bijna de volle breedte heeft en een achtergrond kent. De kleur wordt uit de stijl gelezen, niet uit pixels: achtergrond-clip op tekst in een leeg element tekent dus niets. Alleen in de geinstalleerde iOS-app; statusbalkstijl is hiervoor default, zodat de pagina onder de statusbalk begint. */
 .edge-strip{display:none}
 @supports (-webkit-touch-callout:none){@media (display-mode:standalone),(display-mode:fullscreen){.edge-strip{display:block;position:fixed;top:0;left:0;right:0;height:max(env(safe-area-inset-top,0px),11px);z-index:2147483647;pointer-events:none;background-color:var(--bg);-webkit-background-clip:text;background-clip:text}}}
+
+/* v52: website-stijl (thp-website main 07b40a8, PR #14). Vlakken #0B0B0B/#131313, haarlijnen 9%, pillknoppen, dunne kaartranden, geen schaduw, ease .16,1,.3,1 (tokens in theme.js, afgerond op zuiver grijs). Licht is de spiegel ervan. Alleen stijl. */
+:root{--r-card:20px;--r-tile:18px;--r-in:14px}
+::selection{background:var(--text);color:var(--bg)}
+html .topbar::after{transform:none;height:1px}
+html .tabbar{background:var(--bar-bg);-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2);border-top:1px solid var(--line)}
+html .tabbar a{font-weight:600;color:var(--mute);transition:color .2s var(--ease)}
+html .tabbar a.active{color:var(--text)}
+html .tabbar a.active::before{display:none}
+html .tn-circle{border-radius:50%;background:var(--text);color:var(--bg)}
+html .avatar{background:var(--panel2);border-color:var(--line)}
+html .icon-btn.round{border-color:var(--line)}
+/* typografie */
+html .h1{font-family:var(--display);font-weight:600;line-height:1.05;letter-spacing:-.034em}
+html .eyebrow,html .eyebrow-edge{font-family:var(--body);font-size:13px;font-weight:550;letter-spacing:0;text-transform:none;color:var(--mute2)}
+html .eyebrow-accent{font-family:var(--body);font-size:13px;font-weight:600;letter-spacing:0;text-transform:none}
+html .stat .eyebrow{font-size:12px;font-weight:600;letter-spacing:0;color:var(--mute)}
+html .stat b,html .stat .stat-n,html .stat-n{letter-spacing:-.03em}
+html .hub-sec,html .set-gt,html .dn-sec,html .ph-eyebrow,html .pv-kicker,html .lmp-eb,html .sp-cur{font-family:var(--body);font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--mute)}
+html .badge{height:22px;padding:0 9px;border-radius:999px;border:1px solid var(--line);font-size:11px;font-weight:620;letter-spacing:0}
+/* knoppen: pill zoals de site */
+html .btn-primary,html .btn-outline,html .btn-ghost,html .btn-sm{border-radius:999px;font-weight:620;transition:transform .15s var(--ease),background .2s var(--ease),border-color .2s var(--ease)}
+html .btn-primary{background:var(--text);color:var(--bg)}
+html .btn-outline{border:1px solid var(--line-strong);background:transparent}
+html .app-back{border-radius:999px}
+/* vlakken: dunne rand, geen schaduw */
+html .card,html .card-soft{border-radius:var(--r-card);border:1px solid var(--line);box-shadow:none}
+html .card{background:var(--panel)}
+html .card-soft{background:var(--panel2)}
+html .stat{border-radius:var(--r-tile)}
+html .icon-box,html .ri-ic,html .kb-ic,html .dr-ic,html .set-ic,html .hub-eic{border-radius:12px}
+html .set-list,html .dn-list,html .nt-panel,html .ws-card,html .ltask,html .tn-note{border-radius:var(--r-card);border-color:var(--line);box-shadow:none}
+html .nt-item{border-radius:var(--r-in)}
+/* tegels zoals .tile op de site */
+html .thp-tile{border-radius:var(--r-tile);border:1px solid var(--line);background:var(--panel);box-shadow:none}
+@media (hover:hover){html .thp-tile:hover{box-shadow:none;border-color:var(--line-strong)}}
+html .thp-tile__icon{border-radius:12px;background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+html .thp-tile__label{font-weight:550;letter-spacing:-.02em}
+html .thp-tile--wide{background:radial-gradient(90% 120% at 12% 0%,var(--hi),transparent 55%),var(--panel);border:1px solid var(--line);color:var(--text)}
+html .thp-tile--wide .thp-tile__icon{border-radius:50%;background:var(--text);color:var(--bg);border:0}
+html .thp-tile--wide .thp-tile__sub{color:var(--mute);opacity:1}
+html .thp-tile--wide .ht-go{opacity:1;color:var(--mute)}
+html .dash-tile{border-radius:var(--r-tile);background:var(--panel);border-color:var(--line)}
+html .dash-ic,html .dn-ic{border-radius:12px}
+/* chips, tabs en segmenten */
+html .chip{border:1px solid var(--line);background:transparent;color:var(--mute2);font-weight:550;transition:background .2s var(--ease),color .2s var(--ease)}
+html .chip.on,html .chip.active,html .chip[aria-pressed=true],html .chip[aria-selected=true]{background:var(--text);border-color:var(--text);color:var(--bg)}
+html .chip.on small,html .chip.active small,html .chip[aria-pressed=true] small,html .chip[aria-selected=true] small{color:inherit}
+html .tabs{border-bottom-color:var(--line)}
+html .ld-seg,html .ws-seg,html .lm-seg,html .pv-toggle{border-radius:999px}
+html .ld-seg button,html .ws-seg button,html .lm-seg button{border-radius:999px}
+/* velden */
+html .pulse-search{border-radius:999px;box-shadow:none}
+html .field,html .tc-search,html .ui-in,html .set-time,html .set-sel,html .lm-in,html .lm-ta{border-radius:var(--r-in);border-color:var(--line-in)}
+html #modalForm input,html #modalForm select,html #modalForm textarea,html .composer input,html .composer select,html .composer textarea{border-radius:var(--r-in);border-color:var(--line-in)}
+/* dialogen in de app */
+html dialog,html .ui-sheet{border-radius:24px;border:1px solid var(--line);box-shadow:0 24px 60px -24px rgba(0,0,0,.6)}
+html .ui-b{border-radius:999px;font-weight:620}
+html .ui-toast{border-radius:999px;font-weight:620}

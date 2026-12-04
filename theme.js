@@ -42,18 +42,21 @@
                    : [mix(t.text, t.bg, 0.36), mix(t.text, t.bg, 0.16), a2, t.text, t.accent];
     var v = {
       '--s1': seg[0], '--s2': seg[1], '--s3': seg[2], '--s4': seg[3], '--s5': seg[4],
-      '--bg': t.bg, '--panel': t.surface, '--text': t.text, '--accent': t.accent,
-      '--panel2': mix(t.surface, t.text, 0.07), '--line': mix(t.surface, t.text, 0.16),
-      '--mute': mix(t.text, t.bg, 0.36),
+      /* v52: vlakken, lijnen en grijzen van de website (thp-website PR #14), afgerond op zuiver grijs */
+      '--bg': t.bg, '--panel': dark ? '#0b0b0b' : '#f5f5f5', '--text': t.text, '--accent': t.accent,
+      '--panel2': dark ? '#131313' : '#ededed', '--line': dark ? 'rgba(255,255,255,.09)' : 'rgba(0,0,0,.09)',
+      '--line-strong': dark ? 'rgba(255,255,255,.24)' : 'rgba(0,0,0,.22)', '--line-in': dark ? 'rgba(255,255,255,.14)' : 'rgba(0,0,0,.14)',
+      '--hi': dark ? 'rgba(255,255,255,.08)' : 'rgba(0,0,0,.035)', '--mute2': dark ? '#a1a1a1' : '#636363',
+      '--mute': dark ? '#8e8e8e' : '#6e6e6e',
       '--accent2': a2,
       '--accent-text': readable(t.accent, t.bg, 3),
-      '--sec': mix(t.text, t.bg, 0.16),
+      '--sec': dark ? '#c8c8c8' : '#3a3a3a',
       '--accent-soft': rgba(t.accent, mono ? 0.07 : 0.1), '--accent-line': rgba(t.accent, mono ? 0.3 : 0.4),
-      '--banner-bg': mono ? t.surface : mix(t.bg, t.accent, dark ? 0.12 : 0.1), '--banner-border': rgba(t.accent, 0.35),
-      '--shadow': dark ? 'none' : '0 1px 2px rgba(10,10,10,.04), 0 1px 1px rgba(10,10,10,.06)',
+      '--banner-bg': mono ? (dark ? '#0b0b0b' : '#f5f5f5') : mix(t.bg, t.accent, dark ? 0.12 : 0.1), '--banner-border': rgba(t.accent, 0.35),
+      '--shadow': 'none',
       '--glow-shadow': mono ? '0 6px 14px -4px ' + rgba(t.text, 0.25) : '0 10px 15px -3px ' + rgba(t.accent, 0.22) + ', 0 4px 6px -4px ' + rgba(t.accent, 0.12),
       '--on-accent': onColor(t.accent),
-      '--bar-bg': rgba(t.bg, 0.78), '--glow': rgba(t.accent, 0.7), '--glow0': rgba(t.accent, 0),
+      '--bar-bg': rgba(t.bg, 0.72), '--glow': rgba(t.accent, 0.7), '--glow0': rgba(t.accent, 0),
       '--hero-glow': rgba(t.accent, 0.22), '--tint': mix(t.bg, t.accent, 0.08), '--tint-line': mix(t.surface, t.accent, 0.3)
     };
     var s = document.documentElement.style;

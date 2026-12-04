@@ -86,8 +86,8 @@ function pvAttHtml(f) {
 /* PDF first page: pdf.js 4.10.38 self-hosted (vendor/pdfjs, ES module + module worker), no CDN, no eval. */
 async function pvPdfjs() {
   if (window.pdfjsLib) return window.pdfjsLib;
-  const lib = await import(new URL('vendor/pdfjs/pdf.min.mjs?v=51', location.href).href);
-  lib.GlobalWorkerOptions.workerSrc = new URL('vendor/pdfjs/pdf.worker.min.mjs?v=51', location.href).href;
+  const lib = await import(new URL('vendor/pdfjs/pdf.min.mjs?v=52', location.href).href);
+  lib.GlobalWorkerOptions.workerSrc = new URL('vendor/pdfjs/pdf.worker.min.mjs?v=52', location.href).href;
   return (window.pdfjsLib = lib);
 }
 /* after render: text + PDF previews */

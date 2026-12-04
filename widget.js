@@ -57,7 +57,7 @@ async function wgDisable() {
 /* fetch a script once and keep it (o.script), so a later copy can run synchronously inside the tap */
 const wgGet = (o, url) => o.p || (o.p = fetch(url, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
   .then(t => (o.script = t), e => { o.p = null; throw e; }));
-const wgFetchScript = () => wgGet(WG, WG.SCRIPT_URL + '?v=51');
+const wgFetchScript = () => wgGet(WG, WG.SCRIPT_URL + '?v=52');
 const wgFill = (src, key) => src.replace(/const DEVICE_KEY = "[^"]*";/, `const DEVICE_KEY = "${key}";`);
 /* ---------- Tasks widget options (configurator) ---------- */
 const WGO_KEY = 'thp-widget-opts-v1';
