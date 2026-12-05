@@ -147,7 +147,7 @@ const membersBody = fs.existsSync(MEMBERS_APP) ? (() => { const s = fs.readFileS
       /* tab Voorbeeld */
       await ev(g, () => document.querySelector('[data-lm=tab][data-t=pv]').click()); await W(350);
       ok(await ev(g, () => !!document.querySelector('.lm-pv .lmp-h1') && document.querySelector('.lm-pv').offsetParent && !document.querySelector('.lm-form').offsetParent), 'tab Voorbeeld toont alleen de lezer');
-      ok(await ev(g, () => [...document.querySelectorAll('.lm-pv .lmp-task .lmp-qs li')].length === 3 && document.querySelector('.lm-pv .lmp-task').open && document.querySelector('.lm-pv .lmp-lq')), 'voorbeeld: quote, Jouw opdracht open met 3 vragen');
+      ok(await ev(g, () => [...document.querySelectorAll('.lm-pv .lmp-task .lmp-qs li')].length === 3 && document.querySelector('.lm-pv .lmp-task h2.lmp-h') && document.querySelector('.lm-pv .lmp-lq')), 'voorbeeld: quote, Jouw opdracht open met 3 vragen');
       await shot('voorbeeld');
       await ev(g, () => window.scrollTo(0, document.body.scrollHeight)); await W(200); if (theme === 'light') await shot('voorbeeld-eind');
       await ev(g, () => document.querySelector('[data-lm=tab][data-t=edit]').click()); await W(300);
@@ -222,7 +222,7 @@ const membersBody = fs.existsSync(MEMBERS_APP) ? (() => { const s = fs.readFileS
       const R = await ev(g, (bodies, mb) => {
         const out = { rt: [], kinds: {}, par: [], parN: 0 }; let lessonBody = null;
         if (mb) { try { lessonBody = new Function('esc', 'ic', mb + '\nreturn lessonBody;')(esc, () => ''); } catch (e) { out.parErr = e.message; } }
-        const MAP = { ln: 'lmp-ln', list: 'lmp-list', 'ws-list': 'lmp-wsl', li: 'lmp-li', ws: 'lmp-ws', 'li-ic': 'lmp-ic', 'li-tx': 'lmp-tx', 'ws-a': 'lmp-wsa', mute: 'lmp-mute', 'lq-qs': 'lmp-qs', lq: 'lmp-lq', ls: 'lmp-ls', 'ls-task': 'lmp-task', 'ls-wb': 'lmp-wb', 'ls-b': 'lmp-b' };
+        const MAP = { ln: 'lmp-ln', list: 'lmp-list', 'ws-list': 'lmp-wsl', li: 'lmp-li', ws: 'lmp-ws', 'li-ic': 'lmp-ic', 'li-tx': 'lmp-tx', 'ws-a': 'lmp-wsa', mute: 'lmp-mute', 'lq-qs': 'lmp-qs', lq: 'lmp-lq', ls: 'lmp-ls', 'ls-h': 'lmp-h', 'ls-task': 'lmp-task', 'ls-wb': 'lmp-wb', 'ls-b': 'lmp-b' };
         const normM = h => h.replace(/<svg[^]*?<\/svg>/g, '').replace(/ href="/g, ' data-lmp="').replace(/class="([^"]*)"/g, (m, c) => `class="${c.split(' ').filter(Boolean).map(x => MAP[x] || x).join(' ')}"`);
         const normL = h => h.replace(/<svg[^]*?<\/svg>/g, '').replace(/class="([^"]*)"/g, (m, c) => `class="${c.split(' ').filter(Boolean).join(' ')}"`);
         /* inhoud blijft: elke regel (zonder kop en lijstteken) komt terug; tweede keer parse/schrijf verandert niets; geen aparte toolkop */

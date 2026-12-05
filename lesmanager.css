@@ -58,15 +58,12 @@ select.lm-in:disabled{opacity:.45}
 .lmp-bar{display:block;height:6px;border-radius:99px;background:var(--panel2);margin-top:6px;overflow:hidden}.lmp-bar i{display:block;height:100%;background:var(--accent);border-radius:inherit}
 .lmp-rdbar{height:3px;margin:8px 0 12px}
 .lmp-h1{font-family:var(--display);font-weight:600;font-size:26px;line-height:1.15;margin:2px 0 14px;letter-spacing:-.01em}
-.lmp-lesson{font-size:16px;line-height:1.65;margin:4px 0 20px}.lmp-lesson p{margin:0 0 14px}
+.lmp-lesson{font-size:15px;line-height:1.6;margin:4px 0 20px}.lmp-lesson p{margin:0 0 14px}
 .lmp-lesson ul,.lmp-lesson ol{margin:0 0 14px;padding-left:20px}.lmp-lesson li{margin:4px 0}
 .lmp-lq{margin:0 0 16px;padding:2px 0 2px 14px;border-left:3px solid var(--accent);font-family:var(--display);font-weight:600;font-size:20px;line-height:1.3}
-.lmp-ls{border-top:1px solid var(--line)}.lmp-ls:last-child{border-bottom:1px solid var(--line)}
-.lmp-ls summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;cursor:pointer;list-style:none;font-weight:800;font-size:15px}
-.lmp-ls summary::-webkit-details-marker{display:none}.lmp-ls summary .ic{width:20px;height:20px;transition:transform .2s;color:var(--mute)}.lmp-ls[open] summary .ic{transform:rotate(90deg)}
+.lmp-ls{margin:22px 0 0}.lmp-h{font-family:var(--display);font-weight:600;font-size:18px;line-height:1.25;letter-spacing:-.01em;margin:0 0 8px}
 .lmp-b{padding:0 0 6px}
-.lmp-task{margin:14px 0 0;padding:4px 16px 10px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}.lmp-task:last-child{border-bottom:1px solid var(--line)}
-.lmp-task summary{font-family:var(--display);font-weight:600;font-size:18px}
+.lmp-task{margin:22px 0 0;padding:14px 16px 10px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
 .lmp-qs{list-style:none;padding:0!important;counter-reset:q}.lmp-qs li{counter-increment:q;display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);margin:0}
 .lmp-qs li:first-child{border-top:0}.lmp-qs li::before{content:counter(q);display:grid;place-items:center;width:26px;height:26px;flex:none;border-radius:50%;background:var(--accent);color:var(--on-accent);font-size:13px;font-weight:800}
 .lmp-list{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}

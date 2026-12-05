@@ -115,7 +115,7 @@ function lmBody(src) {
       if ((m = s.match(/^[-*]\s+(.+)$/)) || (m = s.match(/^\d+[.)]\s+(.+)$/))) { flushP(); const t = /^\d/.test(s) ? 'ol' : 'ul'; if (!list || list.t !== t) { flushL(); list = { t, i: [] }; } list.i.push(m[1]); return; }
       flushL(); para.push(s); });
     flushP(); flushL(); return out.join(''); };
-  return blocks(head) + secs.map((s, i) => { const task = /^jouw opdracht/i.test(s.t), wb = /^werkblad/i.test(s.t); return `<details class="lmp-ls${task ? ' lmp-task' : ''}${wb ? ' lmp-wb' : ''}"${task || wb || i === 0 ? ' open' : ''}><summary><span>${esc(s.t)}</span>${ic('chev')}</summary><div class="lmp-b">${blocks(s.l)}</div></details>`; }).join('');
+  return blocks(head) + secs.map((s, i) => { const task = /^jouw opdracht/i.test(s.t), wb = /^werkblad/i.test(s.t); return `<section class="lmp-ls${task ? ' lmp-task' : ''}${wb ? ' lmp-wb' : ''}"><h2 class="lmp-h">${esc(s.t)}</h2><div class="lmp-b">${blocks(s.l)}</div></section>`; }).join('');
 }
 function lmPreview(c, l, d) {
   const ls = lmLessons(c.id).filter(x => x.id === l.id || !lmArch(x)), i = Math.max(0, ls.findIndex(x => x.id === l.id)), n = ls.length || 1, at = l._new ? n + 1 : i + 1, tot = l._new ? n + 1 : n, pc = Math.round(at / tot * 100);

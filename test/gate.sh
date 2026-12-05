@@ -35,6 +35,7 @@ NODE_PATH=/workspace/thp/node_modules timeout 120 node "$ROOT"/test/edge-strip.j
 node "$ROOT"/test/lesmanager.js "$ROOT" $T/lm >$T/lesmanager.txt 2>&1 && ok "lesmanager ($(tail -1 $T/lesmanager.txt))" || { ko lesmanager; grep -E "✗|Error" $T/lesmanager.txt | head -5; }
 node "$ROOT"/test/events-test.js "$ROOT" >$T/events.txt 2>&1 && ok "events ($(tail -1 $T/events.txt))" || { ko events; grep -E '✗|Error' $T/events.txt | head -5; }
 node "$ROOT"/test/nosymbols-test.js "$ROOT" >$T/nosym.txt 2>&1 && ok "geen middot of pijl in schermen" || { ko nosymbols; tail -8 $T/nosym.txt; }
+node "$ROOT"/test/lessons-live-test.js >$T/lesslive.txt 2>&1 && ok "14 live lessen in voorbeeld ($(tail -1 $T/lesslive.txt))" || { ko lessons-live; tail -5 $T/lesslive.txt; }
 timeout 150 node "$ROOT"/test/website.js "$URL" $T >$T/website.txt 2>&1; grep -q '"errs": \[\]' $T/website.txt && ok "website + Apply Now (applications)" || { ko "website + Apply Now"; grep ASSERT $T/website.txt | head -5; }
 NODE_PATH=/tmp/pwt/node_modules node "$ROOT"/test/apparel.js "$URL" >$T/apparel.txt 2>&1; grep -q '"errs": \[\]' $T/apparel.txt && ok "apparel (geen leerpijler)" || { ko apparel; grep ASSERT $T/apparel.txt | head -5; }
 node "$ROOT"/test/docs-folders.js "$URL" >$T/docs-folders.txt 2>&1 && ok "docs folders" || { ko "docs folders"; tail -8 $T/docs-folders.txt; }
