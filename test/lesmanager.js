@@ -94,7 +94,7 @@ const membersBody = fs.existsSync(MEMBERS_APP) ? (() => { const s = fs.readFileS
       /* course → modules */
       await ev(g, () => document.querySelector('.lm-row').click()); await g.waitForSelector('[data-lm=sort]'); await W(300);
       const mods = await ev(g, () => [...document.querySelectorAll('.lm-list .lm-row')].map(r => r.innerText.replace(/\s+/g, ' ').trim()));
-      ok(mods.length === 3 && /^Dag 1 1 les · 3 voltooid CONCEPT$/i.test(mods[0]), 'modules: rijen met lessen, voltooid en status (' + mods[0] + ')');
+      ok(mods.length === 3 && /^Dag 1 1 les, 3 voltooid CONCEPT$/i.test(mods[0]), 'modules: rijen met lessen, voltooid en status (' + mods[0] + ')');
       ok(/Intro Protocol/.test(await txt(g, '#app h1')) && /Lesmanager/.test(await txt(g, '.app-back')), 'course: titel en terug naar Lesmanager');
       await shot('course');
       /* volgorde: module 2 omhoog → sort 1..n opnieuw */
