@@ -18,7 +18,7 @@ async function coLoad(force) {
   CO.busy = 1;
   try {
     CO.list = await THP_SB.rest('courses?select=id,slug,title,description,cover_url,pillar,min_role,min_membership,published,sort,updated_at&order=sort.asc,title.asc');
-    const ls = await THP_SB.rest('course_lessons?select=id,course_id,module,title,body,video_url,file_path,duration_min,sort,published,updated_at&order=sort.asc,title.asc');
+    const ls = await THP_SB.rest('course_lessons?select=id,course_id,module,title,body,file_path,duration_min,sort,published,updated_at&order=sort.asc,title.asc');
     CO.lessons = {}; ls.forEach(l => (CO.lessons[l.course_id] = CO.lessons[l.course_id] || []).push(l)); CO.err = ''; coCacheW();
   } catch (e) { CO.err = e.message; CO.list = CO.list || []; }
   CO.busy = 0; render();
@@ -54,7 +54,7 @@ function coCourseView(c) {
     `<div class="bk-meta">${coBadges(c)}${c.pillar ? `<span class="hint">${esc(c.pillar)}</span>` : ''}<span class="hint">${esc(c.slug || '')}</span></div>` +
     (c.description ? `<section class="card card-pad co-desc">${esc(c.description)}</section>` : '') +
     (!ls.length ? `<div class="card card-pad"><div class="empty">Nog geen lessen</div></div>` : mods.map(([m, list]) => `<div class="hub-sec"><span>${esc(m || 'Lessen')}</span><small>${list.length}</small></div>
-      <section class="set-list co-list">${list.map(l => { const i = ls.indexOf(l); return `<div class="set-row co-les"><a class="set-l" href="#/academy/courses/${esc(c.id)}/${esc(l.id)}"><b>${esc(l.title)}</b><small>${[l.duration_min ? l.duration_min + ' min' : '', l.file_path ? coKind(l.file_path) : '', l.video_url ? 'video' : ''].filter(Boolean).join(' · ') || '—'}</small></a>
+      <section class="set-list co-list">${list.map(l => { const i = ls.indexOf(l); return `<div class="set-row co-les"><a class="set-l" href="#/academy/courses/${esc(c.id)}/${esc(l.id)}"><b>${esc(l.title)}</b><small>${[l.file_path ? (coKind(l.file_path) === 'video' ? 'bestand' : coKind(l.file_path)) : ''].filter(Boolean).join(' · ') || '—'}</small></a>
         <span class="set-v">${l.published ? '' : badge('Concept')}<button type="button" class="icon-btn sm" data-co="up" data-id="${esc(l.id)}" aria-label="Omhoog"${i ? '' : ' disabled'}>${ic('up')}</button><button type="button" class="icon-btn sm" data-co="down" data-id="${esc(l.id)}" aria-label="Omlaag"${i < ls.length - 1 ? '' : ' disabled'}>${ic('down2')}</button></span></div>`; }).join('')}</section>`).join(''));
 }
 function coFileBox(path, pending) {
@@ -70,14 +70,14 @@ function coLessonForm(c, l) {
       <label class="au-f"><span>Minuten</span><input name="duration_min" type="number" min="0" max="999" value="${esc(l.duration_min ?? '')}"></label>
       <label class="au-f"><span>Volgorde</span><input name="sort" type="number" value="${esc(l.sort ?? (coLess(c.id).length + 1) * 10)}"></label></div>
     <label class="au-f"><span>Tekst (markdown)</span><textarea name="body" rows="8">${esc(l.body || '')}</textarea></label>
-    <label class="au-f"><span>Video-URL</span><input name="video_url" type="url" value="${esc(l.video_url || '')}" placeholder="https://"></label>
     <div class="au-f"><span>Bestand · course-media</span>${coFileBox(fp, !!CO.pend)}<div class="co-up" id="coUp"></div>
       <label class="btn-outline sm co-pick">${ic('upload')} ${fp ? 'Vervangen' : 'Uploaden'}<input type="file" id="coFile" hidden></label></div>
     <label class="set-row co-sw"><span class="set-l">Gepubliceerd</span><span class="switch"><input type="checkbox" name="published"${l.published ? ' checked' : ''} aria-label="Gepubliceerd"><i></i></span></label>
     <p class="ld-msg err">${esc(CO.msg)}</p>
     <div class="form-acts">${n ? '' : `<button type="button" class="btn-outline danger" data-co="del-lesson" data-id="${esc(l.id)}">${ic('trash')}</button>`}<span class="spacer"></span><button type="button" class="btn-outline" data-co="cancel-lesson">Annuleren</button><button class="btn-primary">${ic('check')} Opslaan</button></div></form>`;
 }
-/* ---- admin-only video scripts (course_lesson_scripts: lesson_id + version), never copied into course_lessons.body ---- */
+/* ---- verborgen: THP Academy is tekst zonder video; scriptpaneel wordt niet meer getoond (data blijft in course_lesson_scripts) ----
+   admin-only video scripts (course_lesson_scripts: lesson_id + version), never copied into course_lessons.body ---- */
 async function coScripts(lid, force) {
   if (CO.scripts[lid] && !force) return;
   CO.scripts[lid] = CO.scripts[lid] || null;
@@ -106,12 +106,9 @@ function coScriptPanel(l) {
 }
 function coLessonView(c, l) {
   const md = typeof mdToHtml === 'function' ? mdToHtml(String(l.body || '')) : `<p>${esc(l.body || '')}</p>`, safe = typeof docSanitize === 'function' ? docSanitize(md) : md;
-  const vurl = /^https:\/\//.test(l.video_url || '') ? l.video_url : '';
   return coHead(l.title, `<a class="icon-btn" href="#/academy/courses/${esc(c.id)}/${esc(l.id)}/edit" aria-label="Les bewerken">${ic('edit')}</a>`) +
-    `<div class="bk-meta">${l.published ? badge('Gepubliceerd', 'white') : badge('Concept')}${l.module ? `<span class="hint">${esc(l.module)}</span>` : ''}${l.duration_min ? `<span class="hint">${esc(l.duration_min)} min</span>` : ''}</div>
+    `<div class="bk-meta">${l.published ? badge('Gepubliceerd', 'white') : badge('Concept')}${l.module ? `<span class="hint">${esc(l.module)}</span>` : ''}</div>
     ${l.body ? `<section class="card card-pad doc-body">${safe}</section>` : ''}
-    ${vurl ? `<section class="card card-pad"><a class="btn-outline" href="${esc(vurl)}" target="_blank" rel="noopener noreferrer">${ic('play')} Video openen</a></section>` : ''}
-    ${coScriptPanel(l)}
     ${l.file_path ? `<section class="card card-pad">${coFileBox(l.file_path).replace(/<button type="button" class="icon-btn sm" data-co="file-clear"[^]*?<\/button>/, '')}</section>` : ''}`;
 }
 function viewCourses() {
@@ -144,7 +141,7 @@ async function coOpen(path) {
   box.innerHTML = '<div class="hint">Laden…</div>';
   try {
     const url = await coStore().signedUrl(path, 3600), k = coKind(path), u = esc(url);
-    box.innerHTML = k === 'img' ? `<img src="${u}" alt="">` : k === 'video' ? `<video src="${u}" controls playsinline preload="metadata"></video>` : k === 'audio' ? `<audio src="${u}" controls></audio>` : k === 'pdf' ? `<iframe src="${u}" title="PDF"></iframe>` : `<a class="btn-outline" href="${u}" target="_blank" rel="noopener noreferrer">${ic('dl')} Downloaden</a>`;
+    box.innerHTML = k === 'img' ? `<img src="${u}" alt="">` : k === 'audio' ? `<audio src="${u}" controls></audio>` : k === 'pdf' ? `<iframe src="${u}" title="PDF"></iframe>` : `<a class="btn-outline" href="${u}" target="_blank" rel="noopener noreferrer">${ic('dl')} Downloaden</a>`;
   } catch (e) { box.innerHTML = `<p class="au-err">${esc(e.message)}</p>`; }
 }
 document.addEventListener('click', async e => {
@@ -227,9 +224,8 @@ document.addEventListener('submit', async e => {
     } else {
       const cid = f.dataset.cid, id = f.dataset.id, isNew = /\/new$/.test(location.hash), old = coLess(cid).find(x => x.id === id);
       const fp = CO.pend ? CO.pend.path : CO.pend === '' ? null : old ? old.file_path : null;
-      const body = { course_id: cid, title: f.title.value.trim(), module: f.module.value.trim() || null, body: f.body.value || null, video_url: f.video_url.value.trim() || null,
+      const body = { course_id: cid, title: f.title.value.trim(), module: f.module.value.trim() || null, body: f.body.value || null,
         file_path: fp, duration_min: num(f.duration_min.value), sort: num(f.sort.value) ?? 0, published: f.published.checked };
-      if (body.video_url && !/^https:\/\//.test(body.video_url)) throw new Error('Video-URL moet met https:// beginnen.');
       const out = isNew ? await THP_SB.rest('course_lessons', { method: 'POST', body: { id, ...body }, prefer: 'return=representation' }) : await THP_SB.rest('course_lessons?id=eq.' + id, { method: 'PATCH', body, prefer: 'return=representation' });
       if (!out || !out[0]) throw new Error('Niet opgeslagen (geen schrijfrechten?)');
       const replaced = old && old.file_path && old.file_path !== fp ? old.file_path : null;

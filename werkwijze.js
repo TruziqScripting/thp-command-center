@@ -91,10 +91,10 @@ const WW_SECTIONS = () => [
     '<b>THP Academy → Courses</b>: alle courses van het ledenplatform, ook concepten. Namen en teksten komen uit de database (bijv. Intro Protocol, The Pulse Within, THP Experience).',
     'Course: titel, slug, beschrijving, cover-URL, pijler, minimale rol en lidmaatschap (free/paid), volgorde en <b>Gepubliceerd</b>. Een course met lessen kan pas weg als de lessen weg zijn.',
     'Modules en volgorde volgen de Notion-structuur zoals die is geïmporteerd: de module van elke les en de volgorde in de database. Een nieuwe module ontstaat door hem bij een les in te vullen.',
-    'Les: module (groepeert lessen), titel, tekst (markdown), video-URL, minuten, volgorde, bestand en <b>Gepubliceerd</b>. Volgorde wijzig je ook met de pijltjes in de lijst.',
+    'Les: module (groepeert lessen), titel, tekst (markdown), minuten, volgorde, bestand en <b>Gepubliceerd</b>. THP Academy is tekst, zonder video. Links in de tekst: [tekst](#/route) of [tekst](https://...); in de Lesmanager met de knop <b>Link</b>. Volgorde wijzig je ook met de pijltjes in de lijst.',
     'Bestanden staan privé in <b>course-media</b> en openen via een tijdelijke link. Leden zien een bestand alleen als het bij een gepubliceerde les hoort die ze mogen zien.',
     'Een bestand vervangen of loskoppelen verwijdert het oude bestand pas na Opslaan; Annuleren ruimt een net geüpload bestand op.',
-    '<b>Videoscript</b> (onder een les, alleen admin): versies V1, V2, … met titel, script en notities. Kies een versie om te lezen, <b>Bewerk</b> om te wijzigen of <b>Nieuwe versie</b>. Scripts staan los van de lestekst en zijn nooit zichtbaar voor leden.']) },
+    'Lessen zijn tekst met links naar onderdelen van de ledenapp, zoals Kader, pijlers, tools en andere lessen. Leden lezen een les in de ledenapp; vorige en volgende les staan onderaan.']) },
   { id: 'ecosystem', icon: 'layers', title: 'Ecosystem: Ledenapp & widgets', body: WW_UL([
     '<b>Ecosystem</b> op Home bundelt de ledenapp en de widgets. De ledenapp blijft op zijn eigen adres (/thp-members/); hier open je hem, zie je de live versie en ga je naar het beheer.',
     '<b>Ledenapp</b>: <b>Open ledenapp</b> opent de app in een nieuw tabblad. Daaronder de cijfers (leden, betaald, actief en nieuw in 7 dagen) en Beheer: Leden, Feed, Moderatie, Verzoeken, Pushbericht en Courses. <b>Content</b> telt THP Daily, Quotes en Insights per status (concept, goedgekeurd, gepubliceerd).',

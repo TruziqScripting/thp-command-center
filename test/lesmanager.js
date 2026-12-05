@@ -20,7 +20,7 @@ const TH = { light: { accent: '#000000', bg: '#ffffff', surface: '#f2f2f2', text
 let clock = Date.parse('2026-11-30T21:00:00Z'); const ts = () => new Date(clock += 1000).toISOString().replace('Z', '+00:00');
 function freshDb() {
   const cs = [['c1', 'intro-protocol', 'Intro Protocol'], ['c2', 'the-pulse-within', 'The Pulse Within'], ['c3', 'thp-experience', 'THP Experience']].map(([id, slug, title], i) => ({ id, slug, title, published: false, sort: i + 1, updated_at: ts() }));
-  const cnt = {}; const ls = FX.lessons.map((l, i) => { const c = cs.find(x => x.title === l.course); cnt[c.id] = (cnt[c.id] || 0) + 1; return { id: 'l' + (i + 1), course_id: c.id, module: l.module, title: l.title, body: l.body, video_url: null, duration_min: i === 0 ? 12 : null, sort: cnt[c.id], published: false, updated_at: ts() }; });
+  const cnt = {}; const ls = FX.lessons.map((l, i) => { const c = cs.find(x => x.title === l.course); cnt[c.id] = (cnt[c.id] || 0) + 1; return { id: 'l' + (i + 1), course_id: c.id, module: l.module, title: l.title, body: l.body, video_url: i === 0 ? 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' : null, duration_min: i === 0 ? 12 : null, sort: cnt[c.id], published: false, updated_at: ts() }; });
   return { courses: cs, course_lessons: ls,
     course_lesson_scripts: [{ id: 's1', lesson_id: 'l1', version: 'V1', title: 'Introvideo founder', script: 'Welkom. Ik ben blij dat je er bent.', notes: null, created_at: ts(), updated_at: ts() }, { id: 's2', lesson_id: 'l1', version: 'V2', title: 'Introvideo kort', script: 'Welkom bij THP.', notes: 'Korte versie', created_at: ts(), updated_at: ts() }],
     course_progress: [{ lesson_id: 'l1' }, { lesson_id: 'l1' }, { lesson_id: 'l1' }, { lesson_id: 'l2' }] };
@@ -112,7 +112,7 @@ const membersBody = fs.existsSync(MEMBERS_APP) ? (() => { const s = fs.readFileS
       /* module → lessen */
       await ev(g, () => document.querySelector('.lm-list .lm-row').click()); await g.waitForSelector('a[aria-label="Nieuwe les"]'); await W(300);
       const les = await ev(g, () => [...document.querySelectorAll('.lm-list .lm-row')].map(r => r.innerText.replace(/\s+/g, ' ').trim()));
-      ok(les.length === 1 && /^Welkom bij THP 12 min · 3 voltooid CONCEPT$/i.test(les[0]), 'module: lesrij met duur, voltooid en status (' + les[0] + ')');
+      ok(les.length === 1 && /^Welkom bij THP 3 voltooid CONCEPT$/i.test(les[0]), 'module: lesrij met voltooid en status, zonder minuten (' + les[0] + ')');
       await shot('module');
       /* editor */
       await ev(g, () => document.querySelector('.lm-list .lm-row').click()); await g.waitForSelector('[data-lmf=title]'); await W(400);
@@ -151,13 +151,24 @@ const membersBody = fs.existsSync(MEMBERS_APP) ? (() => { const s = fs.readFileS
       await shot('voorbeeld');
       await ev(g, () => window.scrollTo(0, document.body.scrollHeight)); await W(200); if (theme === 'light') await shot('voorbeeld-eind');
       await ev(g, () => document.querySelector('[data-lm=tab][data-t=edit]').click()); await W(300);
+      /* tekst-Academy: geen videoveld of videovoorbeeld, ook als de les nog een video_url in de DB heeft */
+      ok(await ev(g, () => !document.querySelector('[data-lmf=video_url], .lmp-vid, .lm-pv iframe, .lm-pv video') && !/video/i.test([...document.querySelectorAll('.lm-f > span')].map(x => x.textContent).join(' '))), 'geen videoveld en geen videovoorbeeld');
+      /* link invoegen: selectie in de intro wordt [tekst](#/route), voorbeeld toont de link */
+      await ev(g, () => { const t = document.querySelector('[data-lmf=intro]'); t.focus(); t.setSelectionRange(0, 7); });
+      await g.click('[data-lm=link]'); await W(400); await g.waitForSelector('dialog.ui-dlg[open] .ui-in', { timeout: 8000 }); await g.type('dialog.ui-dlg[open] .ui-in', '#/lifestyle/quotes'); await dlg(g, true); await W(400);
+      ok(await ev(g, () => document.querySelector('[data-lmf=intro]').value.startsWith('[Vandaag](#/lifestyle/quotes) maak je')), 'link invoegen: selectie wordt [Vandaag](#/lifestyle/quotes)');
+      ok(await ev(g, () => [...document.querySelectorAll('.lm-pv .lmp-ln')].some(a => a.dataset.lmp === '#/lifestyle/quotes' && a.textContent === 'Vandaag')), 'voorbeeld: link in de tekst');
+      await ev(g, () => { const t = document.querySelector('[data-lmf=intro]'); t.focus(); t.setSelectionRange(0, 0); });
+      await g.click('[data-lm=link]'); await W(400); await g.waitForSelector('dialog.ui-dlg[open] .ui-in', { timeout: 8000 }); await g.type('dialog.ui-dlg[open] .ui-in', 'javascript:alert(1)'); await dlg(g, true); const bad = await dlg(g, true);
+      ok(/#\/|https/.test(bad) && !/javascript/.test(await ev(g, () => document.querySelector('[data-lmf=intro]').value)), 'link invoegen: alleen #/ of https');
+      ok(await ev(g, () => [...document.querySelectorAll('[data-lm=link]')].every(b => b.getBoundingClientRect().height >= 44)), 'knop Link 44px');
       /* verlaat-bewaking */
       await ev(g, () => document.querySelector('.app-back').click()); const gt = await dlg(g, false);
       ok(/Niet opgeslagen/.test(gt) && /\/l\/l1$/.test(await ev(g, () => location.hash)), 'weggaan met wijzigingen: dialoog, Blijven houdt de editor');
       /* opslaan als concept */
       WR.length = 0; await ev(g, () => document.querySelector('[data-lm=save]').click()); await W(800);
       const w1 = WR[0] || {};
-      ok(w1.m === 'PATCH' && /id=eq\.l1/.test(w1.q) && /updated_at=eq\./.test(w1.q) && !('published' in w1.body) && w1.body.title === 'Welkom bij Project THP', 'opslaan als concept: PATCH met conflictbewaking, status ongewijzigd');
+      ok(w1.m === 'PATCH' && /id=eq\.l1/.test(w1.q) && /updated_at=eq\./.test(w1.q) && !('published' in w1.body) && w1.body.title === 'Welkom bij Project THP' && !('video_url' in w1.body) && /^\[Vandaag\]\(#\/lifestyle\/quotes\) maak je/m.test(w1.body.body || ''), 'opslaan als concept: PATCH met conflictbewaking, status ongewijzigd, geen video_url, link in de tekst');
       const saved = DB.course_lessons.find(l => l.id === 'l1').body;
       ok(/## Jouw opdracht\n\n[^#]*3\. Wat neem je mee naar morgen\?\n\n- Notes: #\/a\/notes, voor vraag 1 en 2\n- Shock Breakdown Template: #\/academy\/shock, voor vraag 2$/.test(saved) && !/werkblad/i.test(saved.replace(/welkomstblad/gi, '')), 'lestekst: tools onder de vragen in Jouw opdracht, geen aparte toolkop');
       ok(await ev(g, () => localStorage.getItem('thp-lm-d:l1') === null) && !/Niet opgeslagen/.test(await txt(g, '[data-lm-state]')), 'na opslaan: lokaal concept weg, status Opgeslagen');
@@ -189,20 +200,11 @@ const membersBody = fs.existsSync(MEMBERS_APP) ? (() => { const s = fs.readFileS
       const before = await ev(g, () => document.querySelectorAll('.lm-sec[data-sec]').length);
       await ev(g, () => document.querySelector('[data-lm=sdel][data-i="3"]').click()); const sd = await dlg(g, false);
       ok(/In één zin/.test(sd) && (await ev(g, () => document.querySelectorAll('.lm-sec[data-sec]').length)) === before, 'sectie verwijderen: dialoog, Annuleren houdt de sectie');
-      /* scripts */
-      await ev(g, () => document.querySelector('[data-lm=tab][data-t=script]').click()); await g.waitForSelector('[data-lms=script]'); await W(300);
-      const chips = await ev(g, () => [...document.querySelectorAll('.lm-chips .chip')].map(c => c.innerText.trim()));
-      ok(chips.join('|') === 'Introvideo founder|Introvideo kort|Nieuw' && (await ev(g, () => document.querySelector('[data-lms=script]').value)) === 'Welkom bij THP.', 'scripts: per titel, nieuwste open');
-      ok(NOVER(await visibleText(g)), 'scripts: geen versie zichtbaar');
-      await shot('script');
-      WR.length = 0; await type(g, '[data-lms=script]', 'Welkom bij THP. Fijn dat je er bent.'); await ev(g, () => document.querySelector('[data-lm=ssave]').click()); await W(600);
-      ok(WR[0] && WR[0].m === 'PATCH' && /id=eq\.s2/.test(WR[0].q) && DB.course_lesson_scripts.find(s => s.id === 's2').script === 'Welkom bij THP. Fijn dat je er bent.', 'script opslaan: PATCH');
-      await ev(g, () => document.querySelector('[data-lm=snew]').click()); await W(300); await type(g, '[data-lms=title]', 'Outro'); await type(g, '[data-lms=script]', 'Tot morgen.');
-      WR.length = 0; await ev(g, () => document.querySelector('[data-lm=ssave]').click()); await W(600);
-      ok(WR[0] && WR[0].m === 'POST' && WR[0].body.version === 'V3' && WR[0].body.lesson_id === 'l1', 'nieuw script: POST, versie automatisch');
-      /* verlaat-bewaking ook voor scripts */
-      await type(g, '[data-lms=notes]', 'x'); await ev(g, () => document.querySelector('.app-back').click()); const st = await dlg(g, true); await W(500);
-      ok(/Niet opgeslagen/.test(st) && /\/m\//.test(await ev(g, () => location.hash)), 'script met wijzigingen: dialoog, Verlaten gaat terug naar de module');
+      /* geen Script-tab meer (tekst-Academy zonder video) */
+      ok(!(await ev(g, () => document.querySelector('[data-lm=tab][data-t=script]'))) && (await ev(g, () => [...document.querySelectorAll('[data-lm=tab]')].map(b => b.textContent).join('|'))) === 'Bewerken|Voorbeeld', 'geen Script-tab: alleen Bewerken en Voorbeeld');
+      ok(!/\d+ min\b/.test(await visibleText(g)), 'geen minuten zichtbaar');
+      await ev(g, () => document.querySelector('.app-back').click()); await W(300); if (await ev(g, () => !!document.querySelector('dialog.ui-dlg[open]'))) await dlg(g, true);
+      await g.waitForSelector('a[aria-label="Nieuwe les"]', { timeout: 8000 });
       /* nieuwe les */
       await ev(g, () => document.querySelector('a[aria-label="Nieuwe les"]').click()); await g.waitForSelector('[data-lmf=title]'); await W(300);
       await type(g, '[data-lmf=title]', '<img src=x onerror=alert(1)>');
@@ -220,7 +222,7 @@ const membersBody = fs.existsSync(MEMBERS_APP) ? (() => { const s = fs.readFileS
       const R = await ev(g, (bodies, mb) => {
         const out = { rt: [], kinds: {}, par: [], parN: 0 }; let lessonBody = null;
         if (mb) { try { lessonBody = new Function('esc', 'ic', mb + '\nreturn lessonBody;')(esc, () => ''); } catch (e) { out.parErr = e.message; } }
-        const MAP = { list: 'lmp-list', 'ws-list': 'lmp-wsl', li: 'lmp-li', ws: 'lmp-ws', 'li-ic': 'lmp-ic', 'li-tx': 'lmp-tx', 'ws-a': 'lmp-wsa', mute: 'lmp-mute', 'lq-qs': 'lmp-qs', lq: 'lmp-lq', ls: 'lmp-ls', 'ls-task': 'lmp-task', 'ls-wb': 'lmp-wb', 'ls-b': 'lmp-b' };
+        const MAP = { ln: 'lmp-ln', list: 'lmp-list', 'ws-list': 'lmp-wsl', li: 'lmp-li', ws: 'lmp-ws', 'li-ic': 'lmp-ic', 'li-tx': 'lmp-tx', 'ws-a': 'lmp-wsa', mute: 'lmp-mute', 'lq-qs': 'lmp-qs', lq: 'lmp-lq', ls: 'lmp-ls', 'ls-task': 'lmp-task', 'ls-wb': 'lmp-wb', 'ls-b': 'lmp-b' };
         const normM = h => h.replace(/<svg[^]*?<\/svg>/g, '').replace(/ href="/g, ' data-lmp="').replace(/class="([^"]*)"/g, (m, c) => `class="${c.split(' ').filter(Boolean).map(x => MAP[x] || x).join(' ')}"`);
         const normL = h => h.replace(/<svg[^]*?<\/svg>/g, '').replace(/class="([^"]*)"/g, (m, c) => `class="${c.split(' ').filter(Boolean).join(' ')}"`);
         /* inhoud blijft: elke regel (zonder kop en lijstteken) komt terug; tweede keer parse/schrijf verandert niets; geen aparte toolkop */
@@ -236,6 +238,11 @@ const membersBody = fs.existsSync(MEMBERS_APP) ? (() => { const s = fs.readFileS
         const nb = '## Jouw opdracht\n\n1. a\n2. b\n\n- Notes: #/a/notes, voor vragen 1 en 2\n- To do: #/a/todo, om je actie te plannen';
         check(nb, 'vragen:'); if ((lmBody(nb).match(/lmp-li lmp-ws/g) || []).length !== 2 || !/Vragen 1 en 2/.test(lmBody(nb)) || !/Om je actie te plannen/.test(lmBody(nb))) out.rt.push('vragen: geen 2 toolrijen met label');
         if (lessonBody && normM(lessonBody(nb)) !== normL(lmBody(nb))) out.par.push('vragen');
+        /* links in lestekst: [label](#/route) en https, gelijk aan de ledenapp; javascript:, http en HTML blijven tekst */
+        const lb = '> Zie [Daily Pulse](#/lifestyle/quotes)\n\nLees [Week 2](#/academy/courses/the-pulse-within/abc-1) en [site](https://truziqscripting.github.io/thp-website/).\n[x](javascript:alert(1)) [y](http://x.nl) [<b>z</b>](#/home)\n\n## Jouw opdracht\n\n1. Open [Notes](#/a/notes)\n\n- Notes: #/a/notes, voor vraag 1';
+        check(lb, 'links:'); const lh = lmBody(lb);
+        if ((lh.match(/class="lmp-ln"/g) || []).length !== 5 || /<b>z/.test(lh) || /data-lmp="(javascript|http:)/.test(lh)) out.rt.push('links: ' + lh.slice(0, 200));
+        if (lessonBody && normM(lessonBody(lb)) !== normL(lmBody(lb))) out.par.push('links');
         return out;
       }, FX.lessons.map(l => l.body), membersBody);
       ok(!R.rt.length, `parse/schrijf: inhoud blijft, stabiel, geen aparte toolkop (${FX.lessons.length} lesteksten + randgevallen) ${R.rt.length ? JSON.stringify(R.rt) : ''}`);

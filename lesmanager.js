@@ -5,7 +5,7 @@
 'use strict';
 Object.assign(ICON, { lmnotes: '<path d="M6 3.5h8.5L19 8v11a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19V5a1.5 1.5 0 0 1 1-1.5z"/><path d="M14 3.5V8h5M8.5 12.5h7M8.5 16h5"/>',
   lmup: '<path d="m6 15 6-6 6 6"/>', lmdown: '<path d="m6 9 6 6 6-6"/>', lmx: '<path d="M6 6l12 12M18 6 6 18"/>', lmcheck: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
-  lmplay: '<path d="M8 5.5v13l10.5-6.5z"/>', lmsort: '<path d="M7 4v16M3.5 7.5 7 4l3.5 3.5M17 20V4M13.5 16.5 17 20l3.5-3.5"/>', lmmore: '<circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/>' }, ICON);
+  lmlink: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>', lmsort: '<path d="M7 4v16M3.5 7.5 7 4l3.5 3.5M17 20V4M13.5 16.5 17 20l3.5-3.5"/>', lmmore: '<circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/>' }, ICON);
 (() => { if (!document.querySelector('link[data-lm]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.lm = '1'; l.href = 'lesmanager.css' + (typeof THP_V !== 'undefined' && THP_V ? '?v=' + THP_V : ''); document.head.appendChild(l); } })();
 
 /* Bestaande tools in de ledenapp (de routes die de lezer als tikbare rij opent) */
@@ -25,7 +25,7 @@ async function lmLoad(force) {
   LM.busy = 1;
   try {
     const [c, l] = await Promise.all([THP_SB.rest('courses?select=id,slug,title,published,sort,updated_at&order=sort.asc,title.asc'),
-      THP_SB.rest('course_lessons?select=id,course_id,module,title,body,video_url,duration_min,sort,published,updated_at&order=sort.asc,title.asc')]);
+      THP_SB.rest('course_lessons?select=id,course_id,module,title,body,duration_min,sort,published,updated_at&order=sort.asc,title.asc')]);
     LM.c = c || []; LM.l = l || []; LM.err = '';
     try { localStorage.setItem(LM_CACHE, JSON.stringify({ n: LM.l.length, t: Date.now() })); } catch (e) {}
   } catch (e) { LM.err = e.message || 'Laden mislukt'; LM.c = LM.c || []; LM.l = LM.l || []; }
@@ -96,19 +96,22 @@ function lmSer(d) {
 /* zelfde werkblad-regel als WS_RE/wsNote in de ledenapp: "Naam: #/route", optioneel ", voor vraag 1", ", voor vragen 1 en 2" of een toelichting */
 const LM_WSR = /^([^:#]+?):\s*(#\/[a-z0-9][a-z0-9\/_-]*)\s*(?:[,:]\s*(.+?))?\s*\.?$/i;
 const lmWsNote = t => { const s = String(t || '').trim(), v = s.match(/^voor\s+((?:vraag|vragen|vraagen)\s+\d.*)$/i), x = v ? v[1].replace(/^vraagen/i, 'vragen') : s; return x ? x[0].toUpperCase() + x.slice(1) : ''; };
+/* links in lestekst, gelijk aan LINK_RE/inl() in de ledenapp: [label](#/route) of [label](https://...), alles ge-escaped */
+const LM_LINK = /\[([^\[\]\n]{1,160})\]\(\s*(#\/[a-z0-9][a-z0-9\/_-]*|https:\/\/[^\s()<>"'`]+)\s*\)/gi, LM_LINKU = /^(#\/[a-z0-9][a-z0-9\/_-]*|https:\/\/[^\s()<>"'`]+)$/i;
+const lmInl = t => { const s = String(t), out = []; let i = 0; s.replace(LM_LINK, (m, l, u, at) => { out.push(esc(s.slice(i, at)), u[0] === '#' ? `<a class="lmp-ln" data-lmp="${esc(u)}">${esc(l)}</a>` : `<a class="lmp-ln" data-lmp="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`); i = at + m.length; return m; }); out.push(esc(s.slice(i))); return out.join(''); };
 function lmBody(src) {
   const lines = String(src || '').replace(/\r/g, '').split('\n'), head = [], secs = []; let cur = null;
   lines.forEach(ln => { const m = ln.match(/^#{2,4}\s+(.+)$/); if (m) secs.push(cur = { t: m[1].trim(), l: [] }); else (cur ? cur.l : head).push(ln); });
   const blocks = ls => { const out = []; let list = null, para = [];
-    const flushP = () => { if (para.length) out.push(`<p>${para.map(esc).join('<br>')}</p>`); para = []; };
+    const flushP = () => { if (para.length) out.push(`<p>${para.map(lmInl).join('<br>')}</p>`); para = []; };
     const flushL = () => { if (!list) return;
       const ws = list.t === 'ul' && list.i.map(x => x.match(LM_WSR));
       if (ws && ws.every(Boolean)) out.push(`<div class="lmp-list lmp-wsl">${ws.map(w => `<a class="lmp-li lmp-ws" data-lmp="${esc(w[2])}"><span class="lmp-ic">${ic('lmnotes')}</span><span class="lmp-tx"><b>${esc(w[1].trim())}</b>${w[3] ? `<small>${esc(lmWsNote(w[3]))}</small>` : ''}</span>${ic('chev')}</a>`).join('')}</div>`);
-      else out.push(`<${list.t} class="${list.t === 'ol' ? 'lmp-qs' : ''}">${list.i.map((x, k) => { const w = ws && ws[k]; return `<li>${w ? `<a class="lmp-wsa" data-lmp="${esc(w[2])}">${esc(w[1].trim())}</a>${w[3] ? ` <small class="lmp-mute">${esc(lmWsNote(w[3]))}</small>` : ''}` : esc(x)}</li>`; }).join('')}</${list.t}>`);
+      else out.push(`<${list.t} class="${list.t === 'ol' ? 'lmp-qs' : ''}">${list.i.map((x, k) => { const w = ws && ws[k]; return `<li>${w ? `<a class="lmp-wsa" data-lmp="${esc(w[2])}">${esc(w[1].trim())}</a>${w[3] ? ` <small class="lmp-mute">${esc(lmWsNote(w[3]))}</small>` : ''}` : lmInl(x)}</li>`; }).join('')}</${list.t}>`);
       list = null; };
     ls.forEach(ln => { const s = ln.trim(); let m;
       if (!s) { flushP(); flushL(); return; }
-      if ((m = s.match(/^>\s?(.*)$/))) { flushP(); flushL(); out.push(`<blockquote class="lmp-lq">${esc(m[1])}</blockquote>`); return; }
+      if ((m = s.match(/^>\s?(.*)$/))) { flushP(); flushL(); out.push(`<blockquote class="lmp-lq">${lmInl(m[1])}</blockquote>`); return; }
       if ((m = s.match(/^[-*]\s+(.+)$/)) || (m = s.match(/^\d+[.)]\s+(.+)$/))) { flushP(); const t = /^\d/.test(s) ? 'ol' : 'ul'; if (!list || list.t !== t) { flushL(); list = { t, i: [] }; } list.i.push(m[1]); return; }
       flushL(); para.push(s); });
     flushP(); flushL(); return out.join(''); };
@@ -118,15 +121,14 @@ function lmPreview(c, l, d) {
   const ls = lmLessons(c.id).filter(x => x.id === l.id || !lmArch(x)), i = Math.max(0, ls.findIndex(x => x.id === l.id)), n = ls.length || 1, at = l._new ? n + 1 : i + 1, tot = l._new ? n + 1 : n, pc = Math.round(at / tot * 100);
   const prev = l._new ? ls[n - 1] : ls[i - 1], next = l._new ? null : ls[i + 1];
   return `<div class="lmp-app"><span class="lmp-back">${ic('left')}${esc(c.title)}</span><article class="lmp-reader"><div class="lmp-meta"><span class="lmp-eb">${esc(d.module || c.title)}</span><span class="lmp-eb">${at}/${tot}</span></div><span class="lmp-bar lmp-rdbar"><i style="width:${pc}%"></i></span><h1 class="lmp-h1">${esc(d.title || 'Zonder titel')}</h1>
-    ${/^https:\/\//.test(d.video_url || '') ? `<div class="lmp-vid">${ic('lmplay')}</div>` : ''}
     <div class="lmp-lesson">${lmBody(lmSer(d))}</div>
     <span class="lmp-btn">${ic('lmcheck')}Markeer als gedaan</span>
     ${prev || next ? `<div class="lmp-list lmp-nav">${prev ? `<span class="lmp-li">${ic('left')}<span class="lmp-tx"><small>Vorige</small><b>${esc(prev.title)}</b></span></span>` : ''}${next ? `<span class="lmp-li"><span class="lmp-tx"><small>Volgende</small><b>${esc(next.title)}</b></span>${ic('chev')}</span>` : ''}</div>` : ''}</article></div>`;
 }
 
 /* ---------- editorstatus + lokale autosave ---------- */
-const lmSnap = l => ({ title: l.title || '', module: l.module || '', duration_min: l.duration_min ?? '', video_url: l.video_url || '', ...lmParse(l.body) });
-const lmSig = d => JSON.stringify([d.title.trim(), d.module.trim(), String(d.duration_min ?? '').trim(), d.video_url.trim(), lmSer(d)]);
+const lmSnap = l => ({ title: l.title || '', module: l.module || '', duration_min: l.duration_min ?? '', ...lmParse(l.body) });
+const lmSig = d => JSON.stringify([d.title.trim(), d.module.trim(), String(d.duration_min ?? '').trim(), lmSer(d)]);
 function lmEdOpen(c, l) {
   if (LM.ed && LM.ed.id === l.id) return LM.ed;
   const d = lmSnap(l), ed = LM.ed = { id: l.id, cid: c.id, base: l._new ? null : l, d, sig: lmSig(d), dirty: false, tab: 'edit', local: null, msg: '' };
@@ -173,7 +175,7 @@ function lmViewModule(c, k) {
   const so = LM.sort === c.id + '|' + k;
   const tools = `<button type="button" class="icon-btn${so ? ' on' : ''}" data-lm="sort" data-id="${esc(c.id + '|' + k)}" aria-label="Volgorde" aria-pressed="${so}"${m.ls.length > 1 ? '' : ' disabled'}>${ic('lmsort')}</button><a class="icon-btn" href="#/lessen/${esc(c.id)}/new/${lmEnc(k)}" aria-label="Nieuwe les">${ic('plus')}</a>`;
   return lmHead(m.k || 'Lessen', tools, `<div class="lm-sub"><span>${esc(c.title)}</span></div>`) + `<section class="set-list lm-list">${m.ls.map((l, i) => {
-    const dn = lmDone(l.id), sub = [l.duration_min ? l.duration_min + ' min' : '', dn != null ? dn + ' voltooid' : ''].filter(Boolean).join(' · ') || lmN(lmParse(l.body).secs.length, 'sectie', 'secties');
+    const dn = lmDone(l.id), sub = [dn != null ? dn + ' voltooid' : ''].filter(Boolean).join(' · ') || lmN(lmParse(l.body).secs.length, 'sectie', 'secties');
     return so ? `<div class="set-row lm-row lm-so"><span class="lm-l"><b>${esc(l.title)}</b><small>${esc(sub)}</small></span>${lmSortBtns('les', l.id, i, m.ls.length)}</div>` : lmRow(`#/lessen/${esc(c.id)}/l/${esc(l.id)}`, l.title, esc(sub), lmChip(l.published)); }).join('')}</section>`;
 }
 const lmTa = (f, v, rows = 3, ph = '') => `<textarea class="lm-ta" data-lmf="${f}" rows="${rows}" placeholder="${esc(ph)}">${esc(v || '')}</textarea>`;
@@ -197,19 +199,18 @@ function lmSecHtml(s, i, n, d) {
 }
 function lmEditor(c, l) {
   const ed = lmEdOpen(c, l), d = ed.d, n = d.secs.length, pub = !!(ed.base && ed.base.published), dn = ed.base ? lmDone(ed.id) : null;
-  const tabs = `<div class="lm-seg" role="tablist">${[['edit', 'Bewerken'], ['pv', 'Voorbeeld'], ['script', 'Script']].map(([k, t]) => `<button type="button" role="tab" class="lm-sg${k === 'pv' ? ' lm-sg-pv' : ''}" data-lm="tab" data-t="${k}" aria-selected="${ed.tab === k}">${t}</button>`).join('')}</div>`;
+  const tabs = `<div class="lm-seg" role="tablist">${[['edit', 'Bewerken'], ['pv', 'Voorbeeld']].map(([k, t]) => `<button type="button" role="tab" class="lm-sg${k === 'pv' ? ' lm-sg-pv' : ''}" data-lm="tab" data-t="${k}" aria-selected="${ed.tab === k}">${t}</button>`).join('')}</div>`;
   const sub = `<div class="lm-sub">${ed.base ? lmChip(pub) : badge('Nieuw')}${dn != null ? `<span>${dn} voltooid</span>` : ''}${lmStateHtml()}</div>`;
   const local = ed.local ? `<div class="card lm-bar"><span>Lokale wijzigingen gevonden</span><span class="spacer"></span><button type="button" class="btn-outline btn-sm" data-lm="ldrop">Weggooien</button><button type="button" class="btn-primary btn-sm" data-lm="lrest">Herstellen</button></div>` : '';
-  if (ed.tab === 'script') return lmHead(d.title || 'Nieuwe les', '', sub) + tabs + lmScripts(ed);
+  if (ed.tab === 'script') ed.tab = 'edit';   // Script-tab verborgen: THP Academy is tekst zonder video
   const has = k => d.secs.some(s => s.k === k);
   const form = `<div class="lm-form">
     <section class="card lm-sec"><label class="lm-f"><span>Titel</span>${lmIn('title', d.title, 'Titel', 'text', ' maxlength="160" required')}</label>
       <div class="lm-2"><label class="lm-f"><span>Module</span>${lmIn('module', d.module, 'Module', 'text', ' list="lmMods" maxlength="120"')}</label><label class="lm-f lm-dur"><span>Minuten</span>${lmIn('duration_min', d.duration_min, '', 'number', ' min="0" max="600" inputmode="numeric"')}</label></div>
-      <datalist id="lmMods">${lmMods(c.id).map(m => `<option value="${esc(m.k)}">`).join('')}</datalist>
-      <label class="lm-f"><span>Video</span>${lmIn('video_url', d.video_url, 'https://', 'url')}</label></section>
+      <datalist id="lmMods">${lmMods(c.id).map(m => `<option value="${esc(m.k)}">`).join('')}</datalist></section>
     <section class="card lm-sec"><label class="lm-f"><span>Quote</span>${lmTa('quote', d.quote, 2, 'Quote')}</label><label class="lm-f"><span>Intro</span>${lmTa('intro', d.intro, 4, 'Intro')}</label></section>
     ${d.secs.map((s, i) => lmSecHtml(s, i, n, d)).join('')}
-    <div class="lm-adds"><button type="button" class="btn-outline" data-lm="sadd" data-k="text">${ic('plus')}Sectie</button>${has('task') ? '' : `<button type="button" class="btn-outline" data-lm="sadd" data-k="task">${ic('plus')}Jouw opdracht</button>`}</div>
+    <div class="lm-adds"><button type="button" class="btn-outline" data-lm="sadd" data-k="text">${ic('plus')}Sectie</button><button type="button" class="btn-outline" data-lm="link">${ic('lmlink')}Link</button>${has('task') ? '' : `<button type="button" class="btn-outline" data-lm="sadd" data-k="task">${ic('plus')}Jouw opdracht</button>`}</div>
     ${ed.msg ? `<p class="au-err" role="alert">${esc(ed.msg)}</p>` : ''}
     <div class="lm-actbar">${ed.base ? `<button type="button" class="btn-outline" data-lm="pub" data-p="${pub ? 0 : 1}">${pub ? 'Depubliceren' : 'Publiceren'}</button>` : ''}<span class="spacer"></span><button type="button" class="btn-primary" data-lm="save"${LM.saving ? ' disabled' : ''}>${ic('lmcheck')}${pub ? 'Opslaan' : 'Opslaan als concept'}</button></div></div>`;
   return lmHead(d.title || 'Nieuwe les', '', sub) + tabs + local +
@@ -275,6 +276,17 @@ document.addEventListener('input', e => {
   const f = e.target.closest('[data-lmf]'); if (f && f.tagName === 'SELECT') return; if (f && LM.ed) { if (f.tagName === 'TEXTAREA') lmGrow(f); const r = lmSet(f.dataset.lmf, f.value); lmChanged(); if (r === 'r') { LM.focus = { f: f.dataset.lmf }; render(); } return; }
   const s = e.target.closest('[data-lms]'); if (s && LM.sd) { LM.sd[s.dataset.lms] = s.value; if (s.tagName === 'TEXTAREA') lmGrow(s); const st = document.querySelector('[data-lms-state]'); if (st) st.innerHTML = JSON.stringify([LM.sd.title, LM.sd.script, LM.sd.notes]) !== LM.sd.sig ? '<i></i>Niet opgeslagen' : ''; }
 });
+document.addEventListener('focusout', e => { const t = e.target; if (t && t.tagName === 'TEXTAREA' && t.dataset.lmf && t.closest('.lm-ed')) LM.lastTa = { f: t.dataset.lmf, s: t.selectionStart, e: t.selectionEnd }; });
+async function lmInsertLink() {
+  const t = LM.lastTa, ta = t && document.querySelector(`textarea[data-lmf="${t.f}"]`);
+  if (!ta) { await THP.ui.alert({ title: 'Link invoegen', message: 'Tik eerst in een tekstveld.' }); return; }
+  const s = Math.min(t.s, ta.value.length), e = Math.min(t.e, ta.value.length), sel = ta.value.slice(s, e).replace(/[\[\]\n]/g, ' ').trim();
+  const u = ((await THP.ui.prompt({ title: 'Link invoegen', placeholder: '#/academy/courses/... of https://', confirm: 'Verder' })) || '').trim(); if (!u) return;
+  if (!LM_LINKU.test(u)) { await THP.ui.alert({ title: 'Link invoegen', message: 'Gebruik een route die met #/ begint of een https-adres.' }); return; }
+  const l = sel || ((await THP.ui.prompt({ title: 'Linktekst', placeholder: 'Tekst', confirm: 'Invoegen' })) || '').replace(/[\[\]\n]/g, ' ').trim(); if (!l) return;
+  const md = `[${l}](${u})`; ta.value = ta.value.slice(0, s) + md + ta.value.slice(e); ta.focus(); ta.setSelectionRange(s + md.length, s + md.length);
+  LM.lastTa = { f: t.f, s: s + md.length, e: s + md.length }; ta.dispatchEvent(new Event('input', { bubbles: true }));
+}
 document.addEventListener('change', e => { const f = e.target.closest('select[data-lmf]'); if (f && LM.ed) { lmSet(f.dataset.lmf, f.value); lmChanged(); LM.focus = { f: f.dataset.lmf }; render(); } });
 const lmErr = e => /42501|row-level|permission/i.test(String(e && (e.code || '') + ' ' + (e.message || ''))) ? 'Geen schrijfrechten' : (e && e.message) || 'Niet opgeslagen';
 async function lmPatch(table, id, body, guard) {
@@ -286,8 +298,7 @@ async function lmSave(publish) {
   const ed = LM.ed; if (!ed || LM.saving) return;
   const d = ed.d, title = d.title.trim(); ed.msg = '';
   if (!title) { ed.msg = 'Titel ontbreekt'; LM.focus = { f: 'title', scroll: 1 }; render(); return; }
-  if (d.video_url.trim() && !/^https:\/\//.test(d.video_url.trim())) { ed.msg = 'Video moet met https:// beginnen'; LM.focus = { f: 'video_url', scroll: 1 }; render(); return; }
-  const dur = String(d.duration_min ?? '').trim(), body = { title, module: d.module.trim(), duration_min: dur === '' ? null : Math.max(0, Math.round(+dur) || 0), video_url: d.video_url.trim() || null };
+  const dur = String(d.duration_min ?? '').trim(), body = { title, module: d.module.trim(), duration_min: dur === '' ? null : Math.max(0, Math.round(+dur) || 0) };
   const ser = lmSer(d); if (!ed.base || ser !== lmNorm(ed.base.body)) body.body = ser;
   if (publish !== undefined) body.published = !!publish;
   LM.saving = 1; render();
@@ -376,6 +387,7 @@ document.addEventListener('click', async e => {
   else if (a === 'sdel') { const s = d.secs[i]; if (await THP.ui.confirm({ title: 'Sectie verwijderen', message: s.t ? `"${s.t}" verdwijnt uit de les.` : 'Deze sectie verdwijnt uit de les.', confirm: 'Verwijderen', danger: true })) { d.secs.splice(i, 1); lmChanged(); re(); } }
   else if (a === 'qadd') { d.secs[i].q.push(''); lmChanged(); re({ f: `s.${i}.q.${d.secs[i].q.length - 1}` }); }
   else if (a === 'qdel') { d.secs[i].q.splice(j, 1); lmChanged(); re(); }
+  else if (a === 'link') lmInsertLink();
   else if (a === 'wadd') { (d.secs[i].w = d.secs[i].w || []).push({ name: '', route: '', vraag: '', note: '' }); lmChanged(); re({ f: `s.${i}.w.${d.secs[i].w.length - 1}.name` }); }
   else if (a === 'wdel') { d.secs[i].w.splice(j, 1); lmChanged(); re(); }
   else if (a === 'spick' || a === 'snew') {

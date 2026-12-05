@@ -58,7 +58,6 @@ select.lm-in:disabled{opacity:.45}
 .lmp-bar{display:block;height:6px;border-radius:99px;background:var(--panel2);margin-top:6px;overflow:hidden}.lmp-bar i{display:block;height:100%;background:var(--accent);border-radius:inherit}
 .lmp-rdbar{height:3px;margin:8px 0 12px}
 .lmp-h1{font-family:var(--display);font-weight:600;font-size:26px;line-height:1.15;margin:2px 0 14px;letter-spacing:-.01em}
-.lmp-vid{display:grid;place-items:center;aspect-ratio:16/9;border-radius:14px;margin-bottom:14px;background:var(--panel2);border:1px solid var(--line);color:var(--mute)}.lmp-vid .ic{width:34px;height:34px}
 .lmp-lesson{font-size:16px;line-height:1.65;margin:4px 0 20px}.lmp-lesson p{margin:0 0 14px}
 .lmp-lesson ul,.lmp-lesson ol{margin:0 0 14px;padding-left:20px}.lmp-lesson li{margin:4px 0}
 .lmp-lq{margin:0 0 16px;padding:2px 0 2px 14px;border-left:3px solid var(--accent);font-family:var(--display);font-weight:600;font-size:20px;line-height:1.3}
@@ -83,3 +82,4 @@ select.lm-in:disabled{opacity:.45}
 .lmp-nav{margin-top:14px}.lmp-nav .lmp-tx small{order:-1}
 .lm-tools{display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid var(--line)}
 .lm-lab{font-size:12px;font-weight:700;color:var(--sec)}
+.lmp-lesson a.lmp-ln{color:inherit;font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;cursor:default}
