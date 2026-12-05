@@ -1181,7 +1181,7 @@ html.is-scrolled .topbar::after{opacity:1}
 .edge-strip{display:none}
 @supports (-webkit-touch-callout:none){@media (display-mode:standalone),(display-mode:fullscreen){.edge-strip{display:block;position:fixed;top:0;left:0;right:0;height:max(env(safe-area-inset-top,0px),11px);z-index:2147483647;pointer-events:none;background-color:var(--bg);-webkit-background-clip:text;background-clip:text}}}
 
-/* v52: website-stijl (thp-website main 07b40a8, PR #14). Vlakken #0B0B0C/#131315, haarlijnen 9%, pillknoppen, dunne kaartranden, geen schaduw, ease .16,1,.3,1 (tokens in theme.js, exact de websitewaarden). Licht is de spiegel ervan. Alleen stijl. */
+/* v52: website-stijl (thp-website main 07b40a8, PR #14). Vlakken #0B0B0B/#131313, haarlijnen 9%, pillknoppen, dunne kaartranden, geen schaduw, ease .16,1,.3,1 (tokens in theme.js, afgerond op zuiver grijs). Licht is de spiegel ervan. Alleen stijl. */
 :root{--r-card:20px;--r-tile:18px;--r-in:14px}
 ::selection{background:var(--text);color:var(--bg)}
 html .topbar::after{transform:none;height:1px}

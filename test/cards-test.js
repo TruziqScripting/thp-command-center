@@ -66,7 +66,7 @@ function cardsCheck() {
       ok(t.sub.every(Boolean) && t.sub[1] === '1/25 voltooid · 4%' && t.bars[1] === '4%' && t.sub[5] === '1/1 afgerond' && t.bars[5] === '100%' && t.bars[0] === null, 'one sub-line per card, bars where meaningful: ' + t.sub.join(' | '));
       ok(!t.small, 'tap targets ≥ 44px');
       ok(await p.evaluate(() => !navigator.serviceWorker || !navigator.serviceWorker.controller), 'service worker blocked (no controller)');
-      ok(t.grey && t.bg.join() === (theme === 'dark' ? 'rgb(11, 11, 12)' : 'rgb(245, 245, 245)'), 'black/white only (card ' + t.bg + ')');
+      ok(t.grey && t.bg.join() === (theme === 'dark' ? 'rgb(11, 11, 11)' : 'rgb(245, 245, 245)'), 'black/white only (card ' + t.bg + ')');
       const sel = '.ac-card[href="#/academy/map"]', bx = await (await p.$(sel)).boundingBox();
       await p.mouse.move(bx.x + 20, bx.y + 20); await wait(250); const hv = await tf(p, sel);
       await p.mouse.down(); await wait(250); const pr = await tf(p, sel); await p.mouse.move(2, 2); await p.mouse.up();
