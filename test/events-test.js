@@ -1,4 +1,4 @@
-/* CC Leden > Events: aanmaken, bewerken, publiceren/intrekken, verwijderen op de bestaande tabel events (title, starts_at, location, details {text,url,pillar}, published).
+/* CC Leden > Events: aanmaken, bewerken, publiceren/intrekken, verwijderen op de bestaande tabel events (title, starts_at, ends_at, location, pillar, details {text,url}, published; oude rijen met details.pillar blijven leesbaar).
    Nep-Supabase (netwerk onderschept, SW geblokkeerd). NODE_PATH=/workspace/thp/node_modules node test/events-test.js [repo-dir] [screenshot-dir] */
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), { start } = require('/workspace/thp/serve.js');
 const APP = path.resolve(process.argv[2] || path.join(__dirname, '..')), OUT = process.argv[3] || '', PORT = +(process.env.PORT || 8992);
@@ -45,17 +45,19 @@ let fails = 0, n = 0; const ok = (c, m) => { n++; console.log((c ? '  ✓ ' : ' 
       await p.fill('[name=title]', 'Ochtendrun <b>x</b>'); await p.fill('[name=starts]', '2026-12-20T08:30'); await p.fill('[name=location]', 'Vondelpark'); await p.fill('[name=text]', 'Rustig 8 km.'); await p.fill('[name=url]', 'http://onveilig.nl');
       await p.selectOption('[name=pillar]', 'Movement'); await p.click('[data-ldevent] .btn-primary'); await W(300);
       ok(/https:\/\//.test(await txt()) && !LOG.some(l => l.t === 'events' && l.m === 'POST'), 'http-link wordt geweigerd, niets opgeslagen');
-      await p.fill('[name=url]', 'https://example.com/aanmelden'); await shot('cc-events-form-dark.png'); await p.click('[data-ldevent] .btn-primary'); await W(500);
+      await p.fill('[name=url]', 'https://example.com/aanmelden'); await p.fill('[name=ends]', '2026-12-20T07:00'); await p.click('[data-ldevent] .btn-primary'); await W(300);
+      ok(/Eindtijd ligt voor de starttijd/.test(await txt()) && !LOG.some(l => l.t === 'events' && l.m === 'POST') && await p.$eval('[name=title]', s => s.value) === 'Ochtendrun <b>x</b>', 'eindtijd voor de start wordt geweigerd, velden blijven staan');
+      await p.fill('[name=ends]', '2026-12-20T10:00'); await shot('cc-events-form-dark.png'); await p.click('[data-ldevent] .btn-primary'); await W(500);
       const post = LOG.find(l => l.t === 'events' && l.m === 'POST'); if (process.env.DBG) console.log(JSON.stringify(post));
-      ok(post && post.body.title === 'Ochtendrun <b>x</b>' && post.body.starts_at === '2026-12-20T07:30:00.000Z' && post.body.location === 'Vondelpark' && post.body.published === true
-        && JSON.stringify(post.body.details) === JSON.stringify({ text: 'Rustig 8 km.', url: 'https://example.com/aanmelden', pillar: 'Movement' }), 'nieuw event: POST met titel, starts_at (UTC), plek, details {text,url,pillar}, gepubliceerd');
+      ok(post && post.body.title === 'Ochtendrun <b>x</b>' && post.body.starts_at === '2026-12-20T07:30:00.000Z' && post.body.location === 'Vondelpark' && post.body.published === true && post.body.pillar === 'Movement' && post.body.ends_at === '2026-12-20T09:00:00.000Z'
+        && JSON.stringify(post.body.details) === JSON.stringify({ text: 'Rustig 8 km.', url: 'https://example.com/aanmelden' }), 'nieuw event: POST met titel, starts_at en ends_at (UTC), plek, kolom pillar, details {text,url}, gepubliceerd');
       t = await txt(); ok(/Ochtendrun/.test(t) && !(await p.$('#app .ld-body b')) && /Opgeslagen/.test(t), 'nieuw event in de lijst, HTML als tekst');
       /* bewerken: bewaart onbekende details-sleutels */
       await p.click('[data-ldevedit=e1]'); await p.waitForSelector('[data-ldevent="e1"]');
-      ok(await p.$eval('[name=pillar]', s => s.value) === 'Movement' && await p.$eval('[name=starts]', s => /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(s.value)), 'bewerken: pijler en datum staan ingevuld');
+      ok(await p.$eval('[name=pillar]', s => s.value) === 'Movement' && await p.$eval('[name=starts]', s => /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(s.value)), 'bewerken: pijler (uit oude details.pillar) en datum staan ingevuld');
       await p.fill('[name=location]', 'Zandvoort'); await p.click('[data-ldevent] .btn-primary'); await W(500);
       const pt = LOG.filter(l => l.t === 'events' && l.m === 'PATCH').pop();
-      ok(pt && /id=eq\.e1/.test(pt.q) && pt.body.location === 'Zandvoort' && pt.body.details.extra === 'bewaren' && pt.body.details.pillar === 'Movement', 'bewerken: PATCH, overige details blijven bewaard');
+      ok(pt && /id=eq\.e1/.test(pt.q) && pt.body.location === 'Zandvoort' && pt.body.details.extra === 'bewaren' && pt.body.pillar === 'Movement' && !('pillar' in pt.body.details) && pt.body.ends_at === null, 'bewerken: PATCH zet pillar in de kolom, details.pillar weg, overige details blijven bewaard');
       /* publiceren / intrekken */
       await p.click('[data-ldevpub=e2]'); await W(400);
       ok(LOG.some(l => l.m === 'PATCH' && /id=eq\.e2/.test(l.q) && l.body.published === true) && (await p.$eval('[data-ldevpub=e2]', e => /Intrekken/.test(e.textContent))), 'concept publiceren, knop wordt Intrekken');

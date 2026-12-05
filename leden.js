@@ -28,7 +28,7 @@ async function ldTab(force) {
         chats: 'chat_messages?select=id,body,deleted,created_at,channel:chat_channels!chat_messages_channel_id_fkey(name),author:profiles!chat_messages_member_id_fkey(display_name)&order=created_at.desc&limit=60' }[k];
       LD[k] = await THP_SB.rest(q);
     } else if (LD.tab === 'del') { if (!force && LD.dels) return; LD.dels = await THP_SB.rest('deletion_requests?select=member_id,requested_at&order=requested_at.asc'); }
-    else if (LD.tab === 'events') { if (!force && LD.events) return; LD.events = await THP_SB.rest('events?select=id,title,starts_at,location,details,published&order=starts_at.desc&limit=100'); }
+    else if (LD.tab === 'events') { if (!force && LD.events) return; LD.events = await THP_SB.rest('events?select=id,title,starts_at,ends_at,location,pillar,details,published&order=starts_at.desc&limit=100'); }
     else if (LD.tab === 'feed') { if (!force && LD.posts) return; LD.posts = await THP_SB.rest('feed_posts?select=id,body,pillar,hidden,announcement,pinned,created_at,member_id,author:profiles!feed_posts_member_id_fkey(display_name)&order=pinned.desc,created_at.desc&limit=20'); }
   } catch (e) { LD.err = ldErr(e); const k = LD.tab === 'mod' ? LD.mod : LD.tab === 'del' ? 'dels' : LD.tab === 'events' ? 'events' : 'posts'; LD[k] = LD[k] || []; }
   render();
@@ -116,23 +116,25 @@ function viewLeden() {
   return `<div class="page-head ld-top"><h1 class="h1">Leden</h1><span class="ld-tb"><button type="button" class="icon-btn" data-ldr aria-label="Vernieuwen">${ic('refresh')}</button><button type="button" class="icon-btn" data-ldout aria-label="Uitloggen">${ic('logout')}</button></span></div>${ldKpi()}${ldTabs()}
     ${LD.err ? `<p class="au-err" role="alert">${esc(LD.err)}</p>` : ''}${LD.tab === 'feed' ? ldFeed() : LD.tab === 'events' ? ldEvents() : LD.tab === 'mod' ? ldMod() : LD.tab === 'del' ? ldDels() : ldList()}`;
 }
-/* ---------- events: aanmaken, bewerken, publiceren (tabel events: title, starts_at, location, details {text,url,pillar}, published; RLS events_admin) ---------- */
+/* ---------- events: aanmaken, bewerken, publiceren (tabel events: title, starts_at, ends_at, location, pillar, details {text,url}, published; RLS events_admin). Oude rijen: details.pillar als terugval ---------- */
 const LD_EVP = ['Academy', 'Lifestyle', 'Movement'];
 const ldLocal = t => { if (!t) return ''; const d = new Date(t), z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`; };
+const ldEvP = r => (r && (r.pillar || (r.details && r.details.pillar))) || '';
 const ldEvWhen = t => new Date(t).toLocaleString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 function ldEvents() {
-  const ed = LD.ev, x = ed && ed !== 'new' ? (LD.events || []).find(r => r.id === ed) : null, dt = (x && x.details) || {};
+  const ed = LD.ev, x = ed && ed !== 'new' ? (LD.events || []).find(r => r.id === ed) : null, dt = (x && x.details) || {}, xp = ldEvP(x);
   const form = ed ? `<form class="card card-pad ld-comp" data-ldevent="${esc(x ? x.id : '')}"><div class="ld-edit-h">${ic('edit')} ${x ? 'Event bewerken' : 'Nieuw event'}<span class="spacer"></span><button type="button" class="btn-ghost btn-sm" data-ldevx>Annuleren</button></div>
     <input name="title" maxlength="120" placeholder="Titel" required value="${esc(x ? x.title : '')}" aria-label="Titel">
     <input name="starts" type="datetime-local" required value="${esc(x ? ldLocal(x.starts_at) : '')}" aria-label="Datum en tijd">
+    <input name="ends" type="datetime-local" value="${esc(x && x.ends_at ? ldLocal(x.ends_at) : '')}" aria-label="Eindtijd (optioneel)" title="Eindtijd (optioneel)">
     <input name="location" maxlength="160" placeholder="Plek" value="${esc(x && x.location || '')}" aria-label="Plek">
     <textarea name="text" rows="4" maxlength="2000" placeholder="Uitleg" aria-label="Uitleg">${esc(dt.text || '')}</textarea>
     <input name="url" maxlength="300" placeholder="Link (https://)" inputmode="url" value="${esc(dt.url || '')}" aria-label="Link">
-    <div class="ld-cr">${ldSel2('pillar', [['', 'Geen pijler'], ...LD_EVP.map(p => [p, p])], dt.pillar || '').replace('aria-label="Doelgroep"', 'aria-label="Pijler"')}
+    <div class="ld-cr">${ldSel2('pillar', [['', 'Geen pijler'], ...LD_EVP.map(p => [p, p])], LD_EVP.includes(xp) ? xp : '').replace('aria-label="Doelgroep"', 'aria-label="Pijler"')}
     <label class="ld-sw"><span>Gepubliceerd</span><span class="switch"><input type="checkbox" name="published"${x ? (x.published ? ' checked' : '') : ' checked'}><i></i></span></label></div>
     <div class="form-acts"><span class="ld-msg">${esc(LD.evMsg)}</span><span class="spacer"></span><button class="btn-primary">${ic('check')} Opslaan</button></div></form>`
     : `<div class="form-acts ld-evnew"><span class="ld-msg">${esc(LD.evMsg)}</span><span class="spacer"></span><button type="button" class="btn-primary" data-ldevnew>${ic('plus')} Nieuw event</button></div>`;
-  const row = r => `<div class="ld-post${r.published ? '' : ' is-hidden'}"><div class="ld-pm"><b>${esc(r.title)}</b><span>${esc(ldEvWhen(r.starts_at))}</span>${r.details && r.details.pillar ? badge(r.details.pillar, 'white') : ''}${r.published ? badge('Gepubliceerd', 'accent') : badge('Concept', 'grey')}</div>
+  const row = r => `<div class="ld-post${r.published ? '' : ' is-hidden'}"><div class="ld-pm"><b>${esc(r.title)}</b><span>${esc(ldEvWhen(r.starts_at))}${r.ends_at ? ' tot ' + esc(ldEvWhen(r.ends_at)) : ''}</span>${ldEvP(r) ? badge(ldEvP(r), 'white') : ''}${r.published ? badge('Gepubliceerd', 'accent') : badge('Concept', 'grey')}</div>
     ${r.location ? `<p class="ld-body">${esc(r.location)}</p>` : ''}<div class="ld-acts"><button type="button" class="btn-ghost btn-sm" data-ldevpub="${esc(r.id)}">${ic(r.published ? 'eyeoff' : 'eye')} ${r.published ? 'Intrekken' : 'Publiceren'}</button>
     <button type="button" class="btn-ghost btn-sm" data-ldevedit="${esc(r.id)}">${ic('edit')} Bewerken</button><button type="button" class="btn-ghost btn-sm ld-del" data-ldevdel="${esc(r.id)}">${ic('trash')} Verwijderen</button></div></div>`;
   return `${form}<div class="hub-sec"><span>Events</span></div><section class="card ld-mod">${LD.events ? LD.events.map(row).join('') || '<div class="empty">Nog geen events</div>' : '<div class="empty">Laden…</div>'}</section>`;
@@ -194,11 +196,15 @@ document.addEventListener('submit', async e => {
     e.preventDefault(); const id = ef.dataset.ldevent, title = ef.title.value.trim(), when = ef.starts.value, url = ef.url.value.trim();
     if (!title || !when) return;
     if (url && !/^https:\/\/\S+$/.test(url)) { LD.evMsg = 'Link moet met https:// beginnen'; const m = ef.querySelector('.ld-msg'); if (m) m.textContent = LD.evMsg; return; }   // geen render: ingevulde velden blijven staan
-    const old = id ? ((LD.events || []).find(r => r.id === id) || {}).details || {} : {}, details = { ...old }; [['text', ef.text.value.trim()], ['url', url], ['pillar', ef.pillar.value]].forEach(([k, v]) => { if (v) details[k] = v; else delete details[k]; });
-    const body = { title, starts_at: new Date(when).toISOString(), location: ef.location.value.trim() || null, details: Object.keys(details).length ? details : null, published: ef.published.checked };
+    const end = ef.ends.value, s0 = new Date(when), e0 = end ? new Date(end) : null;
+    if (e0 && e0 < s0) { LD.evMsg = 'Eindtijd ligt voor de starttijd'; const m = ef.querySelector('.ld-msg'); if (m) { m.textContent = LD.evMsg; m.className = 'ld-msg err'; } return; }
+    const old = id ? ((LD.events || []).find(r => r.id === id) || {}).details || {} : {}, details = { ...old }; delete details.pillar;   // pijler staat nu in de kolom events.pillar
+    [['text', ef.text.value.trim()], ['url', url]].forEach(([k, v]) => { if (v) details[k] = v; else delete details[k]; });
+    const pil = LD_EVP.includes(ef.pillar.value) ? ef.pillar.value : null;
+    const body = { title, starts_at: s0.toISOString(), ends_at: e0 ? e0.toISOString() : null, location: ef.location.value.trim() || null, pillar: pil, details: Object.keys(details).length ? details : null, published: ef.published.checked };
     try {
-      const r = id ? await THP_SB.rest('events?id=eq.' + id + '&select=id,title,starts_at,location,details,published', { method: 'PATCH', body, prefer: 'return=representation' })
-        : await THP_SB.rest('events?select=id,title,starts_at,location,details,published', { method: 'POST', body, prefer: 'return=representation' });
+      const r = id ? await THP_SB.rest('events?id=eq.' + id + '&select=id,title,starts_at,ends_at,location,pillar,details,published', { method: 'PATCH', body, prefer: 'return=representation' })
+        : await THP_SB.rest('events?select=id,title,starts_at,ends_at,location,pillar,details,published', { method: 'POST', body, prefer: 'return=representation' });
       if (!r || !r.length) throw new Error('Niet opgeslagen');
       LD.events = [r[0], ...(LD.events || []).filter(x => x.id !== r[0].id)].sort((a, b) => new Date(b.starts_at) - new Date(a.starts_at)); LD.ev = null; LD.evMsg = '✓ Opgeslagen'; setTimeout(() => { LD.evMsg = ''; }, 3000);
     } catch (er) { LD.evMsg = ldErr(er); const m = ef.querySelector('.ld-msg'); if (m) { m.textContent = LD.evMsg; return; } }
