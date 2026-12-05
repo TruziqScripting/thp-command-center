@@ -1241,3 +1241,5 @@ html .ui-b{border-radius:999px;font-weight:620}
 html .ui-toast{border-radius:999px;font-weight:620}
 @media (max-width:520px){html .ws-seg{border-radius:24px}}
 .ws-svc .chip{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* v60: aanvraag verwijderen, danger massief omgekeerd (tekstkleur als vlak), geen rood */
+.ws-delrow{margin-top:18px}.ws-del{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--text);background:var(--text);color:var(--bg);font-weight:600;cursor:pointer}.ws-del .ic{width:15px;height:15px}.ws-del:active{transform:scale(.98)}.ws-del:disabled{opacity:.5}

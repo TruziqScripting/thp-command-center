@@ -13,7 +13,7 @@ const FULL=[R('a4',{full_name:'<img src=x onerror=alert(1)>',source:'website:thp
  R('a3',{full_name:'Sanne de Vries',email:'sanne@test.local',source:'website:intro-protocol',city:'Utrecht',age:31,created_at:iso(90),goal:'lifestyle'}),
  R('a2',{full_name:'James Carter',email:'james@test.local',source:'website:thp-experience',status:'in_behandeling',reviewed_by:UID,reviewed_at:iso(60),created_at:iso(60*26),goal:'community'}),
  R('a1',{full_name:'Fatima El Amrani',email:'fatima@test.local',source:'website',status:'goedgekeurd',created_at:iso(60*24*9),admin_notes:'Gebeld',goal:'coaching'})];
-let ROWS=[];const writes=[];let deny=false;
+let ROWS=[];const writes=[],dels=[];let deny=false;
 await g.setRequestInterception(true);
 g.on('request',r=>{const u=r.url();if(/thp-members\/config\.js/.test(u))return r.respond({status:200,contentType:'text/javascript',body:"window.C={version: '13'}"});
  if(!u.includes('supabase.co'))return r.continue();const m=r.method();const H={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'};if(m==='OPTIONS')return r.respond({status:204,headers:H});
@@ -23,6 +23,7 @@ g.on('request',r=>{const u=r.url();if(/thp-members\/config\.js/.test(u))return r
  if(path.startsWith('/rest/v1/service_requests')){errs.push('service_requests read');return J(200,[]);}
  if(path.startsWith('/rest/v1/applications')){
   if(m==='PATCH'){const body=JSON.parse(r.postData());writes.push({path,body});if(deny)return J(403,{code:'42501',message:'permission denied for table applications'});const id=path.match(/id=eq\.([^&]+)/)[1];const row=ROWS.find(x=>x.id===id);Object.assign(row,body);return J(200,[row]);}
+  if(m==='DELETE'){dels.push(path);if(deny)return J(200,[]);const id=path.match(/id=eq\.([^&]+)/)[1];const i=ROWS.findIndex(x=>x.id===id);if(i<0)return J(200,[]);ROWS.splice(i,1);return J(200,[{id}]);}
   if(m!=='GET')errs.push('unexpected '+m);
   A(/order=created_at\.desc/.test(path)||/status=eq\.nieuw/.test(path),'query '+path);
   let out=ROWS.slice().sort((a,b)=>b.created_at.localeCompare(a.created_at));if(/status=eq\.nieuw/.test(path))out=out.filter(x=>x.status==='nieuw').map(x=>({id:x.id}));return J(200,out);}
@@ -68,6 +69,7 @@ A(/Beoordeeld door\s*Jij/.test(await ev(()=>document.querySelector('#app').inner
 await ev(()=>{document.getElementById('wsNotes').value='  Terugbellen vrijdag  ';document.querySelector('[data-wsn]').click()});await W(800);
 A(writes.length===2&&JSON.stringify(writes[1].body)==='{"admin_notes":"Terugbellen vrijdag"}','PATCH notes only '+JSON.stringify(writes[1]));
 await g.screenshot({path:SH+'/cc-website-apply-detail-light.png',fullPage:true});
+A(await ev(()=>[...document.querySelectorAll('[data-wss]')].map(b=>b.dataset.wss).join()==='nieuw,in_behandeling,goedgekeurd,afgewezen'&&wsSt('Accepted')==='goedgekeurd'&&WS_STL.approved==='Goedgekeurd'&&wsSt('goedgekeurd')==='goedgekeurd'),'approve writes goedgekeurd; legacy accepted/approved shown as Goedgekeurd');
 deny=true;await ev(()=>document.querySelector('[data-wss=afgewezen]').click());await W(900);
 A(await ev(()=>!!document.querySelector('dialog.ui-dlg[open]')&&/Status niet gewijzigd/.test(document.querySelector('dialog.ui-dlg').innerText)),'403 in-app dialog');A(await ev(()=>document.querySelector('[data-wss][aria-checked=true]')?.dataset.wss)==='in_behandeling','reverted after 403');
 await ev(()=>{document.querySelector('dialog.ui-dlg .ui-ok')?.click()});await W(300);deny=false;
@@ -82,5 +84,23 @@ await ev(()=>location.hash='#/ecosystem');await W(1000);A(await badge('[data-eco
 await g.setViewport({width:1280,height:860,deviceScaleFactor:1});await ev(()=>location.hash='#/website');await W(1500);
 A(await ev(()=>getComputedStyle(document.querySelector('.ws-list')).gridTemplateColumns.split(' ').length)===3,'desktop 3 columns');
 A((await ev(()=>[...document.querySelectorAll('[data-wsd]')].map(c=>c.textContent).join('|')))==='Alle pijlers|Academy|Lifestyle|Movement|Coaching|Iets anders','onbekende goal blijft zoals hij is');A((await ev(()=>[...document.querySelectorAll('.ws-card')].map(c=>c.dataset.wsr))).join()==='a5,a4,a3,a2,a1','all after realtime');
+// delete: in-app confirm (cancel = nothing), 403/RLS no-op = in-app alert, confirm = DELETE + list, counts, badge, toast
+await g.setViewport({width:390,height:844,deviceScaleFactor:2});await theme(false);await ev(()=>location.hash='#/website/r/a5');await W(900);
+A(await ev(()=>WS.newN)===2,'before delete new 2');
+await ev(()=>document.querySelector('[data-wsdel=a5]').click());await W(500);
+const dlg=await ev(()=>{const d=document.querySelector('dialog.ui-dlg[open]'),ok=d&&d.querySelector('.ui-ok');return d?{t:d.innerText,danger:ok.classList.contains('danger'),bg:getComputedStyle(ok).backgroundColor,fg:getComputedStyle(ok).color}:null});
+A(dlg&&/Aanvraag verwijderen/.test(dlg.t)&&dlg.danger,'delete: in-app confirm dialog '+JSON.stringify(dlg));
+const grey=c=>{const m=(c||'').match(/[\d.]+/g)||[];return m.length>=3&&m[0]===m[1]&&m[1]===m[2]};A(dlg&&grey(dlg.bg)&&grey(dlg.fg)&&dlg.bg!==dlg.fg,'delete: confirm button solid inverse, no red '+(dlg&&dlg.bg));
+const db=await ev(()=>{const b=document.querySelector('[data-wsdel]');const s=getComputedStyle(b);return [s.backgroundColor,s.color]});A(grey(db[0])&&grey(db[1])&&db[0]!==db[1],'delete button solid inverse, no red '+db.join(' '));
+await ev(()=>document.querySelector('dialog.ui-dlg [data-ui=cancel].no').click());await W(400);A(dels.length===0&&await ev(()=>location.hash)==='#/website/r/a5','cancel: nothing deleted');
+deny=true;await ev(()=>document.querySelector('[data-wsdel=a5]').click());await W(400);await ev(()=>document.querySelector('dialog.ui-dlg[open] .ui-ok').click());await W(900);
+A(dels.length===1&&await ev(()=>!!document.querySelector('dialog.ui-dlg[open]')&&/Niet verwijderd/.test(document.querySelector('dialog.ui-dlg[open]').innerText)&&WS.rows.some(r=>r.id==='a5')),'RLS no-op: in-app alert, row stays');
+await ev(()=>document.querySelector('dialog.ui-dlg[open] .ui-ok').click());await W(300);deny=false;
+await ev(()=>document.querySelector('[data-wsdel=a5]').click());await W(400);await g.screenshot({path:SH+'/cc-website-apply-delete-confirm-light.png'});await ev(()=>document.querySelector('dialog.ui-dlg[open] .ui-ok').click());await W(1000);
+A(dels.length===2&&/id=eq\.a5/.test(dels[1])&&/select=id/.test(dels[1]),'DELETE on applications id=eq.a5 '+dels[1]);
+A(await ev(()=>location.hash)==='#/website'&&await ev(()=>!WS.rows.some(r=>r.id==='a5')&&![...document.querySelectorAll('.ws-card')].some(c=>c.dataset.wsr==='a5')),'list updated, back to Apply Now');
+A(await ev(()=>WS.newN)===1&&await ev(()=>[...document.querySelectorAll('.ws-chips [data-wsf]')].find(c=>c.dataset.wsf==='nieuw')?.querySelector('small')?.textContent)==='1','counts updated (new 1)');
+A(await ev(()=>[...document.querySelectorAll('.ui-toast')].some(t=>/Aanvraag verwijderd/.test(t.textContent))),'toast Aanvraag verwijderd');
+await ev(()=>location.hash='#/home');await W(600);A(await badge('[data-app="website"]')==='1','home badge 1 after delete: '+await badge('[data-app="website"]'));
 await ev(()=>THP_SB.signOut());await W(400);A(await ev(()=>!document.querySelector('.ws-badge')),'badge gone when signed out');
 console.log(JSON.stringify({errs,writes:writes.length},null,1));await b.close()})()

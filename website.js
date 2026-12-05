@@ -17,6 +17,10 @@ const WS_SITE = 'https://truziqscripting.github.io/thp-website/', WS_REPO = 'htt
 const WS_T = 'applications';
 const WS_ST = [['nieuw', 'Nieuw'], ['in_behandeling', 'In behandeling'], ['goedgekeurd', 'Goedgekeurd'], ['afgewezen', 'Afgewezen']];
 const WS_STL = Object.fromEntries(WS_ST);
+/* oudere Engelse statuswaarden alleen voor weergave; opslaan schrijft altijd de Nederlandse waarde (de sign-up gate vereist exact 'goedgekeurd') */
+const WS_OLD = { accepted: 'goedgekeurd', approved: 'goedgekeurd', rejected: 'afgewezen', declined: 'afgewezen', pending: 'in_behandeling', reviewing: 'in_behandeling', new: 'nieuw' };
+const wsSt = s => WS_OLD[String(s || '').toLowerCase()] || s;
+Object.keys(WS_OLD).forEach(k => { WS_STL[k] = WS_STL[WS_OLD[k]]; });
 const WS_SVC = { 'intro-protocol': 'Intro Protocol', 'the-pulse-within': 'The Pulse Within', 'thp-experience': 'THP Experience', 'thp-experiences': 'THP Experience', coaching: 'Coaching', lifestyle: 'Lifestyle', 'events-meetups': 'Events en meetups', events: 'Events', community: 'Community', apparel: 'Apparel', pulse: 'Pulse', academy: 'Academy', members: 'Members' };
 /* goal = pijler (nieuw: academy, lifestyle, movement, coaching; oud: cursus- en dienstslugs); onbekend blijft zoals het is */
 const WS_PIL = ['Academy', 'Lifestyle', 'Movement', 'Coaching'];
@@ -35,7 +39,7 @@ const wsSvc = k => k ? (WS_SVC[k] || (k.charAt(0).toUpperCase() + k.slice(1)).re
 const wsSrc = src => { const b = String(src || '').split(':')[0]; return b ? b.charAt(0).toUpperCase() + b.slice(1) : ''; };
 const wsMail = e => encodeURIComponent(e || '').replace(/%40/g, '@');
 const wsIg = h => String(h || '').trim().replace(/^@+/, '').replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/[/?#].*$/, '');
-const wsNewOf = rows => rows.filter(r => r.status === 'nieuw').length;
+const wsNewOf = rows => rows.filter(r => wsSt(r.status) === 'nieuw').length;
 
 /* ---------- data ---------- */
 function wsSetNew(n) {
@@ -63,7 +67,7 @@ async function wsPatch(row, body) {
 }
 /* status change also stamps the reviewer (auth.uid() of this session) and the time */
 async function wsStatus(id, st) {
-  const row = (WS.rows || []).find(r => String(r.id) === String(id)); if (!row || row.status === st || !WS_STL[st] || WS.saving) return;
+  const row = (WS.rows || []).find(r => String(r.id) === String(id)); if (!row || wsSt(row.status) === st || !WS_ST.some(x => x[0] === st) || WS.saving) return;
   const uid = THP_SB.uid(); if (!uid) return;
   const prev = { status: row.status, reviewed_by: row.reviewed_by, reviewed_at: row.reviewed_at };
   Object.assign(row, { status: st, reviewed_by: uid, reviewed_at: new Date().toISOString() }); WS.saving = row.id; render();
@@ -126,7 +130,7 @@ setTimeout(wsDom, 0);
 
 /* ---------- views ---------- */
 const wsTile = (href, icon, label, sub, o = {}) => `<a class="thp-tile${o.cls ? ' ' + o.cls : ''}" href="${href}"${o.ext ? ' target="_blank" rel="noopener"' : ''}${o.id ? ` data-ws="${o.id}"` : ''}><span class="thp-tile__icon">${ic(icon)}</span><span class="thp-tile__label">${esc(label)}</span>${sub ? `<span class="thp-tile__sub">${esc(sub)}</span>` : ''}</a>`;
-const wsPill = st => `<span class="ws-st ws-st--${esc(st)}">${esc(WS_STL[st] || st)}</span>`;
+const wsPill = s0 => { const st = wsSt(s0); return `<span class="ws-st ws-st--${esc(st)}">${esc(WS_STL[st] || st)}</span>`; };
 /* stats that the chips do not show already: intake per period, number of diensten, median response time (created to reviewed) */
 const wsDur = ms => { const h = ms / 3600000; return h < 1 ? Math.max(1, Math.round(ms / 60000)) + 'm' : h < 48 ? Math.round(h) + 'u' : Math.round(h / 24) + 'd'; };
 function wsStats(rows) {
@@ -136,18 +140,31 @@ function wsStats(rows) {
   return `<div class="ws-stats">${S.map(([l, n]) => `<div class="ws-stat"><b>${WS.rows === null ? '' : n}</b><span>${esc(l)}</span></div>`).join('')}</div>`;
 }
 function wsList() {
-  const rows = WS.rows || [], cnt = k => rows.filter(r => r.status === k).length;
+  const rows = WS.rows || [], cnt = k => rows.filter(r => wsSt(r.status) === k).length;
   const pset = new Set(rows.map(r => wsPil(r.goal)).filter(Boolean)), pils = [...WS_PIL.filter(x => pset.has(x)), ...[...pset].filter(x => !WS_PIL.includes(x)).sort()];
   if (WS.d && !pils.includes(WS.d)) WS.d = '';
-  const list = rows.filter(r => (!WS.f || r.status === WS.f) && (!WS.d || wsPil(r.goal) === WS.d));
+  const list = rows.filter(r => (!WS.f || wsSt(r.status) === WS.f) && (!WS.d || wsPil(r.goal) === WS.d));
   const chips = [['', 'Alle', rows.length], ...WS_ST.map(([k, l]) => [k, l, cnt(k)])];
   return `<div class="chips ws-chips" role="tablist" aria-label="Status">${chips.map(([k, l, n]) => `<button type="button" class="chip" role="tab" data-wsf="${k}" aria-selected="${WS.f === k}">${esc(l)} <small>${n}</small></button>`).join('')}</div>
     ${pils.length > 1 ? `<div class="chips ws-chips ws-svc" role="tablist" aria-label="Pijler">${[['', 'Alle pijlers'], ...pils.map(k => [k, k])].map(([k, l]) => `<button type="button" class="chip" role="tab" data-wsd="${esc(k)}" aria-selected="${WS.d === k}">${esc(l)}</button>`).join('')}</div>` : ''}
     ${WS.err ? `<p class="au-err">${esc(WS.err)}</p>` : ''}
-    <div class="ws-list">${list.length ? list.map(r => { const sv = wsPil(r.goal) || wsSvc(wsSvcKey(r.source)); return `<a class="ws-card${r.status === 'nieuw' ? ' is-new' : ''}" href="#/website/r/${esc(r.id)}" data-wsr="${esc(r.id)}">
+    <div class="ws-list">${list.length ? list.map(r => { const sv = wsPil(r.goal) || wsSvc(wsSvcKey(r.source)); return `<a class="ws-card${wsSt(r.status) === 'nieuw' ? ' is-new' : ''}" href="#/website/r/${esc(r.id)}" data-wsr="${esc(r.id)}">
       <span class="ws-c1"><b>${esc(r.full_name)}</b><time datetime="${esc(r.created_at)}">${wsAgo(r.created_at)}</time></span>
       <span class="ws-c2">${sv ? `<span class="ws-tag">${esc(sv)}</span>` : ''}${r.city ? `<span>${esc(r.city)}</span>` : ''}${r.age ? `<span>${esc(String(r.age))}</span>` : ''}</span>
       <span class="ws-c3"><span class="ws-msg">${esc(r.motivation)}</span>${wsPill(r.status)}</span></a>`; }).join('') : `<div class="empty ws-empty">${ic('inbox')} ${WS.busy || WS.rows === null ? 'Laden' : 'Geen aanmeldingen'}</div>`}</div>`;
+}
+/* delete an application (admin-only DELETE policy on applications); return=representation shows whether RLS actually removed the row */
+async function wsDelete(id) {
+  const row = (WS.rows || []).find(r => String(r.id) === String(id)); if (!row || WS.saving) return;
+  if (!await THP.ui.confirm({ title: 'Aanvraag verwijderen?', message: (row.full_name || 'Deze aanvraag') + ' wordt definitief verwijderd.', confirm: 'Verwijderen', danger: true })) return;
+  WS.saving = row.id; render();
+  try {
+    const r = await THP_SB.rest(WS_T + '?id=eq.' + encodeURIComponent(row.id) + '&select=id', { method: 'DELETE', prefer: 'return=representation' });
+    if (!r || !r.length) { const e = new Error('Geen rechten.'); e.status = 403; throw e; }
+    WS.rows = (WS.rows || []).filter(x => String(x.id) !== String(row.id)); WS.saving = 0; wsSetNew(wsNewOf(WS.rows));
+    THP.ui.toast('Aanvraag verwijderd', { type: 'ok' });
+    if (/^#\/website\/r\//.test(location.hash)) location.hash = '#/website'; else render();
+  } catch (e) { WS.saving = 0; render(); THP.ui.alert({ title: 'Niet verwijderd', message: wsErr(e) }); }
 }
 function wsDetail(id) {
   const r = (WS.rows || []).find(x => String(x.id) === String(id));
@@ -156,7 +173,7 @@ function wsDetail(id) {
   const ig = wsIg(r.instagram), me = THP_SB.uid();
   const rev = r.reviewed_by ? (r.reviewed_by === me ? 'Jij' : esc(String(r.reviewed_by).slice(0, 8))) : '';
   return `<div class="page-head app-head"><div class="eyebrow">${ic('inbox')} Apply Now</div><h1 class="h1">${esc(r.full_name)}</h1></div>
-    <div class="seg ws-seg" role="radiogroup" aria-label="Status">${WS_ST.map(([k, l]) => `<button type="button" role="radio" aria-checked="${r.status === k}" data-wss="${k}" data-id="${esc(r.id)}"${WS.saving ? ' disabled' : ''}>${esc(l)}</button>`).join('')}</div>
+    <div class="seg ws-seg" role="radiogroup" aria-label="Status">${WS_ST.map(([k, l]) => `<button type="button" role="radio" aria-checked="${wsSt(r.status) === k}" data-wss="${k}" data-id="${esc(r.id)}"${WS.saving ? ' disabled' : ''}>${esc(l)}</button>`).join('')}</div>
     <section class="card card-pad"><div class="ld-kvs ws-kvs">${kv('Pijler', esc(wsPil(r.goal)))}${kv('Dienst', esc(wsSvc(wsSvcKey(r.source))))}${kv('Ontvangen', esc(wsDT(r.created_at)))}
       ${kv('E-mail', `<a href="mailto:${esc(wsMail(r.email))}">${esc(r.email)}</a>`)}${kv('Telefoon', r.phone ? `<a href="tel:${esc(String(r.phone).replace(/[^\d+]/g, ''))}">${esc(r.phone)}</a>` : '')}
       ${kv('Instagram', ig ? `<a href="https://instagram.com/${esc(encodeURIComponent(ig))}" target="_blank" rel="noopener">@${esc(ig)}</a>` : '')}${kv('Leeftijd', r.age ? esc(String(r.age)) : '')}${kv('Stad', esc(r.city || ''))}
@@ -164,7 +181,8 @@ function wsDetail(id) {
     <section class="card card-pad ws-body"><h3>Motivatie</h3><p>${esc(r.motivation).replace(/\n/g, '<br>')}</p></section>
     <section class="card card-pad ws-notes"><label class="au-f"><span>Notities</span><textarea id="wsNotes" rows="3" maxlength="2000" aria-label="Notities">${esc(r.admin_notes || '')}</textarea></label>
       <div class="btn-row"><button type="button" class="btn-outline btn-sm" data-wsn="${esc(r.id)}">Opslaan</button></div></section>
-    <div class="btn-row"><a class="btn-primary btn-sm" href="mailto:${esc(wsMail(r.email))}?subject=${esc(encodeURIComponent('THP Apply Now'))}">${ic('mail')} Mail</a><button type="button" class="btn-outline btn-sm" data-wsx="copy" data-v="${esc(r.email)}">${ic('copy')} Kopieer e-mail</button></div>`;
+    <div class="btn-row"><a class="btn-primary btn-sm" href="mailto:${esc(wsMail(r.email))}?subject=${esc(encodeURIComponent('THP Apply Now'))}">${ic('mail')} Mail</a><button type="button" class="btn-outline btn-sm" data-wsx="copy" data-v="${esc(r.email)}">${ic('copy')} Kopieer e-mail</button></div>
+    <div class="btn-row ws-delrow"><button type="button" class="btn-sm ws-del" data-wsdel="${esc(r.id)}"${WS.saving ? ' disabled' : ''}>${ic('trash')} Verwijderen</button></div>`;
 }
 function wsHome() {
   const rows = WS.rows || [];
@@ -184,5 +202,6 @@ document.addEventListener('click', e => {
   const d = e.target.closest('[data-wsd]'); if (d) { WS.d = d.dataset.wsd; render(); return; }
   const s = e.target.closest('[data-wss]'); if (s) { wsStatus(s.dataset.id, s.dataset.wss); return; }
   const n = e.target.closest('[data-wsn]'); if (n) { wsNotes(n.dataset.wsn); return; }
+  const del = e.target.closest('[data-wsdel]'); if (del) { wsDelete(del.dataset.wsdel); return; }
   const x = e.target.closest('[data-wsx="copy"]'); if (x) { (navigator.clipboard ? navigator.clipboard.writeText(x.dataset.v) : Promise.reject()).then(() => THP.ui.toast('Gekopieerd', { type: 'ok' }), () => THP.ui.toast('Kopiëren mislukt', { type: 'err' })); }
 });
