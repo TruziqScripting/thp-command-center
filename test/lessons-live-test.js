@@ -8,7 +8,7 @@ const css = ['styles.css', 'lesmanager.css'].map(f => fs.readFileSync(path.join(
 let n = 0; const fail = []; const ok = (c, m) => { n++; if (!c) fail.push(m); };
 (async () => {
   const br = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] }), p = await (await br.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 })).newPage();
-  await p.setContent(`<!doctype html><html data-theme="dark"><head><style>${css}:root{--bg:#000;--panel:#0B0B0B;--panel2:#131313;--text:#fff;--sec:#C8C8C8;--mute:#8E8E8E;--line:rgba(255,255,255,.09);--accent:#fff;--on-accent:#000;--display:system-ui}body{background:#000;color:#fff;margin:0;padding:16px;font-family:system-ui}</style></head><body><div class="lmp-reader" id="o"></div></body></html>`);
+  await p.setContent(`<!doctype html><html data-theme="dark"><head><style>${css}:root{--bg:#000;--panel:#1C1C1C;--panel2:#1C1C1C;--text:#fff;--sec:rgba(255,255,255,.72);--mute:rgba(255,255,255,.5);--line:rgba(255,255,255,.09);--accent:#fff;--on-accent:#000;--display:system-ui}body{background:#000;color:#fff;margin:0;padding:16px;font-family:system-ui}</style></head><body><div class="lmp-reader" id="o"></div></body></html>`);
   const html = await p.evaluate(([code, L]) => { const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])), ic = () => '<svg class="ic"></svg>';
     const f = new Function('esc', 'ic', code + '\nreturn lmBody;')(esc, ic); window.__f = f; return L.map(l => f(l.body)); }, [src.slice(a, b), FX.course_lessons]);
   for (let k = 0; k < FX.course_lessons.length; k++) {

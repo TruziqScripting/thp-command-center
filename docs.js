@@ -337,7 +337,7 @@ function mdToHtml(md) {
   return out.join('\n');
 }
 const blobToDataUrl = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(b); });
-const DOC_CSS = `body{font:16px/1.6 -apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#000;max-width:760px;margin:40px auto;padding:0 20px}h1,h2,h3{line-height:1.2;letter-spacing:-.01em}h1{font-size:2em}table{border-collapse:collapse;width:100%;margin:1em 0}th,td{border:1px solid #ccc;padding:6px 8px;text-align:left;vertical-align:top}th{background:#f2f2f2}img{max-width:100%;height:auto;border-radius:6px}blockquote{margin:1em 0;padding:.2em 1em;border-left:3px solid #000;color:#333}.meta{color:#666;font-size:13px;margin-bottom:24px}hr{border:0;border-top:1px solid #ddd;margin:2em 0}`;
+const DOC_CSS = `body{font:16px/1.6 -apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#000;max-width:760px;margin:40px auto;padding:0 20px}h1,h2,h3{line-height:1.2;letter-spacing:-.01em}h1{font-size:2em}table{border-collapse:collapse;width:100%;margin:1em 0}th,td{border:1px solid rgba(0,0,0,.2);padding:6px 8px;text-align:left;vertical-align:top}th{background:#f2f2f2}img{max-width:100%;height:auto;border-radius:6px}blockquote{margin:1em 0;padding:.2em 1em;border-left:3px solid #000;color:rgba(0,0,0,.8)}.meta{color:rgba(0,0,0,.6);font-size:13px;margin-bottom:24px}hr{border:0;border-top:1px solid rgba(0,0,0,.14);margin:2em 0}`;
 async function docStandaloneHtml(d) {
   let html = docSanitize(d.html);
   for (const m of [...html.matchAll(/<img data-file="([\w-]+)"/g)]) { const f = NFILES.find(x => x.id === m[1]); if (f) html = html.replace(m[0], `<img src="${await blobToDataUrl(f.blob)}" data-file="${m[1]}"`); }
