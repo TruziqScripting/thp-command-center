@@ -10,16 +10,12 @@
   var HEX = /^#[0-9a-f]{6}$/i;
   function norm(h, fb) { h = String(h || '').trim(); if (/^#[0-9a-f]{3}$/i.test(h)) h = '#' + h[1] + h[1] + h[2] + h[2] + h[3] + h[3]; return HEX.test(h) ? h.toLowerCase() : fb; }
   function rgb(h) { var n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
-  function hex(c) { return '#' + c.map(function (v) { return Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0'); }).join(''); }
-  function mix(a, b, t) { var x = rgb(a), y = rgb(b); return hex(x.map(function (v, i) { return v + (y[i] - v) * t; })); }
   function rgba(h, a) { var c = rgb(h); return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')'; }
   function lum(h) { return rgb(h).map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }).reduce(function (s, v, i) { return s + v * [0.2126, 0.7152, 0.0722][i]; }, 0); }
   function contrast(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
   function onColor(h) { return contrast(h, '#000000') >= contrast(h, '#ffffff') ? '#000000' : '#ffffff'; }
-  function readable(c, bg, min) { var tgt = lum(bg) < 0.4 ? '#ffffff' : '#000000', out = c; for (var i = 1; i <= 10 && contrast(out, bg) < min; i++) out = mix(c, tgt, i / 10); return out; }
   /* Brand palette is black/white only (Omar, 30 nov 2026): any stored theme resolves to White or Black; no accent colour. */
   function clean(t) { t = t || {}; var bg = norm(t.bg, DEFAULT.bg); return lum(bg) < 0.4 ? { accent: '#ffffff', bg: '#000000', surface: '#1c1c1c', text: '#ffffff' } : { accent: '#000000', bg: '#ffffff', surface: '#f2f2f2', text: '#000000' }; }
-  function same(a, b) { return a.accent === b.accent && a.bg === b.bg && a.surface === b.surface && a.text === b.text; }
   function load() { try { return clean(JSON.parse(localStorage.getItem(KEY))); } catch (e) { return clean(DEFAULT); } }
   function save(t) { try { localStorage.setItem(KEY, JSON.stringify(clean(t))); } catch (e) {} }
   function apply(t) {
