@@ -1,5 +1,5 @@
 /* THP OS · Ecosystem: the members app and the widgets as sections of the Command Center.
-   #/ecosystem (hub) · #/ecosystem/members (Ledenapp: open, live version, admin views, phone preview) · #/ecosystem/widgets (widget.js page).
+   #/ecosystem (hub), #/ecosystem/members (Ledenapp: open, live version, admin views, phone preview), #/ecosystem/widgets (widget.js page).
    Members app URL stays /thp-members/ (same origin); nothing here changes auth. Admin data only via existing RPCs/RLS (counts, never content). */
 'use strict';
 const ECO = { ver: undefined, content: null, feed: null, busy: false };
@@ -24,11 +24,11 @@ function ecoHub() {
   ecoVersion();
   const st = typeof LD !== 'undefined' && LD.stats, wg = (() => { try { return JSON.parse(localStorage.getItem('thp-widget-v1') || '{}').on; } catch (e) { return false; } })();
   return `<div class="page-head app-head"><h1 class="h1">Ecosysteem</h1></div><div class="thp-grid eco-grid fill12" data-r2="0" data-r3="2" data-r4="0">
-    ${ecoTile('#/ecosystem/members', 'users', 'Ledenapp', [ecoVerTxt(), st && st.members != null ? st.members + ' leden' : ''].filter(Boolean).join(' · '))}
-    ${ecoTile('#/ecosystem/widgets', 'phone', 'Widgets', '3 widgets' + (wg ? ' · sync aan' : ''))}
+    ${ecoTile('#/ecosystem/members', 'users', 'Ledenapp', [ecoVerTxt(), st && st.members != null ? st.members + ' leden' : ''].filter(Boolean).join(', '))}
+    ${ecoTile('#/ecosystem/widgets', 'phone', 'Widgets', '3 widgets' + (wg ? ', sync aan' : ''))}
     ${ecoTile('#/leden', 'users', 'Leden', 'Admin')}
     ${ecoTile('#/leden/feed', 'feed', 'Feed', 'Updates')}
-    ${ecoTile('#/chat', 'chat', 'Chat', typeof chUnread === 'function' && chUnread() ? chUnread() + ' nieuw' : 'Leden ↔ leader')}
+    ${ecoTile('#/chat', 'chat', 'Chat', typeof chUnread === 'function' && chUnread() ? chUnread() + ' nieuw' : 'Leden en leader')}
     ${ecoTile('#/website', 'layers', 'Website manager', typeof WS !== 'undefined' && WS.newN ? WS.newN + ' nieuw' : 'Apply Now', { id: 'website' })}
     ${ecoTile(typeof SITE_URL !== 'undefined' ? SITE_URL : 'https://truziqscripting.github.io/thp-website/', 'globe', 'Website', 'Live', { ext: true })}
     ${ecoTile(typeof dashNotion === 'function' ? dashNotion() : 'https://app.notion.com/', 'doc', 'Notion', 'Roadmap', { ext: true })}</div>`;

@@ -63,7 +63,7 @@ function cardsCheck() {
       ok(t.lastFull, 'odd last card (Daily Reflection) spans the full width');
       ok(!t.chev && !(await p.$$('#app .ac-courses .ht-go')).length, 'no chevrons (tools and Courses)');
       ok(t.nr.join(',') === '01,02,03,04,05,06,07', 'numbers 01–07');
-      ok(t.sub.every(Boolean) && t.sub[1] === '1/25 voltooid · 4%' && t.bars[1] === '4%' && t.sub[5] === '1/1 afgerond' && t.bars[5] === '100%' && t.bars[0] === null, 'one sub-line per card, bars where meaningful: ' + t.sub.join(' | '));
+      ok(t.sub.every(Boolean) && t.sub[1] === '1/25 voltooid, 4%' && t.bars[1] === '4%' && t.sub[5] === '1/1 afgerond' && t.bars[5] === '100%' && t.bars[0] === null, 'one sub-line per card, bars where meaningful: ' + t.sub.join(' | '));
       ok(!t.small, 'tap targets ≥ 44px');
       ok(await p.evaluate(() => !navigator.serviceWorker || !navigator.serviceWorker.controller), 'service worker blocked (no controller)');
       ok(t.grey && t.bg.join() === (theme === 'dark' ? 'rgb(11, 11, 11)' : 'rgb(245, 245, 245)'), 'black/white only (card ' + t.bg + ')');

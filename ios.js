@@ -74,10 +74,10 @@ document.addEventListener('submit', async e => {
   e.preventDefault();
   const msg = { topic: f.topic.value, title: f.title.value.trim(), body: f.body.value.trim(), url: f.url.value, ...(f.pillar.value ? { pillar: f.pillar.value } : {}), ...(f.min_role.value ? { min_role: f.min_role.value } : {}) };
   if (!msg.title || !msg.body) return;
-  const who = [f.pillar.value || 'alle leden', f.min_role.value && 'rol ≥ ' + f.min_role.value].filter(Boolean).join(' · ');
+  const who = [f.pillar.value || 'alle leden', f.min_role.value && 'rol ≥ ' + f.min_role.value].filter(Boolean).join(', ');
   if (!await THP.ui.confirm({ title: 'Pushbericht versturen?', message: `${msg.title}: ${msg.body}\n\nNaar: ${who} (onderwerp ${f.topic.selectedOptions[0].text})`, confirm: 'Versturen' })) return;
   const btn = f.querySelector('.btn-primary'); btn.disabled = true;
-  try { const j = await THP_NOTIFY.send(msg); const n = j && (j.sent ?? j.delivered ?? j.count); THP.ui.toast('Verstuurd' + (n != null ? ' · ' + n : ''), { type: 'ok' }); f.body.value = ''; }
+  try { const j = await THP_NOTIFY.send(msg); const n = j && (j.sent ?? j.delivered ?? j.count); THP.ui.toast('Verstuurd' + (n != null ? ', ' + n : ''), { type: 'ok' }); f.body.value = ''; }
   catch (er) { THP.ui.toast('Push mislukt: ' + er.message, { type: 'err' }); }
   btn.disabled = false;
 });
@@ -85,7 +85,7 @@ document.addEventListener('submit', async e => {
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-ios]'); if (!b) return;
   const a = b.dataset.ios, t = b.dataset.id && state.tasks.find(x => x.id === b.dataset.id);
-  if (a === 'share-task' && t) thpShare({ title: t.title, text: t.title + (t.deadline ? ' · deadline ' + t.deadline : ''), url: iosBase() + '#/task/' + t.id });
+  if (a === 'share-task' && t) thpShare({ title: t.title, text: t.title + (t.deadline ? ', deadline ' + t.deadline : ''), url: iosBase() + '#/task/' + t.id });
   else if (a === 'ics-task' && t) icsExport([t], t.title);
   else if (a === 'ics-all') icsExport(state.tasks.filter(x => x.status !== 'Completed'), 'thp-deadlines');
 });

@@ -79,7 +79,7 @@ const membersBody = fs.existsSync(MEMBERS_APP) ? (() => { const s = fs.readFileS
       await ev(g, () => document.querySelector('.ac-courses [data-app=lessen]').click()); await g.waitForSelector('.lm-list .lm-row', { timeout: 8000 }).catch(() => {}); await W(400);
       ok(await ev(g, () => location.hash) === '#/lessen' && (await txt(g, '#app h1')) === 'Lesmanager', 'route #/lessen opent de Lesmanager');
       const crs = await ev(g, () => [...document.querySelectorAll('.lm-list .lm-row')].map(r => r.innerText.replace(/\s+/g, ' ').trim()));
-      ok(crs.length === 3 && /^Intro Protocol 3 modules · 3 lessen · 4 voltooid CONCEPT$/i.test(crs[0]) && /^The Pulse Within 5 modules · 5 lessen CONCEPT$/i.test(crs[1]) && /6 modules · 6 lessen/.test(crs[2]), 'courses: rijen met modules, lessen, voltooid en status (' + crs[0] + ')');
+      ok(crs.length === 3 && /^Intro Protocol 3 modules, 3 lessen, 4 voltooid CONCEPT$/i.test(crs[0]) && /^The Pulse Within 5 modules, 5 lessen CONCEPT$/i.test(crs[1]) && /6 modules, 6 lessen/.test(crs[2]), 'courses: rijen met modules, lessen, voltooid en status (' + crs[0] + ')');
       ok(await ev(g, () => [...document.querySelectorAll('.lm-row')].every(r => r.getBoundingClientRect().height >= 56 && r.getBoundingClientRect().height <= 64)), 'compacte rijen 56–64px');
       ok(await ev(g, () => document.querySelector('.page-solo .app-back') ? /THP Academy/.test(document.querySelector('.app-back').innerText) : true), 'terug naar THP Academy');
       await shot('courses');

@@ -29,7 +29,7 @@ const MODULES = [
   { id: '06', name: 'Apparel', fn: 'Fashion & merchandise', db: 'pillar', ext: APPAREL_URL, desc: 'THP Apparel: clothing collections, merchandise and the PULSE collection. Shown on the website.' },
   { id: '07', name: 'Content Studio', fn: 'Content & marketing', db: 'content', desc: 'Plan and track content and marketing: posts, campaigns, videos and channels.' },
   { id: '08', name: 'Project Management', fn: 'Project development', db: 'project', desc: 'Develop and track projects per pillar, with status and progress.' },
-  { id: '09', name: 'Task Manager', fn: 'Tasks & deadlines', db: 'task', desc: 'Task list for all THP tasks: Backlog → Planned → In Progress → Review → Completed.' },
+  { id: '09', name: 'Task Manager', fn: 'Tasks & deadlines', db: 'task', desc: 'Task list for all THP tasks: Backlog, Planned, In Progress, Review, Completed.' },
   { id: '10', name: 'THP Knowledge Center', fn: 'Central knowledge', db: 'knowledge', desc: 'The single source of truth for official THP information, with a clear status per entry.' },
   { id: '11', name: 'File Center', fn: 'Files & documents', db: 'file', desc: 'Register of all files and documents by category (metadata and links only).' },
   { id: '12', name: 'Strategy & Planning', fn: 'Goals & roadmap', db: 'strategy', desc: 'Goals, milestones and the roadmap for Project THP.' },
@@ -101,7 +101,7 @@ function seed() {
   return {
     v: 3,
     tasks,
-    knowledge: [{ id: uid(), title: 'Core System Principle', body: 'ONE COMMAND CENTER · ONE KNOWLEDGE BASE · ONE CONNECTED ECOSYSTEM', status: 'Final', pillar: '', created: Date.now() },
+    knowledge: [{ id: uid(), title: 'Core System Principle', body: 'ONE COMMAND CENTER, ONE KNOWLEDGE BASE, ONE CONNECTED ECOSYSTEM', status: 'Final', pillar: '', created: Date.now() },
       { id: uid(), title: 'Tagline', body: 'Live the Moment. Embrace the Shock. Feel the Pulse.', status: 'Approved', pillar: '', created: Date.now() }],
     files: [{ id: uid(), title: 'THP logo pack', category: 'Designs', link: '', pillar: '', notes: '', created: Date.now() }],
     projects: [{ id: uid(), title: 'Launch PULSE collection', pillar: 'apparel', status: 'Active', progress: 30, deadline: '', notes: '', created: Date.now() },
@@ -224,7 +224,7 @@ function render() {
   const views = { '00': viewDashboard, '02': viewEcosystem, '08': viewProjects, '09': viewTasks, '10': viewKnowledge, '11': viewFiles, '14': viewSettings, notes: viewNotes, kb: typeof viewKb === 'function' ? viewKb : null, widget: viewWidget };
   try { $('#app').innerHTML = `<div class="page${mod.id === 'kb' ? ' page-kb' : ''}${mod.id === 'home' ? ' page-home' : ''}${mod.solo ? ' page-solo page-' + mod.id : ''}">${(views[mod.id] || mod.view || viewGeneric)(mod)}${mod.id === 'home' ? '' : '<p class="foot">Live the Moment. Embrace the Shock. Feel the Pulse.</p>'}</div>`; }
   catch (err) { showFatal(err); return; }
-  document.title = `${mod.id === 'kb' ? 'Pulse AI · Memory' : mod.name} · ${mod.solo || mod.id === 'home' ? 'THP OS' : 'THP Command Center'}`;
+  document.title = `${mod.id === 'kb' ? 'Pulse AI Memory' : mod.name}, ${mod.solo || mod.id === 'home' ? 'THP OS' : 'THP Command Center'}`;
   if (typeof osAfterRender === 'function') osAfterRender(mod);
   const dTitle = document.getElementById('dTitle'); if (dTitle) { dTitle.style.height = 'auto'; dTitle.style.height = dTitle.scrollHeight + 'px'; }
   if (mod.reader && typeof pvAfterRender === 'function') pvAfterRender();
@@ -245,7 +245,7 @@ function todayCard() {
   const d = new Date().toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' });
   const stat = (n, l, href, extra = '', hot = false) => `<a class="ts${hot ? ' hot' : ''}" href="${href}"${extra}><b>${n}</b><span>${l}</span></a>`;
   const next = open.filter(t => t.deadline).sort((a, b) => a.deadline.localeCompare(b.deadline)).slice(0, 2);
-  const dueTxt = t => t.deadline < td ? 'Te laat · ' + fmtDate(t.deadline).replace(/ \d{4}$/, '') : t.deadline === td ? 'Vandaag' : fmtDate(t.deadline).replace(/ \d{4}$/, '');
+  const dueTxt = t => t.deadline < td ? 'Te laat, ' + fmtDate(t.deadline).replace(/ \d{4}$/, '') : t.deadline === td ? 'Vandaag' : fmtDate(t.deadline).replace(/ \d{4}$/, '');
   return `<section class="card today-card"><div class="tc-top"><span class="tc-date">${esc(d.charAt(0).toUpperCase() + d.slice(1))}</span></div>
     <div class="tc-stats">${stat(open.length, 'Open', '#/m/09', ' data-tf="All"')}${overdue ? stat(overdue, 'Te laat', '#/m/09', ' data-tf="All"', true) : stat(dueToday, 'Vandaag', '#/m/09', ' data-tf="All"')}${stat(inProg, 'Bezig', '#/m/09', ' data-tf="In Progress"')}${stat(S.wait, WAIT, '#/m/09', ' data-tf="' + WAIT + '"', S.wait > 0)}</div>
     ${next.length ? `<div class="tc-next">${next.map(t => `<button type="button" class="tc-task" data-act="edit" data-col="tasks" data-id="${t.id}"><span class="tg-ic">${taskCircle(t.status)}</span><span class="tc-t">${esc(t.title)}</span><span class="tc-due${t.deadline <= td ? ' hot' : ''}">${dueTxt(t)}</span></button>`).join('')}</div>` : ''}
@@ -264,7 +264,7 @@ function viewDashboard() {
   <section class="card card-pad dash-sec">${cardHead('Modules', 'grid', `<span class="dn-n">${mods.length}</span>`)}
     <div class="dash-grid"${fillGrid(mods.length)}>${mods.map(m => { const n = pn(m.id); return `<a class="dash-tile" href="${m.ext || '#/m/' + m.id}"${m.ext ? ' target="_blank" rel="noopener"' : ''}><span class="dash-ic">${ic(MOD_ICON[m.id])}${n ? `<i class="dash-badge" aria-label="${n} open">${n > 99 ? '99+' : n}</i>` : ''}</span><span class="dash-l">${esc(MOD_NL[m.id] || m.name.replace(/ Center$/, ''))}</span></a>`; }).join('')}</div></section>
   ${recentNotesCard()}
-  <details class="card dash-sys"><summary>${ic('db')}<span><b>Systeem</b><small>${mods.length} modules · ${DATABASES.length} databases · ${records} records · ${PILLARS.length} pijlers</small></span>${ic('chev')}</summary>
+  <details class="card dash-sys"><summary>${ic('db')}<span><b>Systeem</b><small>${mods.length} modules, ${DATABASES.length} databases, ${records} records, ${PILLARS.length} pijlers</small></span>${ic('chev')}</summary>
     <div class="rows">${DATABASES.map(d => `<div class="row-item"><span class="ri-ic">${ic('db')}</span><div class="ri-main"><div class="ri-t">${esc(d.name)}</div></div>${badge(String(dbCount(d)), dbCount(d) ? 'accent' : 'grey')}</div>`).join('')}</div></details>`;
 }
 function pillarCards() {
@@ -289,7 +289,7 @@ function taskRow(t) {
   const done = t.status === 'Completed', od = isOverdue(t);
   const meta = [`<button type="button" class="badge badge-btn ${done ? 'badge-accent' : (KIND[t.status] === 'white' ? 'badge-white' : '')}" data-act="tstatus" data-id="${t.id}" aria-label="Change status: ${esc(t.status)}">${esc(isWait(t) ? WAIT : t.status)}</button>`,
     t.priority ? badge(t.priority) : '', t.owner ? badge(t.owner, 'grey') : '',
-    pillarChip(t.pillar), t.deadline ? badge((od ? 'Overdue · ' : 'Due ') + fmtDate(t.deadline), od ? 'white' : 'grey') : '', taskNoteChip(t), taskNotion(t)].join('');
+    pillarChip(t.pillar), t.deadline ? badge((od ? 'Overdue, ' : 'Due ') + fmtDate(t.deadline), od ? 'white' : 'grey') : '', taskNoteChip(t), taskNotion(t)].join('');
   return `<div class="task-row${done ? ' done' : ''}" data-status="${esc(t.status)}">
     <button type="button" class="tcheck" data-act="tcheck" data-id="${t.id}" aria-label="${done ? 'Mark as not completed' : 'Mark as completed'}" aria-pressed="${done}">${taskCircle(t.status)}</button>
     <button type="button" class="task-main" data-act="edit" data-col="tasks" data-id="${t.id}"><span class="task-t">${esc(t.title)}</span>${t.desc ? `<span class="task-d">${esc(t.desc)}</span>` : ''}</button>
@@ -363,7 +363,7 @@ function viewSettings(mod) {
   if (typeof viewSettingsList === 'function') return viewSettingsList(mod);
   const total = DATABASES.reduce((n, d) => n + dbCount(d), 0);
   return header(mod) + (typeof acctCard === 'function' ? acctCard() : '') + themeSection() + (typeof widgetSettingsCard === 'function' ? widgetSettingsCard() : '') + `<section class="card card-pad">${cardHead('Data & backup', 'db')}
-    <div class="hint">${total} records · ${NOTES.length} notes · ${NFILES.length} files · <span id="storageUsed2"></span></div>
+    <div class="hint">${total} records, ${NOTES.length} notes, ${NFILES.length} files, <span id="storageUsed2"></span></div>
     <div class="btn-row wrap"><button class="btn-primary" data-act="export-all">${ic('down')} Export all data (ZIP)</button>
     <button class="btn-outline" data-act="export">${ic('down')} Export JSON (no files)</button>
     <label class="btn-outline">${ic('up')} Import<input type="file" id="importFile" accept=".zip,.json,application/zip,application/json" hidden></label>

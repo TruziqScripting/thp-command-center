@@ -32,7 +32,7 @@ function coListView() {
   return coHead('Courses', `<button type="button" class="icon-btn" data-co="refresh" aria-label="Vernieuwen">${ic('refresh')}</button><a class="icon-btn" href="#/academy/courses/new" aria-label="Nieuwe course">${ic('plus')}</a>`) +
     (CO.err ? `<p class="au-err" role="alert">${esc(CO.err)}</p>` : '') +
     (!L.length ? `<div class="card card-pad"><div class="empty">${CO.list ? 'Nog geen courses' : 'Laden…'}</div></div>` :
-      `<section class="set-list co-list">${L.map(c => { const n = coLess(c.id).length; return `<a class="set-row co-row" href="#/academy/courses/${esc(c.id)}"><span class="set-l"><b>${esc(c.title)}</b><small>${n} ${n === 1 ? 'les' : 'lessen'}${c.pillar ? ' · ' + esc(c.pillar) : ''}</small></span><span class="set-v">${coBadges(c)}</span><span class="set-ch">${ic('chev')}</span></a>`; }).join('')}</section>`);
+      `<section class="set-list co-list">${L.map(c => { const n = coLess(c.id).length; return `<a class="set-row co-row" href="#/academy/courses/${esc(c.id)}"><span class="set-l"><b>${esc(c.title)}</b><small>${n} ${n === 1 ? 'les' : 'lessen'}${c.pillar ? ', ' + esc(c.pillar) : ''}</small></span><span class="set-v">${coBadges(c)}</span><span class="set-ch">${ic('chev')}</span></a>`; }).join('')}</section>`);
 }
 function coCourseForm(c) {
   const n = !c.id;
@@ -54,7 +54,7 @@ function coCourseView(c) {
     `<div class="bk-meta">${coBadges(c)}${c.pillar ? `<span class="hint">${esc(c.pillar)}</span>` : ''}<span class="hint">${esc(c.slug || '')}</span></div>` +
     (c.description ? `<section class="card card-pad co-desc">${esc(c.description)}</section>` : '') +
     (!ls.length ? `<div class="card card-pad"><div class="empty">Nog geen lessen</div></div>` : mods.map(([m, list]) => `<div class="hub-sec"><span>${esc(m || 'Lessen')}</span><small>${list.length}</small></div>
-      <section class="set-list co-list">${list.map(l => { const i = ls.indexOf(l); return `<div class="set-row co-les"><a class="set-l" href="#/academy/courses/${esc(c.id)}/${esc(l.id)}"><b>${esc(l.title)}</b><small>${[l.file_path ? (coKind(l.file_path) === 'video' ? 'bestand' : coKind(l.file_path)) : ''].filter(Boolean).join(' · ') || '—'}</small></a>
+      <section class="set-list co-list">${list.map(l => { const i = ls.indexOf(l); return `<div class="set-row co-les"><a class="set-l" href="#/academy/courses/${esc(c.id)}/${esc(l.id)}"><b>${esc(l.title)}</b><small>${[l.file_path ? (coKind(l.file_path) === 'video' ? 'bestand' : coKind(l.file_path)) : ''].filter(Boolean).join(', ') || '—'}</small></a>
         <span class="set-v">${l.published ? '' : badge('Concept')}<button type="button" class="icon-btn sm" data-co="up" data-id="${esc(l.id)}" aria-label="Omhoog"${i ? '' : ' disabled'}>${ic('up')}</button><button type="button" class="icon-btn sm" data-co="down" data-id="${esc(l.id)}" aria-label="Omlaag"${i < ls.length - 1 ? '' : ' disabled'}>${ic('down2')}</button></span></div>`; }).join('')}</section>`).join(''));
 }
 function coFileBox(path, pending) {
@@ -70,7 +70,7 @@ function coLessonForm(c, l) {
       <label class="au-f"><span>Minuten</span><input name="duration_min" type="number" min="0" max="999" value="${esc(l.duration_min ?? '')}"></label>
       <label class="au-f"><span>Volgorde</span><input name="sort" type="number" value="${esc(l.sort ?? (coLess(c.id).length + 1) * 10)}"></label></div>
     <label class="au-f"><span>Tekst (markdown)</span><textarea name="body" rows="8">${esc(l.body || '')}</textarea></label>
-    <div class="au-f"><span>Bestand · course-media</span>${coFileBox(fp, !!CO.pend)}<div class="co-up" id="coUp"></div>
+    <div class="au-f"><span>Bestand, course-media</span>${coFileBox(fp, !!CO.pend)}<div class="co-up" id="coUp"></div>
       <label class="btn-outline sm co-pick">${ic('upload')} ${fp ? 'Vervangen' : 'Uploaden'}<input type="file" id="coFile" hidden></label></div>
     <label class="set-row co-sw"><span class="set-l">Gepubliceerd</span><span class="switch"><input type="checkbox" name="published"${l.published ? ' checked' : ''} aria-label="Gepubliceerd"><i></i></span></label>
     <p class="ld-msg err">${esc(CO.msg)}</p>
@@ -163,7 +163,7 @@ document.addEventListener('click', async e => {
   if (a === 'cancel-lesson') { const f = b.closest('form'); await coDropPending(); location.hash = '#/academy/courses/' + f.dataset.cid + (f.dataset.id && !/\/new$/.test(location.hash) ? '/' + f.dataset.id : ''); return; }
   if (a === 'del-lesson') {
     const l = Object.values(CO.lessons).flat().find(x => x.id === b.dataset.id); if (!l) return;
-    if (!await THP.ui.confirm({ title: 'Les verwijderen?', message: l.title + (l.file_path ? ' · inclusief bestand' : ''), confirm: 'Verwijderen', danger: true })) return;
+    if (!await THP.ui.confirm({ title: 'Les verwijderen?', message: l.title + (l.file_path ? ', inclusief bestand' : ''), confirm: 'Verwijderen', danger: true })) return;
     try { await THP_SB.rest('course_lessons?id=eq.' + l.id, { method: 'DELETE' }); if (l.file_path) { try { await coStore().remove([l.file_path]); } catch (er) {} }
       CO.lessons[l.course_id] = coLess(l.course_id).filter(x => x !== l); location.hash = '#/academy/courses/' + l.course_id; THP.ui.toast('Les verwijderd', { type: 'ok' }); } catch (er) { THP.ui.toast(er.message, { type: 'err' }); }
   }
@@ -204,7 +204,7 @@ document.addEventListener('submit', async e => {
         : await THP_SB.rest('course_lesson_scripts', { method: 'POST', body: { lesson_id: lid, version: sf.version.value.trim(), ...body }, prefer: 'return=representation' });
       if (!out || !out[0]) throw new Error('Niet opgeslagen (geen schrijfrechten?)');
       const rows = CO.scripts[lid] = (CO.scripts[lid] || []).filter(x => x.id !== out[0].id); rows.push(out[0]); rows.sort((a, b) => String(a.version).localeCompare(String(b.version), undefined, { numeric: true }));
-      CO.sv[lid] = out[0].version; CO.sedit = null; THP.ui.toast('Script opgeslagen · ' + out[0].version, { type: 'ok' }); render();
+      CO.sv[lid] = out[0].version; CO.sedit = null; THP.ui.toast('Script opgeslagen, ' + out[0].version, { type: 'ok' }); render();
     } catch (er) { CO.smsg = /duplicate|unique/i.test(er.message) ? 'Deze versie bestaat al.' : er.message; CO.sedit.row = Object.assign(CO.sedit.row || {}, { version: sf.version.value, ...body }); render(); }
     return;
   }

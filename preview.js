@@ -22,7 +22,7 @@ function pvThumbFile(type, item) {
   return files.find(isImg) || null;
 }
 const pvHref = (type, id) => `#/view/${type}/${id}`;
-const pvDate = t => t ? new Date(t).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: new Date(t).getFullYear() === new Date().getFullYear() ? undefined : 'numeric' }) + (new Date(t).toDateString() === new Date().toDateString() ? ' · ' + new Date(t).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' }) : '') : '';
+const pvDate = t => t ? new Date(t).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: new Date(t).getFullYear() === new Date().getFullYear() ? undefined : 'numeric' }) + (new Date(t).toDateString() === new Date().toDateString() ? ', ' + new Date(t).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' }) : '') : '';
 
 /* grid card used by both lists */
 function pvCard(type, item) {
@@ -52,7 +52,7 @@ function viewPreview() {
   const att = pvAttachments(p.type, p.id), isDoc = p.type === 'doc';
   const body = isDoc ? docHtmlForView(it.html) : sanitize(it.html);
   const tasks = (it.taskIds || []).map(id => state.tasks.find(t => t.id === id)).filter(Boolean);
-  const kicker = [isDoc ? 'Document' : 'Note', isDoc ? (it.folder || 'General') : ''].filter(Boolean).map(esc).join(' · ');
+  const kicker = [isDoc ? 'Document' : 'Note', isDoc ? (it.folder || 'General') : ''].filter(Boolean).map(esc).join(', ');
   return `<div class="pv${PV.dir ? (PV.dir > 0 ? ' from-r' : ' from-l') : ''}" data-type="${p.type}" data-id="${p.id}">
     <div class="pv-bar">
       <button type="button" class="icon-btn round" data-pv="close" aria-label="Close preview">${ic('x')}</button>
@@ -81,7 +81,7 @@ function pvAttHtml(f) {
   if (/^audio\//.test(f.type)) return `<figure class="pa pa-audio">${head}<audio controls preload="metadata" src="${url}"></audio></figure>`;
   if (f.type === 'application/pdf' || ext === 'pdf') return `<figure class="pa pa-pdf"><button type="button" class="pa-pdfbox" data-nact="fopen" data-id="${f.id}" data-pdf="${f.id}" aria-label="Open ${esc(f.name)}"><span class="pa-wait">${ic('doc')} PDF preview…</span></button>${head}</figure>`;
   if ((PV_TEXT.test(f.type) || PV_TEXT_EXT.test(ext)) && (f.size || 0) < 2e6) return `<figure class="pa pa-txt">${head}<pre data-txt="${f.id}">…</pre></figure>`;
-  return `<figure class="pa pa-other"><span class="fc-ext">${esc(ext.slice(0, 4).toUpperCase() || 'FILE')}</span><div class="pa-om"><b data-fname="${f.id}">${esc(f.name)}</b><small>${fmtSize(f.size || 0)} · no preview for this type</small></div><div class="btn-row"><button type="button" class="btn-outline btn-sm" data-nact="fopen" data-id="${f.id}">${ic('ext')} Open</button><button type="button" class="btn-primary btn-sm" data-nact="fdown" data-id="${f.id}">${ic('down')} Download</button></div></figure>`;
+  return `<figure class="pa pa-other"><span class="fc-ext">${esc(ext.slice(0, 4).toUpperCase() || 'FILE')}</span><div class="pa-om"><b data-fname="${f.id}">${esc(f.name)}</b><small>${fmtSize(f.size || 0)}, no preview for this type</small></div><div class="btn-row"><button type="button" class="btn-outline btn-sm" data-nact="fopen" data-id="${f.id}">${ic('ext')} Open</button><button type="button" class="btn-primary btn-sm" data-nact="fdown" data-id="${f.id}">${ic('down')} Download</button></div></figure>`;
 }
 /* PDF first page: pdf.js 4.10.38 self-hosted (vendor/pdfjs, ES module + module worker), no CDN, no eval. */
 async function pvPdfjs() {
@@ -104,8 +104,8 @@ async function pvAfterRender() {
       const w = Math.min(box.clientWidth || 340, 800), vp1 = page.getViewport({ scale: 1 }), scale = (w / vp1.width) * Math.min(devicePixelRatio || 1, 2), vp = page.getViewport({ scale });
       const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
       await page.render({ canvasContext: x, viewport: vp }).promise;
-      box.innerHTML = ''; box.appendChild(c); box.insertAdjacentHTML('beforeend', `<span class="pa-pages">Page 1 of ${pdf.numPages} · tap to open</span>`);
-    } catch (e) { box.innerHTML = `<span class="pa-wait">${ic('doc')} PDF · tap to open${navigator.onLine ? '' : ' (preview needs internet the first time)'}</span>`; }
+      box.innerHTML = ''; box.appendChild(c); box.insertAdjacentHTML('beforeend', `<span class="pa-pages">Page 1 of ${pdf.numPages}, tap to open</span>`);
+    } catch (e) { box.innerHTML = `<span class="pa-wait">${ic('doc')} PDF, tap to open${navigator.onLine ? '' : ' (preview needs internet the first time)'}</span>`; }
   }
 }
 function pvGo(step) {
@@ -122,12 +122,12 @@ function pvShare() {
   if (navigator.share) opts.push({ icon: 'share', label: 'Share…', hint: 'Text via the share sheet', run: () => navigator.share({ title, text: title + '\n\n' + plain }).catch(() => {}) });
   opts.push({ icon: 'copy', label: 'Copy text', run: async () => { try { await navigator.clipboard.writeText(title + '\n\n' + plain); } catch (e) {} } });
   if (isDoc) opts.push(
-    { icon: 'print', label: 'PDF', hint: 'Print → Save as PDF', run: () => exportDoc(it, 'pdf') },
+    { icon: 'print', label: 'PDF', hint: 'Print, Save as PDF', run: () => exportDoc(it, 'pdf') },
     { icon: 'doc', label: 'Word (.docx)', run: () => exportDoc(it, 'docx') },
     { icon: 'doc', label: 'Markdown (.md)', run: () => exportDoc(it, 'md') },
     { icon: 'doc', label: 'Web page (.html)', hint: 'Images included', run: () => exportDoc(it, 'html') });
   else opts.push(
-    { icon: 'print', label: 'PDF', hint: 'Print → Save as PDF', run: () => printHtml(title, sanitize(it.html)) },
+    { icon: 'print', label: 'PDF', hint: 'Print, Save as PDF', run: () => printHtml(title, sanitize(it.html)) },
     { icon: 'doc', label: 'Markdown (.md)', run: () => saveBlob(new Blob([`# ${title}\n\n` + htmlToMd(sanitize(it.html))], { type: 'text/markdown' }), base + '.md') },
     { icon: 'doc', label: 'Text (.txt)', run: () => saveBlob(new Blob([title + '\n\n' + plain], { type: 'text/plain' }), base + '.txt') },
     { icon: 'doc', label: 'Word (.docx)', run: () => saveBlob(htmlToDocx(title, sanitize(it.html)), base + '.docx') });

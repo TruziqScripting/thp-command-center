@@ -53,14 +53,14 @@ function rmApply(plan) {
   save(); render();
   if (window.THP_SYNC && THP_SYNC.enabled()) setTimeout(() => THP_SYNC.now(), 500);
 }
-const rmSummary = p => `${p.add.projects.length} projecten (fases) · ${p.add.tasks.length} taken (deliverables + taken)${p.skip ? ` · ${p.skip} bestaan al` : ''}`;
+const rmSummary = p => `${p.add.projects.length} projecten (fases), ${p.add.tasks.length} taken (deliverables + taken)${p.skip ? `, ${p.skip} bestaan al` : ''}`;
 async function rmImportFile(file) {
   let j; try { const t = await file.text(); j = /\.csv$/i.test(file.name) || /^\s*notion_id,/.test(t) ? rmCsv(t) : JSON.parse(t); } catch (e) { return THP.ui.alert({ title: 'Notion-import', message: 'Geen geldig JSON- of CSV-bestand.' }); }
   const plan = rmPlan(rmItems(j));
   if (!plan.add.projects.length && !plan.add.tasks.length) return THP.ui.alert({ title: 'Notion-import', message: plan.skip ? 'Alles staat er al in.' : 'Geen items gevonden.' });
-  const list = [...plan.add.projects.map(p => '◆ ' + p.title), ...plan.add.tasks.map(t => '· ' + t.title)].slice(0, 30).join('\n');
+  const list = [...plan.add.projects.map(p => '◆ ' + p.title), ...plan.add.tasks.map(t => '- ' + t.title)].slice(0, 30).join('\n');
   if (!await THP.ui.confirm({ title: 'Notion-import', message: rmSummary(plan) + '\n\n' + list, confirm: 'Importeren' })) return;
-  rmApply(plan); THP.ui.toast('Geïmporteerd · ' + rmSummary(plan), { type: 'ok' });
+  rmApply(plan); THP.ui.toast('Geïmporteerd, ' + rmSummary(plan), { type: 'ok' });
 }
 /* automatic: first admin load, after the first sync pull, from the admin-only kb_docs row */
 let rmBusy = false;
@@ -72,7 +72,7 @@ async function rmAuto() {
     const rows = await THP_SB.rest('kb_docs?select=slug,data,version&slug=eq.' + RM_SLUG);
     const row = rows && rows[0]; if (!row) { rmBusy = false; return; } // not provided yet: try again next load
     const plan = rmPlan(rmItems(row.data || {}));
-    if (plan.add.projects.length || plan.add.tasks.length) { rmApply(plan); THP.ui.toast('Notion-roadmap geïmporteerd · ' + rmSummary(plan), { type: 'ok' }); }
+    if (plan.add.projects.length || plan.add.tasks.length) { rmApply(plan); THP.ui.toast('Notion-roadmap geïmporteerd, ' + rmSummary(plan), { type: 'ok' }); }
     localStorage.setItem(RM_DONE, String(row.version || 1));
   } catch (e) {}
   rmBusy = false;

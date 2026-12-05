@@ -60,7 +60,7 @@ async function ntPush(p) {
 }
 const ntTopicList = p => NT_TOPICS.filter(t => p.topics[t.k] && (!t.admin || ntSignedIn())).map(t => t.k);
 const b64u = s => { const pad = '='.repeat((4 - s.length % 4) % 4), b = atob((s + pad).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, c => c.charCodeAt(0)); };
-const ntDevName = () => { const u = navigator.userAgent; return (/iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) ? 'iPad' : /Android/.test(u) ? 'Android' : /Mac/.test(u) ? 'Mac' : /Windows/.test(u) ? 'Windows' : 'Browser') + ' · ' + (/Edg\//.test(u) ? 'Edge' : /CriOS|Chrome\//.test(u) ? 'Chrome' : /Firefox|FxiOS/.test(u) ? 'Firefox' : /Safari/.test(u) ? 'Safari' : '') + (ntStandalone() ? ' · app' : ''); };
+const ntDevName = () => { const u = navigator.userAgent; return (/iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) ? 'iPad' : /Android/.test(u) ? 'Android' : /Mac/.test(u) ? 'Mac' : /Windows/.test(u) ? 'Windows' : 'Browser') + ', ' + (/Edg\//.test(u) ? 'Edge' : /CriOS|Chrome\//.test(u) ? 'Chrome' : /Firefox|FxiOS/.test(u) ? 'Firefox' : /Safari/.test(u) ? 'Safari' : '') + (ntStandalone() ? ', app' : ''); };
 async function ntSubscribe() {
   if (!ntPushOk()) return null;
   const reg = await navigator.serviceWorker.ready;
@@ -118,9 +118,9 @@ async function ntTest() {
     try {
       const j = await thpPushSend({ topic: 'tasks', title: 'THP Command Center', body: 'Testmelding', url: './#/m/14/notif', member_ids: [THP_SB.uid()] });
       const n = j && (j.sent ?? j.delivered ?? j.count);
-      if (n === 0) { local(); return THP.ui.toast('Geen push-apparaat bereikt · melding in de app', { type: 'err' }); }
-      return THP.ui.toast('Pushmelding verstuurd' + (n ? ' · ' + n : ''), { type: 'ok' });
-    } catch (e) { local(); return THP.ui.toast('Push-server niet bereikbaar · melding in de app', { type: 'err' }); }
+      if (n === 0) { local(); return THP.ui.toast('Geen push-apparaat bereikt, melding in de app', { type: 'err' }); }
+      return THP.ui.toast('Pushmelding verstuurd' + (n ? ' (' + n + ')' : ''), { type: 'ok' });
+    } catch (e) { local(); return THP.ui.toast('Push-server niet bereikbaar, melding in de app', { type: 'err' }); }
   }
   local();
 }
@@ -140,7 +140,7 @@ function ntDue(p) { // reminders for today: [{k, at(ms), title, body}]
   if (p.topics.todo_due && typeof state !== 'undefined') {
     const td = ntToday(), tm = ntToday(new Date(Date.now() + 864e5)), open = state.tasks.filter(t => t.status !== 'Completed' && t.deadline);
     const a = open.filter(t => t.deadline <= td).length, b = open.filter(t => t.deadline === tm).length;
-    if (a || b) out.push({ k: 'todo_due', at: at(p.todo_due_time), title: 'Deadlines', body: [a ? `${a} vandaag` : '', b ? `${b} morgen` : ''].filter(Boolean).join(' · '), url: './#/m/09' });
+    if (a || b) out.push({ k: 'todo_due', at: at(p.todo_due_time), title: 'Deadlines', body: [a ? `${a} vandaag` : '', b ? `${b} morgen` : ''].filter(Boolean).join(', '), url: './#/m/09' });
   }
   if (!pushOn) {
     if (p.topics.habits) out.push({ k: 'habits', at: at(p.habit_time), title: 'Habits', body: p.pulse_lang === 'en' ? 'Time to check your habits' : 'Tijd om je habits af te vinken', url: './#/home' });
@@ -190,7 +190,7 @@ function ntInApp(item, opt = {}) {
   if (opt.dedupe !== false && NT_REMIND.has(topic) && list.some(x => x.topic === topic && x.day === day)) return;
   const n = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title: item.title || 'THP', body: item.body || '', url: item.url || '', topic, day, at: item.at || Date.now(), read: false };
   list.unshift(n); inWrite(list); ntBadge();
-  if (opt.toast !== false && document.visibilityState === 'visible' && window.THP && THP.ui) THP.ui.toast(n.title + (n.body ? ' · ' + n.body : ''));
+  if (opt.toast !== false && document.visibilityState === 'visible' && window.THP && THP.ui) THP.ui.toast(n.title + (n.body ? ', ' + n.body : ''));
   if (ntOpen()) ntPaint();
 }
 function ntBadge() {

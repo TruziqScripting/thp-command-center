@@ -20,7 +20,7 @@ function corpus() {
   const docs = [];
   const add = (type, id, title, text, meta, col) => { const t = String(text || '').trim(); if (title || t) docs.push({ type, id, title: title || 'Untitled', text: t, meta, col }); };
   state.knowledge.forEach(k => add('knowledge', k.id, k.title, k.body, k.status));
-  if (typeof DOCS !== 'undefined') DOCS.forEach(d => add('doc', d.id, d.title || 'Untitled document', textOf(d.html), [d.folder, d.status].filter(Boolean).join(' · ')));
+  if (typeof DOCS !== 'undefined') DOCS.forEach(d => add('doc', d.id, d.title || 'Untitled document', textOf(d.html), [d.folder, d.status].filter(Boolean).join(', ')));
   if (typeof NOTES !== 'undefined') NOTES.forEach(n => add('note', n.id, n.title || 'Untitled note', textOf(n.html), n.status));
   state.projects.forEach(p => add('project', p.id, p.title, [p.notes, `Status: ${p.status}`, `Progress: ${p.progress}%`, p.pillar && ('Pillar: ' + (pillarById(p.pillar) || {}).name), p.deadline && ('Deadline: ' + p.deadline)].filter(Boolean).join('. '), p.status));
   state.tasks.forEach(t => add('task', t.id, t.title, [t.desc, `Status: ${t.status}`, t.deadline && ('Deadline: ' + t.deadline), t.pillar && ('Pillar: ' + (pillarById(t.pillar) || {}).name)].filter(Boolean).join('. '), t.status));
@@ -30,17 +30,17 @@ function corpus() {
   { const ac = window.ACADEMY ? ACADEMY.data() : state.academy, SKIP = /^(id|created|updated|links|momentId|x|y|intensity|level|v)$/, flat = o => Object.entries(o || {}).filter(([k]) => !SKIP.test(k)).map(([, v]) => v).flatMap(v => typeof v === 'string' ? [v] : Array.isArray(v) ? v.flatMap(x => typeof x === 'string' ? [x] : x && typeof x === 'object' ? flat(x) : []) : v && typeof v === 'object' ? flat(v) : []);
     if (ac) {
       [['maps', 'map', 'Pulse Mapping'], ['moments', 'timeline', 'Moment Timeline'], ['triggers', 'triggers', 'Trigger Journal'], ['shocks', 'shock', 'Shock Breakdown'], ['stories', 'story', 'Story Reflection']].forEach(([k, r, n]) => (ac[k] || []).forEach(x =>
-        add('academy', '#/academy/' + r + (r === 'map' || r === 'story' || r === 'shock' ? '/' + x.id : ''), x.title || x.situation || n, flat(x).join('. '), 'THP Tools · ' + n)));
-      Object.entries(ac.daily || {}).forEach(([d, x]) => add('academy', '#/academy/daily/' + d, 'Daily Reflection ' + d, flat(x).join('. '), 'THP Tools · Daily Reflection'));
+        add('academy', '#/academy/' + r + (r === 'map' || r === 'story' || r === 'shock' ? '/' + x.id : ''), x.title || x.situation || n, flat(x).join('. '), 'THP Tools, ' + n)));
+      Object.entries(ac.daily || {}).forEach(([d, x]) => add('academy', '#/academy/daily/' + d, 'Daily Reflection ' + d, flat(x).join('. '), 'THP Tools, Daily Reflection'));
     }
-    if (window.ACADEMY && typeof ACADEMY.chAll === 'function') ACADEMY.chAll().forEach(c => add('academy', '#/academy/challenges', c.title, [c.text, c.vraag, c.cat].filter(Boolean).join('. '), 'THP Tools · Challenge'));
+    if (window.ACADEMY && typeof ACADEMY.chAll === 'function') ACADEMY.chAll().forEach(c => add('academy', '#/academy/challenges', c.title, [c.text, c.vraag, c.cat].filter(Boolean).join('. '), 'THP Tools, Challenge'));
   }
   /* Brand Kit (kb_docs): the rows cached on this device after an admin sign-in; no network here */
   { let rows = typeof BK !== 'undefined' && BK.rows; if (!rows && window.THP_SB && THP_SB.session) try { rows = JSON.parse(localStorage.getItem('thp-kb-cache-v1')); } catch (e) {}
-    (rows || []).forEach(r => add('kbdoc', '#/brand/' + r.slug, r.title, [r.body, r.data && JSON.stringify(r.data).replace(/[{}"\[\]]/g, ' ')].filter(Boolean).join('. '), 'Brand Kit · ' + r.category)); }
+    (rows || []).forEach(r => add('kbdoc', '#/brand/' + r.slug, r.title, [r.body, r.data && JSON.stringify(r.data).replace(/[{}"\[\]]/g, ' ')].filter(Boolean).join('. '), 'Brand Kit, ' + r.category)); }
   PILLARS.forEach(p => add('pillar', p.id, p.name, `${p.sub}. Module ${p.module}.`, 'Pillar'));
-  MODULES.forEach(m => add('module', m.id, `${m.id} · ${m.name}`, `${m.fn}. ${m.desc}`, 'Module'));
-  add('brand', 'principle', 'THP brand basics', 'THP – The Heart Pulse. Tagline: Live the Moment. Embrace the Shock. Feel the Pulse. Core principle: ONE COMMAND CENTER · ONE KNOWLEDGE BASE · ONE CONNECTED ECOSYSTEM. Philosophy: Moment, Shock, Pulse. Three pillars: THP Academy (education), THP Lifestyle (mindset and lifestyle), THP Movement (community and experiences). THP Apparel is fashion and merchandise, with the PULSE collection.', 'Brand');
+  MODULES.forEach(m => add('module', m.id, `${m.id}, ${m.name}`, `${m.fn}. ${m.desc}`, 'Module'));
+  add('brand', 'principle', 'THP brand basics', 'THP – The Heart Pulse. Tagline: Live the Moment. Embrace the Shock. Feel the Pulse. Core principle: ONE COMMAND CENTER, ONE KNOWLEDGE BASE, ONE CONNECTED ECOSYSTEM. Philosophy: Moment, Shock, Pulse. Three pillars: THP Academy (education), THP Lifestyle (mindset and lifestyle), THP Movement (community and experiences). THP Apparel is fashion and merchandise, with the PULSE collection.', 'Brand');
   return docs;
 }
 function retrieve(query, k = 40) {

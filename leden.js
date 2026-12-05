@@ -51,7 +51,7 @@ function ldList() {
     ${ldSel('role', 'Rol', LD_ROLES.map(r => [r, r]))}${ldSel('pillar', 'Pijler', LD_PILLARS.map(p => [p, p]))}${ldSel('mem', 'Plan', [['free', 'Free'], ['paid', 'Paid']])}</div>
     <section class="card ld-list">${list.length ? list.map(m => `<a class="ld-row" href="#/leden/m/${esc(m.id)}"><span class="ld-av">${m.avatar_url && /^https:\/\//.test(m.avatar_url) ? `<img src="${esc(m.avatar_url)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : esc(ldName(m).charAt(0).toUpperCase())}</span>
       <span class="ld-main"><b>${esc(ldName(m))}${m.deletion_requested_at ? ` ${ic('trash', 'ld-flag')}` : ''}</b><small>${esc(m.email || '')}</small>
-      <span class="ld-tags">${badge(m.role || 'lid', m.role === 'admin' ? 'accent' : m.role === 'leader' ? 'white' : 'grey')}${badge(m.membership === 'paid' ? 'Paid' + (m.membership_until ? ' · ' + ldDate(m.membership_until) : '') : 'Free', m.membership === 'paid' ? 'accent' : 'grey')}${(m.pillars || []).map(p => `<span class="ld-pil">${esc(p)}</span>`).join('')}</span></span>
+      <span class="ld-tags">${badge(m.role || 'lid', m.role === 'admin' ? 'accent' : m.role === 'leader' ? 'white' : 'grey')}${badge(m.membership === 'paid' ? 'Paid' + (m.membership_until ? ', ' + ldDate(m.membership_until) : '') : 'Free', m.membership === 'paid' ? 'accent' : 'grey')}${(m.pillars || []).map(p => `<span class="ld-pil">${esc(p)}</span>`).join('')}</span></span>
       <span class="ld-act">${ldAgo(m.last_activity_at)}</span></a>`).join('') : `<div class="empty">${LD.busy ? 'Laden…' : 'Geen leden'}</div>`}</section>`;
 }
 function ldDetail(id) {
@@ -64,7 +64,7 @@ function ldDetail(id) {
   const habits = p && Array.isArray(p.habits) ? p.habits : [];
   const best = habits.reduce((s, h) => Math.max(s, +h.streak || 0), 0), checks = habits.reduce((s, h) => s + (+h.checks_7d || 0), 0);
   return `<div class="ld-head"><span class="ld-av lg">${esc(ldName(m).charAt(0).toUpperCase())}</span><div><h1 class="h1">${esc(ldName(m))}</h1><small>${esc(m.email || '')}</small></div></div>
-    ${m.deletion_requested_at ? `<div class="ld-warn">${ic('trash')} Verwijderverzoek · ${ldDate(m.deletion_requested_at)}</div>` : ''}
+    ${m.deletion_requested_at ? `<div class="ld-warn">${ic('trash')} Verwijderverzoek, ${ldDate(m.deletion_requested_at)}</div>` : ''}
     <form class="card card-pad ld-edit" data-ldedit="${esc(m.id)}"><div class="ld-grid3">
       <label><span>Rol</span><select name="role">${LD_ROLES.map(r => `<option${m.role === r ? ' selected' : ''}>${r}</option>`).join('')}</select></label>
       <label><span>Lidmaatschap</span><select name="membership">${['free', 'paid'].map(r => `<option value="${r}"${m.membership === r ? ' selected' : ''}>${r === 'paid' ? 'Paid' : 'Free'}</option>`).join('')}</select></label>
@@ -72,12 +72,12 @@ function ldDetail(id) {
       <div class="form-acts"><span class="ld-msg" id="ldEditMsg"></span><span class="spacer"></span><button class="btn-primary btn-sm">${ic('check')} Opslaan</button></div></form>
     <section class="card card-pad"><div class="ld-kvs">${kv('Lid sinds', ldDate(m.joined_at))}${kv('Laatst ingelogd', ldAgo(m.last_sign_in_at))}${kv('Laatst actief', ldAgo(m.last_activity_at))}${kv('Pijlers', esc((m.pillars || []).join(', ') || '—'))}
       ${kv('Open to-do’s', p && p.todos_open != null ? p.todos_open : m.todos_open)}${kv('Afgerond', p && p.todos_done != null ? p.todos_done : m.todos_done)}${kv('Notes', p && p.notes != null ? p.notes : m.notes)}${kv('Posts', m.feed_posts)}${kv('Chat 7d', m.chat_messages_7d)}${kv('Widget-keys', m.widget_keys_active)}</div></section>
-    <section class="card card-pad">${cardHead('Habits', 'checklist', `<span class="ld-sum">${habits.length} · beste reeks ${best} · ${checks}× 7d</span>`)}
+    <section class="card card-pad">${cardHead('Habits', 'checklist', `<span class="ld-sum">${habits.length}, beste reeks ${best}, ${checks}× 7d</span>`)}
       ${p === null || p === undefined ? '<div class="empty">Laden…</div>' : p.err ? `<p class="au-err">${esc(p.err)}</p>` : habits.length ? habits.map(h => `<div class="ld-hab"><span>${esc(h.title)}${h.pillar ? ` <small>${esc(h.pillar)}</small>` : ''}</span><b>${+h.streak || 0}d</b><small>${+h.checks_7d || 0}×/7d</small></div>`).join('') : '<div class="empty">Geen habits</div>'}</section>
-    <section class="card card-pad">${cardHead('THP Tools', 'academy', `<span class="ld-sum">${ac.length ? ac.reduce((t, [, n]) => t + +n, 0) : m.academy_entries} · ${p && p.academy_last ? ldAgo(p.academy_last) : '—'}</span>`)}
+    <section class="card card-pad">${cardHead('THP Tools', 'academy', `<span class="ld-sum">${ac.length ? ac.reduce((t, [, n]) => t + +n, 0) : m.academy_entries}, ${p && p.academy_last ? ldAgo(p.academy_last) : '—'}</span>`)}
       ${ac.length ? `<div class="ld-kvs">${ac.map(([k, n]) => kv(esc(LD_TOOLS[k] || k), n)).join('')}</div>` : `<div class="empty">${p ? 'Geen items' : 'Laden…'}</div>`}</section>`;
 }
-const ldPostRow = (x, mod) => `<div class="ld-post${x.hidden ? ' is-hidden' : ''}"><div class="ld-pm"><b>${esc(x.author && x.author.display_name || 'Lid')}</b><span>${ldAgo(x.created_at)}${x.pillar ? ' · ' + esc(x.pillar) : ''}${x.channel ? ' · #' + esc(x.channel.name || '') : ''}</span>
+const ldPostRow = (x, mod) => `<div class="ld-post${x.hidden ? ' is-hidden' : ''}"><div class="ld-pm"><b>${esc(x.author && x.author.display_name || 'Lid')}</b><span>${ldAgo(x.created_at)}${x.pillar ? ', ' + esc(x.pillar) : ''}${x.channel ? ', #' + esc(x.channel.name || '') : ''}</span>
   ${x.pinned ? `<span class="badge badge-accent">${ic('pin')}</span>` : ''}${x.announcement ? badge('Aankondiging', 'white') : ''}${x.hidden ? badge('Verborgen', 'grey') : ''}</div>
   ${(() => { if (mod !== 'posts') return `<p class="ld-body">${esc(x.body || '')}</p>`; const d = ldParse(x.body); return `${d.title ? `<b class="ld-ti">${esc(d.title)}</b>` : ''}<p class="ld-body">${esc(d.body)}</p>${d.link ? `<span class="ld-lk">${ic('link')} ${esc(d.link)}</span>` : ''}`; })()}<div class="ld-acts">${mod === 'chats' ? '' : `<button type="button" class="btn-ghost btn-sm" data-ldm="hide" data-k="${mod}" data-id="${x.id}">${ic(x.hidden ? 'eye' : 'eyeoff')} ${x.hidden ? 'Tonen' : 'Verbergen'}</button>`}
   ${mod === 'posts' ? `<button type="button" class="btn-ghost btn-sm" data-ldm="pinned" data-k="posts" data-id="${x.id}" aria-pressed="${!!x.pinned}">${ic('pin')} ${x.pinned ? 'Losmaken' : 'Vastzetten'}</button><button type="button" class="btn-ghost btn-sm" data-ldm="announcement" data-k="posts" data-id="${x.id}" aria-pressed="${!!x.announcement}">${ic('mega')} ${x.announcement ? 'Geen aankondiging' : 'Aankondiging'}</button>` : ''}
@@ -89,7 +89,7 @@ function ldFeed() {
     <textarea name="body" rows="4" maxlength="4800" placeholder="Bericht" required aria-label="Bericht">${esc(d.body)}</textarea>
     <input name="link" maxlength="300" placeholder="Link of #/deeplink" value="${esc(d.link || '')}" aria-label="Link" inputmode="url">
     <div class="ld-cr">${ldSel2('pillar', [['', 'Hele community'], ...(d.pillar && !LD_PILLARS.includes(d.pillar) ? [...LD_PILLARS, d.pillar] : LD_PILLARS).map(p => [p, p])], d.pillar)}
-    <label class="ld-sw"><span>Aankondiging · push</span><span class="switch"><input type="checkbox" name="announcement"${d.announcement ? ' checked' : ''}><i></i></span></label>
+    <label class="ld-sw"><span>Aankondiging, push</span><span class="switch"><input type="checkbox" name="announcement"${d.announcement ? ' checked' : ''}><i></i></span></label>
     <label class="ld-sw"><span>Vastzetten</span><span class="switch"><input type="checkbox" name="pinned"${d.pinned ? ' checked' : ''}><i></i></span></label>
     ${ed ? '' : `<label class="ld-sw"><span>Push zonder aankondiging</span><span class="switch"><input type="checkbox" name="push"${d.push ? ' checked' : ''}><i></i></span></label>`}</div>
     <div class="form-acts"><span class="ld-msg">${esc(LD.msg)}</span><span class="spacer"></span><button class="btn-primary">${ic(ed ? 'check' : 'share')} ${ed ? 'Opslaan' : 'Plaatsen'}</button></div></form>

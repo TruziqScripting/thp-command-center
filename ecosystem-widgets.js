@@ -81,7 +81,7 @@ function ecowCardCC(dark) {
     <button type="button" class="wgx-copy" data-wgact="copy">${ic('copy')} Installeren: kopieer script</button>
     <details class="wg-manual eco-more"><summary>Handmatig kopiëren</summary><textarea id="wgScriptText" readonly rows="5" aria-label="Widget-script"></textarea></details>
     <div class="eco-sec">Sleutel</div>${keyCtl}
-    <p class="eco-status" data-ecow="ccstatus">${ecowStat('Sleutel', s.key ? (s.on ? 'actief' : 'uit') : 'geen')} · ${ecowStat('Laatst gesynct', s.key ? (s.err ? esc(s.err) : ecowAgo(s.last)) : '—')} · ${ecowStat('Quote vandaag', `<span data-ecow="qno-nl">${ecowQno('nl')}</span>`)}</p>
+    <p class="eco-status" data-ecow="ccstatus">${ecowStat('Sleutel', s.key ? (s.on ? 'actief' : 'uit') : 'geen')}, ${ecowStat('Laatst gesynct', s.key ? (s.err ? esc(s.err) : ecowAgo(s.last)) : '—')}, ${ecowStat('Quote vandaag', `<span data-ecow="qno-nl">${ecowQno('nl')}</span>`)}</p>
   </section>`;
 }
 function ecowCardQuote(dark) {
@@ -93,7 +93,7 @@ function ecowCardQuote(dark) {
     <button type="button" class="wgx-copy" data-dpcopy>${ic('copy')} Installeren: kopieer script</button>
     <div class="eco-links"><a class="btn-outline btn-sm" href="widget/quote.html" target="_blank" rel="noopener">${ic('chev')} Opties &amp; kopiëren</a><a class="btn-outline btn-sm" href="widget/THP-Quote.js" target="_blank" rel="noopener">${ic('down')} Bekijk script</a></div>
     <div class="eco-sec">Sleutel</div><div class="eco-key"><span class="eco-mute">Niet nodig</span></div>
-    <p class="eco-status" data-ecow="qstatus">${ecowStat('Sleutel', 'niet nodig')} · ${ecowStat('Quote vandaag', `<span data-ecow="qno-${L}">${ecowQno(L)}</span>`)}</p>
+    <p class="eco-status" data-ecow="qstatus">${ecowStat('Sleutel', 'niet nodig')}, ${ecowStat('Quote vandaag', `<span data-ecow="qno-${L}">${ecowQno(L)}</span>`)}</p>
   </section>`;
 }
 function ecowKeysHtml() {
@@ -114,7 +114,7 @@ function ecowCardMember(dark) {
     <div class="eco-prev" data-ecow="mprev">${ecowMemberPrev(dark)}</div>
     <a class="wgx-copy" href="${ECOW_MEMBERS_URL}" target="_blank" rel="noopener">${ic('chev')} Open in de ledenapp</a>
     <div class="eco-sec">Jouw eigen ledensleutels</div><div data-ecow="mkeys">${ecowKeysHtml()}</div>
-    <p class="eco-status" data-ecow="mstatus">${ecowStat('Sleutel', n === null ? (ecowSB() ? '…' : 'niet ingelogd') : n ? n + ' actief' : 'geen')} · ${ecowStat('Laatst gebruikt', 'niet bijgehouden')} · ${ecowStat('Quote vandaag', `<span data-ecow="qno-nl">${ecowQno('nl')}</span>`)}</p>
+    <p class="eco-status" data-ecow="mstatus">${ecowStat('Sleutel', n === null ? (ecowSB() ? '…' : 'niet ingelogd') : n ? n + ' actief' : 'geen')}, ${ecowStat('Laatst gebruikt', 'niet bijgehouden')}, ${ecowStat('Quote vandaag', `<span data-ecow="qno-nl">${ecowQno('nl')}</span>`)}</p>
   </section>`;
 }
 const ecowDark = () => { const m = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim().match(/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i); return m ? (parseInt(m[1], 16) + parseInt(m[2], 16) + parseInt(m[3], 16)) / 3 < 128 : matchMedia('(prefers-color-scheme: dark)').matches; };
@@ -135,13 +135,13 @@ function ecowPaint() {
   const mp = document.querySelector('[data-ecow="mprev"]'); if (mp) mp.innerHTML = ecowMemberPrev(dark);
   const mk = document.querySelector('[data-ecow="mkeys"]'); if (mk) mk.innerHTML = ecowKeysHtml();
   const ms = document.querySelector('[data-ecow="mstatus"]'), n = ECOW.keys ? ECOW.keys.length : null;
-  if (ms) ms.innerHTML = `${ecowStat('Sleutel', n === null ? (ecowSB() ? '…' : 'niet ingelogd') : n ? n + ' actief' : 'geen')} · ${ecowStat('Laatst gebruikt', 'niet bijgehouden')} · ${ecowStat('Quote vandaag', `<span data-ecow="qno-nl">${ecowQno('nl')}</span>`)}`;
+  if (ms) ms.innerHTML = `${ecowStat('Sleutel', n === null ? (ecowSB() ? '…' : 'niet ingelogd') : n ? n + ' actief' : 'geen')}, ${ecowStat('Laatst gebruikt', 'niet bijgehouden')}, ${ecowStat('Quote vandaag', `<span data-ecow="qno-nl">${ecowQno('nl')}</span>`)}`;
 }
 document.addEventListener('click', async e => {
   if (!ecowOn()) return;
   const lb = e.target.closest('[data-ecow-lang]');
   if (lb) { ECOW.lang = lb.dataset.ecowLang; document.querySelectorAll('[data-ecow-lang]').forEach(b => b.setAttribute('aria-checked', String(b === lb)));
-    ecowQuote(ECOW.lang); const st = document.querySelector('[data-ecow="qstatus"]'); if (st) st.innerHTML = `${ecowStat('Sleutel', 'niet nodig')} · ${ecowStat('Quote vandaag', `<span data-ecow="qno-${ECOW.lang}">${ecowQno(ECOW.lang)}</span>`)}`; ecowPaint(); return; }
+    ecowQuote(ECOW.lang); const st = document.querySelector('[data-ecow="qstatus"]'); if (st) st.innerHTML = `${ecowStat('Sleutel', 'niet nodig')}, ${ecowStat('Quote vandaag', `<span data-ecow="qno-${ECOW.lang}">${ecowQno(ECOW.lang)}</span>`)}`; ecowPaint(); return; }
   const b = e.target.closest('[data-ecow-act]'); if (!b) return;
   const a = b.dataset.ecowAct, SB = ecowSB(), ui = ecowUi();
   if (a === 'reveal') { ECOW.reveal = !ECOW.reveal; render(); }

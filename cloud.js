@@ -21,7 +21,7 @@ function clRow(x) {
   const isDir = !x.id, p = CL.path + x.name, meta = x.metadata || {}, k = clKind(x.name);
   if (isDir) return `<div class="nf-row cl-row"><a class="cl-dir" href="${clHref(p)}"><span class="nf-prev">${ic('folder')}</span><span class="nf-main"><span class="nf-n">${esc(x.name)}</span></span></a><button type="button" class="icon-btn" data-cl="renDir" data-p="${esc(p)}/" aria-label="Map ${esc(x.name)}">${ic('more')}</button></div>`;
   return `<button type="button" class="nf-row cl-row" data-cl="open" data-p="${esc(p)}"><span class="nf-prev">${k === 'file' || k === 'text' ? `<span class="fc-ext">${esc(clExt(x.name).slice(0, 4).toUpperCase() || 'FILE')}</span>` : ic(k === 'img' ? 'image' : k === 'pdf' ? 'doc' : k === 'video' ? 'files' : 'files')}</span>
-    <span class="nf-main"><span class="nf-n">${esc(x.name)}</span><small class="hint">${clSize(meta.size)} · ${x.updated_at ? new Date(x.updated_at).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: 'numeric' }) : ''}</small></span></button>`;
+    <span class="nf-main"><span class="nf-n">${esc(x.name)}</span><small class="hint">${clSize(meta.size)}, ${x.updated_at ? new Date(x.updated_at).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: 'numeric' }) : ''}</small></span></button>`;
 }
 function viewCloud() {
   const SB = window.THP_SB;

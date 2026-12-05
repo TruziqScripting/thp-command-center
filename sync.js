@@ -95,7 +95,7 @@ async function syncNow(manual) {
 function syPaint() { const el = document.getElementById('syncStatus'); if (el) el.innerHTML = syncStatusHtml(); }
 function syncStatusHtml() {
   const m = syRead(), last = SYNC.last || m.last;
-  return SYNC.running ? '<span class="lz-spin sm"></span> Synchroniseren…' : SYNC.err ? `<span class="au-err">${esc(SYNC.err)}</span>` : last ? `✓ ${new Date(last).toLocaleString('nl-NL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}${SYNC.pushed || SYNC.pulled ? ` · ↑${SYNC.pushed} ↓${SYNC.pulled}` : ''}` : '—';
+  return SYNC.running ? '<span class="lz-spin sm"></span> Synchroniseren…' : SYNC.err ? `<span class="au-err">${esc(SYNC.err)}</span>` : last ? `✓ ${new Date(last).toLocaleString('nl-NL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}${SYNC.pushed || SYNC.pulled ? `, ↑${SYNC.pushed} ↓${SYNC.pulled}` : ''}` : '—';
 }
 function syncStart() {
   clearInterval(SYNC.timer); SYNC.timer = setInterval(() => { if (!document.hidden) syncNow(); }, 60000);

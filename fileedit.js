@@ -8,7 +8,7 @@ function feRow(f) {
     ${FE.sel ? `<label class="fe-check"><input type="checkbox" data-fe="pick" data-id="${f.id}" ${on ? 'checked' : ''} aria-label="Select ${esc(f.name)}"></label>` : ''}
     <button type="button" class="nf-prev" data-nact="fopen" data-id="${f.id}" aria-label="Open ${esc(f.name)}">${isImg(f) ? `<img src="${fileUrl(f)}" alt="" loading="lazy">` : `<span class="fc-ext">${esc(extOf(f.name).slice(0, 4).toUpperCase() || 'FILE')}</span>`}</button>
     <div class="nf-main"><div class="nf-n"${FE.sel ? '' : ` data-fren="${f.id}" role="button" tabindex="0"`} data-fname="${f.id}">${esc(f.name)}</div>
-      <div class="hint">${fmtSize(f.size || 0)} · ${esc(f.cat || 'Documents')}${o ? ` · <a class="link" href="${typeof pvHref === 'function' ? pvHref(o.type, o.item.id) : '#/' + o.type + '/' + o.item.id}">${ic(o.type === 'doc' ? 'doc' : 'note')}${esc(o.label)}</a>` : ` · ${esc(f.src || 'Library')}`}</div>
+      <div class="hint">${fmtSize(f.size || 0)}, ${esc(f.cat || 'Documents')}${o ? `, <a class="link" href="${typeof pvHref === 'function' ? pvHref(o.type, o.item.id) : '#/' + o.type + '/' + o.item.id}">${ic(o.type === 'doc' ? 'doc' : 'note')}${esc(o.label)}</a>` : `, ${esc(f.src || 'Library')}`}</div>
       ${f.desc || tags.length ? `<div class="fe-extra">${tags.map(t => `<span class="fe-tag">#${esc(t)}</span>`).join('')}${f.desc ? `<span class="fe-desc">${esc(f.desc)}</span>` : ''}</div>` : ''}</div>
     ${FE.sel ? '' : `<div class="fe-acts"><button type="button" class="icon-btn sm" data-fren="${f.id}" aria-label="Rename ${esc(f.name)}">${ic('pen')}</button><button type="button" class="icon-btn sm" data-nact="fdown" data-id="${f.id}" aria-label="Download ${esc(f.name)}">${ic('down')}</button><button type="button" class="icon-btn sm" data-fe="edit" data-id="${f.id}" aria-label="Edit ${esc(f.name)}">${ic('settings')}</button><button type="button" class="icon-btn sm" data-fe="del" data-id="${f.id}" aria-label="Delete ${esc(f.name)}">${ic('trash')}</button></div>`}
   </div>`;
@@ -57,7 +57,7 @@ const feWarn = files => {
 function feEdit(f) {
   const o = feOwner(f), form = $('#modalForm'), dlg = $('#modal');
   form.innerHTML = `<div class="modal-head"><div><div class="eyebrow-accent">Edit file</div><h3 class="h2">${esc(f.name)}</h3></div><button type="button" class="icon-btn" id="xBtn" aria-label="Close">${ic('x')}</button></div>
-    <div class="fe-head"><span class="nf-prev">${isImg(f) ? `<img src="${fileUrl(f)}" alt="">` : `<span class="fc-ext">${esc(extOf(f.name).slice(0, 4).toUpperCase() || 'FILE')}</span>`}</span><span class="hint">${fmtSize(f.size || 0)} · ${esc(f.type || 'file')}${o ? `<br>Attached to ${o.type === 'doc' ? 'document' : 'note'} “${esc(o.label)}”` : `<br>${esc(f.src || 'Library')}`}</span></div>
+    <div class="fe-head"><span class="nf-prev">${isImg(f) ? `<img src="${fileUrl(f)}" alt="">` : `<span class="fc-ext">${esc(extOf(f.name).slice(0, 4).toUpperCase() || 'FILE')}</span>`}</span><span class="hint">${fmtSize(f.size || 0)}, ${esc(f.type || 'file')}${o ? `<br>Attached to ${o.type === 'doc' ? 'document' : 'note'} “${esc(o.label)}”` : `<br>${esc(f.src || 'Library')}`}</span></div>
     <div class="fields">
       <label>File name<input name="name" value="${esc(f.name)}" required autocomplete="off"></label>
       <label>Category<select name="cat">${FILE_CATS.map(c => `<option ${c === (f.cat || 'Documents') ? 'selected' : ''}>${c}</option>`).join('')}</select></label>

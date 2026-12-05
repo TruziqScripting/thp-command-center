@@ -43,7 +43,7 @@ function osRow(col, t, mod) {
   const S = String, base = { title: noVer(t.title, 1), pillar: t.pillar || (mod && mod.pillar) || '' };
   if (col === 'tasks') { const wait = /wacht op omar/i.test(t.status || '') || t.owner === 'Omar';
     return { ...base, status: pick(TASK_MAP[t.status] || t.status, TASK_STATUSES, 'Planned'), deadline: t.deadline || '',
-      desc: [[t.priority, t.owner && 'Eigenaar: ' + t.owner, wait && 'Wacht op Omar'].filter(Boolean).join(' · '), noVer(t.desc), t.notion && 'Notion: ' + t.notion].filter(Boolean).join('\n'),
+      desc: [[t.priority, t.owner && 'Eigenaar: ' + t.owner, wait && 'Wacht op Omar'].filter(Boolean).join(', '), noVer(t.desc), t.notion && 'Notion: ' + t.notion].filter(Boolean).join('\n'),
       priority: t.priority || '', owner: t.owner || '', waiting: wait, notion_url: t.notion || '', group: TASK_GROUPS.includes(t.group) ? t.group : '' }; }
   if (col === 'knowledge') return { ...base, body: noVer(t.body || t.notes || ''), status: pick(t.status, INFO_STATUSES, 'Draft') };
   if (col === 'files') return { ...base, category: pick(t.category, FILE_CATS, 'Documents'), link: t.link || '', notes: noVer(t.notes) };
@@ -82,7 +82,7 @@ function dashPlan() {
   });
   return out;
 }
-const planText = p => { const a = p.filter(x => x.op === 'add').length, u = p.length - a; return [a && a + ' nieuw', u && u + ' bijgewerkt'].filter(Boolean).join(' · '); };
+const planText = p => { const a = p.filter(x => x.op === 'add').length, u = p.length - a; return [a && a + ' nieuw', u && u + ' bijgewerkt'].filter(Boolean).join(', '); };
 function dashImport() {
   const plan = dashPlan(); if (!plan.length) return THP.ui.toast('Alles staat er al in', { type: 'info' });
   plan.forEach(x => { const list = getCol(x.col); if (x.op === 'add') list.push(x.row); else { const r = list.find(o => o.id === x.id); if (r) Object.assign(r, x.row, { updated: Date.now() }); } });
@@ -138,7 +138,7 @@ function dashHomeRows() {
   if (dAdmin()) dashLoad();
   const open = dashOpen(), wait = open.filter(dWait).length, un = chUnread(), plan = planText(dashPlan()), news = dashNews()[0];
   return `<section class="card dn-card dn-home"><div class="dn-list">
-    ${dRow({ icon: ic('bolt'), title: 'Nu', href: '#/m/00', sub: [wait ? wait + ' wacht op jou' : open.length + ' open', plan].filter(Boolean).join(' · ') })}
+    ${dRow({ icon: ic('bolt'), title: 'Nu', href: '#/m/00', sub: [wait ? wait + ' wacht op jou' : open.length + ' open', plan].filter(Boolean).join(', ') })}
     ${dRow({ icon: ic('chat'), title: 'Chat', href: '#/chat', right: un ? `<span class="dn-badge">${un}</span>` : '' })}
     ${news ? dRow({ icon: ic('feed'), title: news.title, href: '#/m/00', sub: dTime(news.at) }) : ''}</div></section>`;
 }
@@ -205,5 +205,5 @@ document.addEventListener('submit', async e => {
 });
 window.addEventListener('hashchange', () => { if (chAlias()) return; clearInterval(chPoll); chPoll = null; const m = location.hash.match(/^#\/chat\/([\w-]+)/); if (m) chPoll = setInterval(() => { if (document.visibilityState === 'visible') chThread(m[1], true); }, 15000); });
 if (window.THP_SB) THP_SB.onChange(() => { DASH.at = 0; DASH.chAt = 0; DASH.chats = null; DASH.th = null; });
-THP_APPS.push({ id: 'chat', category: 'core', parent: 'ecosystem', name: 'Chat', icon: 'chat', route: '#/chat', entry: 'viewChats', match: /^#\/chat(\/|$)/, desc: 'Leden ↔ leader' });
+THP_APPS.push({ id: 'chat', category: 'core', parent: 'ecosystem', name: 'Chat', icon: 'chat', route: '#/chat', entry: 'viewChats', match: /^#\/chat(\/|$)/, desc: 'Leden en leader' });
 window.THP_DASH = { cols: OS_COL, load: dashLoad, plan: dashPlan, import: dashImport, set: dashSet, chats: chLoad };

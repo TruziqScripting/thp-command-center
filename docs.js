@@ -341,7 +341,7 @@ const DOC_CSS = `body{font:16px/1.6 -apple-system,'Segoe UI',Roboto,Helvetica,Ar
 async function docStandaloneHtml(d) {
   let html = docSanitize(d.html);
   for (const m of [...html.matchAll(/<img data-file="([\w-]+)"/g)]) { const f = NFILES.find(x => x.id === m[1]); if (f) html = html.replace(m[0], `<img src="${await blobToDataUrl(f.blob)}" data-file="${m[1]}"`); }
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(d.title || 'Document')}</title><style>${DOC_CSS}</style></head><body><h1>${esc(d.title || 'Untitled document')}</h1><div class="meta">${esc(d.folder || 'General')} · ${esc(d.status)}${d.pillar ? ' · ' + esc((pillarById(d.pillar) || {}).name || '') : ''} · ${new Date(d.updated).toLocaleDateString('en-GB')}</div>${html}</body></html>`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(d.title || 'Document')}</title><style>${DOC_CSS}</style></head><body><h1>${esc(d.title || 'Untitled document')}</h1><div class="meta">${esc(d.folder || 'General')}, ${esc(d.status)}${d.pillar ? ', ' + esc((pillarById(d.pillar) || {}).name || '') : ''}, ${new Date(d.updated).toLocaleDateString('en-GB')}</div>${html}</body></html>`;
 }
 /* Minimal .docx (WordprocessingML) writer: headings, paragraphs, bold/italic/underline, links as text, lists, tables, quotes. Images are listed by name. */
 function htmlToDocx(title, html) {
@@ -430,7 +430,7 @@ async function noteToDoc(n) {
   return d;
 }
 async function docToNote(d) {
-  const html = sanitize(docSanitize(d.html).replace(/<img[^>]*>/g, '').replace(/<\/?(table|thead|tbody|tr)>/g, '').replace(/<t[hd][^>]*>/g, '').replace(/<\/t[hd]>/g, ' · ').replace(/<h1>/g, '<h2>').replace(/<\/h1>/g, '</h2>'));
+  const html = sanitize(docSanitize(d.html).replace(/<img[^>]*>/g, '').replace(/<\/?(table|thead|tbody|tr)>/g, '').replace(/<t[hd][^>]*>/g, '').replace(/<\/t[hd]>/g, ', ').replace(/<h1>/g, '<h2>').replace(/<\/h1>/g, '</h2>'));
   const n = await createNote({ title: d.title, html, status: d.status, pillar: d.pillar || '', taskIds: [...(d.taskIds || [])] });
   for (const f of docFiles(d.id)) { delete f.docId; delete f.inline; f.noteId = n.id; await NDB.put('files', f); }
   await saveNote(n); DOCS = DOCS.filter(x => x !== d); await NDB.del('docs', d.id);
@@ -446,12 +446,12 @@ function knowledgeDocs() {
   const itemsHtml = (col, label) => { const l = items(col); return l.length ? `<h2>${label} (from the app)</h2>${li(l.map(it => `<strong>${esc(it.title)}</strong>${it.status ? ' — ' + esc(it.status) : ''}${it.notes ? ': ' + esc(it.notes) : ''}`))}` : ''; };
   const know = state.knowledge.filter(k => k.title);
   const tagline = (know.find(k => /tagline/i.test(k.title)) || {}).body || 'Live the Moment. Embrace the Shock. Feel the Pulse.';
-  const principle = (know.find(k => /principle/i.test(k.title)) || {}).body || 'ONE COMMAND CENTER · ONE KNOWLEDGE BASE · ONE CONNECTED ECOSYSTEM';
+  const principle = (know.find(k => /principle/i.test(k.title)) || {}).body || 'ONE COMMAND CENTER, ONE KNOWLEDGE BASE, ONE CONNECTED ECOSYSTEM';
   return [
     { seedKey: 'brand-guide', order: 1, title: 'THP Brand Guide', status: 'Approved', pillar: '', html:
-      `<p><strong>PROJECT THP — THE HEART PULSE</strong> · Lifestyle Movement · Brand Overview (2026)</p><blockquote>${esc(tagline)}</blockquote>
-      <h1>Identity</h1>${tbl(['Item', 'Definition'], [['Name', 'PROJECT THP — THE HEART PULSE'], ['Category', 'Lifestyle Movement'], ['Tagline', esc(tagline)], ['Style', 'Modern · Premium · Meaningful']])}
-      <h1>Visual identity</h1><h2>Colours</h2>${li(['<strong>Black &amp; White</strong> only (no accent colour)', 'Neutral greys: #F2F2F2 · #1C1C1C'])}
+      `<p><strong>PROJECT THP — THE HEART PULSE</strong>, Lifestyle Movement, Brand Overview (2026)</p><blockquote>${esc(tagline)}</blockquote>
+      <h1>Identity</h1>${tbl(['Item', 'Definition'], [['Name', 'PROJECT THP — THE HEART PULSE'], ['Category', 'Lifestyle Movement'], ['Tagline', esc(tagline)], ['Style', 'Modern, Premium, Meaningful']])}
+      <h1>Visual identity</h1><h2>Colours</h2>${li(['<strong>Black &amp; White</strong> only (no accent colour)', 'Neutral greys: #F2F2F2, #1C1C1C'])}
       <h2>Logo</h2><p>The THP mark (heartbeat-inspired monogram) and the THE HEART PULSE wordmark. In the app: mark + wordmark in the top bar; app icon = white mark on black.</p>
       <h2>Typography</h2><p>Bold editorial typography — large, confident headings (Clash Display); quiet, clean body text (Urbanist).</p>
       <h2>Graphics &amp; layout</h2>${li(['Geometric &amp; symbolic: lines, frames, pulse lines', 'Minimalist layout — space is part of the message', 'Feeling: Modern, Premium, Meaningful'])}
@@ -471,7 +471,7 @@ function knowledgeDocs() {
       <h1>Growth stages</h1><ol><li>Foundation</li><li>Infrastructure</li><li>Education</li><li>Content</li><li>Community</li><li>Apparel (fashion and products)</li><li>Expansion</li></ol>` },
     { seedKey: 'ecosystem', order: 3, title: 'Ecosystem & the Three Pillars', status: 'Approved', pillar: '', html:
       `<p>Master brand <strong>PROJECT THP — THE HEART PULSE</strong> with three pillars (Academy, Lifestyle and Movement), connected into <strong>one ecosystem</strong>. THP Apparel is fashion and merchandise, shown on the website.</p>
-      ${tbl(['Pillar', 'Focus', 'Module'], PILLARS.map(p => [`<strong>${esc(p.name)}</strong>`, esc(p.sub), esc(p.module + ' · ' + (MODULES.find(m => m.id === p.module) || {}).name)]))}
+      ${tbl(['Pillar', 'Focus', 'Module'], PILLARS.map(p => [`<strong>${esc(p.name)}</strong>`, esc(p.sub), esc(p.module + ', ' + (MODULES.find(m => m.id === p.module) || {}).name)]))}
       <h1>THP Academy</h1><p>Education, awareness and personal development.</p><h2>Education pillars</h2>${li(['Self-awareness', 'Personal development', 'Reflection', 'Mindset', 'Experience-based learning', 'Practical application'])}
       <h2>THP Tools</h2>${li(['Pulse Mapping', 'Pulse Trigger Journal', 'Moment Timeline', 'Shock Breakdown Template', 'Story Reflection Page', 'Challenges'])}
       <h1>THP Lifestyle</h1><p>Mindset, habits, health &amp; wellbeing, personal growth.</p>
@@ -480,22 +480,22 @@ function knowledgeDocs() {
       <h1>THP Apparel</h1><p>Fashion and merchandise: clothing collections, T-shirts and hoodies, accessories, limited editions and brand merchandise. The <strong>PULSE</strong> collection is the motorcycle and motorsport identity within THP Apparel. Apparel is not a learning pillar and is shown on the website.</p>
       ${['m02', 'm03', 'm04', 'm05', 'm06'].map(c => itemsHtml(c, (MODULES.find(m => 'm' + m.id === c) || {}).name + ' items')).join('')}` },
     { seedKey: 'structure', order: 4, title: 'Command Center Structure — 14 Modules & 9 Databases', status: 'Final', pillar: '', html:
-      `<p><strong>14 main modules · 9 central databases · 3 pillars · Apparel · 1 connected ecosystem.</strong></p>
+      `<p><strong>14 main modules, 9 central databases, 3 pillars, Apparel, 1 connected ecosystem.</strong></p>
       <h1>Modules</h1>${tbl(['#', 'Module', 'Function', 'Database'], MODULES.map(m => [m.id, `<strong>${esc(m.name)}</strong>`, esc(m.fn) + ' — ' + esc(m.desc), m.db ? esc((dbById(m.db) || {}).name || '') : '—']))}
       <h1>Databases</h1>${tbl(['Database', 'Stores'], DATABASES.map(d => [`<strong>${esc(d.name)}</strong>`, esc(d.stores)]))}
       <h1>THP OS</h1><p>Command Center is one app inside <strong>THP OS</strong>, next to Docs, Notes, Files, Pulse AI, Widget and Settings.</p>` },
     { seedKey: 'workflows', order: 5, title: 'Workflows & Statuses', status: 'Final', pillar: '', html:
-      `<h1>Tasks</h1><p>${TASK_STATUSES.join(' → ')}</p>${li(['<strong>Backlog</strong> — captured, not planned yet', '<strong>Planned</strong> — scheduled', '<strong>In Progress</strong> — being worked on', '<strong>Review</strong> — waiting for check / approval', '<strong>Completed</strong> — done'])}
+      `<h1>Tasks</h1><p>${TASK_STATUSES.join(', ')}</p>${li(['<strong>Backlog</strong> — captured, not planned yet', '<strong>Planned</strong> — scheduled', '<strong>In Progress</strong> — being worked on', '<strong>Review</strong> — waiting for check / approval', '<strong>Completed</strong> — done'])}
       <h1>Information &amp; documents</h1>${tbl(['Status', 'Meaning'], [['Final', 'Official, locked information'], ['Approved', 'Approved by the Founder, may still be refined'], ['Draft', 'Work in progress'], ['Archived', 'Kept for history'], ['Deprecated', 'No longer valid — do not use']])}
-      <h1>Projects</h1><p>${PROJECT_STATUSES.join(' → ')}</p><h1>Module items</h1><p>${ITEM_STATUSES.join(' → ')}</p>
+      <h1>Projects</h1><p>${PROJECT_STATUSES.join(', ')}</p><h1>Module items</h1><p>${ITEM_STATUSES.join(', ')}</p>
       <h1>Decision making</h1><ol><li>All strategic decisions fall under the Founder.</li><li>Proposals are logged with context and a vision check against the values.</li><li>The Founder approves, rejects or defers.</li><li>Execution can be delegated; final responsibility stays with the Founder.</li></ol>` },
     { seedKey: 'files', order: 6, title: 'File System & Storage', status: 'Final', pillar: '', html:
       `<h1>File categories</h1>${tbl(['Category', 'Use for'], [['Designs', 'Logos, artwork, mockups (svg, psd, ai, fig…)'], ['Documents', 'PDFs, Word, briefs'], ['Information', 'Data and text: csv, json, md, txt'], ['Media', 'Photos, video, audio'], ['Templates', 'Reusable templates'], ['Archive', 'Zips and old versions']])}
       <h1>Where things live</h1>${li(['<strong>Docs</strong> — official, structured documents (this app)', '<strong>Notes</strong> — quick notes with attachments', '<strong>Files</strong> — every file from notes and docs', '<strong>File records</strong> — links to files stored elsewhere (File Center)'])}
-      <p>Everything is stored <strong>on this device</strong> (IndexedDB). Make a backup in Settings → Export all data (ZIP).</p>` },
+      <p>Everything is stored <strong>on this device</strong> (IndexedDB). Make a backup in Settings, Export all data (ZIP).</p>` },
     { seedKey: 'principles', order: 7, title: 'Principles & Organization', status: 'Approved', pillar: '', html:
       `<h1>Core system principle</h1><blockquote><strong>${esc(principle)}</strong></blockquote><h1>Tagline</h1><p><strong>${esc(tagline)}</strong></p>
-      <h1>Leadership</h1><p><strong>Omar — Founder · CEO · Creative Director.</strong> Owns the vision and philosophy, takes all strategic decisions, leads creative direction across Academy, Lifestyle, Movement and Apparel and holds final responsibility.</p>${li(['One Founder', 'One central leadership', 'One vision and philosophy', 'No separate Executive Director position'])}
+      <h1>Leadership</h1><p><strong>Omar — Founder, CEO, Creative Director.</strong> Owns the vision and philosophy, takes all strategic decisions, leads creative direction across Academy, Lifestyle, Movement and Apparel and holds final responsibility.</p>${li(['One Founder', 'One central leadership', 'One vision and philosophy', 'No separate Executive Director position'])}
       <h2>Responsibilities</h2>${li(['<strong>Founder:</strong> vision, philosophy, strategy, creative direction, final approval', '<strong>Execution:</strong> may be delegated per domain, task or project', '<strong>Final responsibility:</strong> always stays with the Founder'])}
       ${know.filter(k => !/tagline|principle/i.test(k.title)).length ? `<h1>Knowledge entries</h1>${know.filter(k => !/tagline|principle/i.test(k.title)).map(k => `<h2>${esc(k.title)}</h2><p>${esc(k.body || '').replace(/\n/g, '<br>')}</p><p><em>Status: ${esc(k.status)}</em></p>`).join('')}` : ''}
       ${itemsHtml('m12', 'Strategy items')}` }
@@ -532,7 +532,7 @@ document.addEventListener('click', async e => {
   else if (!d) return;
   else if (a === 'pin') { d.pinned = !d.pinned; await saveDoc(d); b.classList.toggle('on', d.pinned); b.setAttribute('aria-pressed', String(d.pinned)); }
   else if (a === 'export') openSheetMenu('Export document', [
-    { icon: 'print', label: 'PDF', hint: 'Print → Save as PDF', run: () => exportDoc(d, 'pdf') },
+    { icon: 'print', label: 'PDF', hint: 'Print, Save as PDF', run: () => exportDoc(d, 'pdf') },
     { icon: 'doc', label: 'Word (.docx)', run: () => exportDoc(d, 'docx') },
     { icon: 'doc', label: 'Markdown (.md)', run: () => exportDoc(d, 'md') },
     { icon: 'doc', label: 'Web page (.html)', hint: 'Images included', run: () => exportDoc(d, 'html') }]);

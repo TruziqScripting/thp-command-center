@@ -9,14 +9,14 @@ const _n = (v, one, many) => `${v} ${v === 1 ? one : many}`;
 const _open = () => (typeof taskStats === 'function' ? taskStats().open : state.tasks.filter(t => t.status !== 'Completed'));
 const THP_APPS = [
   { id: 'cc', category: 'core', name: 'Command Center', icon: 'cc', route: '#/m/00', desc: 'Dashboard, 14 modules & tasks', wide: true,
-    line: () => { const o = _open(), od = o.filter(isOverdue).length; return _n(o.length, 'open task', 'open tasks') + (od ? ` · ${od} overdue` : ''); } },
+    line: () => { const o = _open(), od = o.filter(isOverdue).length; return _n(o.length, 'open task', 'open tasks') + (od ? `, ${od} overdue` : ''); } },
   { id: 'docs', category: 'core', name: 'Docs', icon: 'doc', route: '#/docs', entry: 'viewDocs', match: /^#\/docs?(\/|$)/, desc: 'Documents & THP Knowledge',
     line: () => typeof DOCS !== 'undefined' && docsReady ? _n(DOCS.length, 'document', 'documents') : 'Documents' },
   { id: 'tasks', category: 'core', name: 'Tasks', icon: 'tasks', route: '#/m/09', desc: 'Task list',
-    line: () => { const o = _open(), p = o.filter(t => stOf(t) === 'In Progress').length; return `${o.length} open${p ? ` · ${p} bezig` : ''}`; } },
+    line: () => { const o = _open(), p = o.filter(t => stOf(t) === 'In Progress').length; return `${o.length} open${p ? `, ${p} bezig` : ''}`; } },
   { id: 'files', category: 'core', name: 'Files', icon: 'files', route: '#/m/11', desc: 'All files, edit & organise',
     line: () => _n((typeof NFILES !== 'undefined' ? NFILES.length : 0) + state.files.length, 'file', 'files') },
-  { id: 'ecosystem', category: 'core', name: 'Ecosysteem', icon: 'layers', route: '#/ecosystem', entry: 'viewEco', match: /^#\/ecosystem\/?$/, desc: 'Ledenapp, feed, chat & widgets', line: () => { const u = typeof chUnread === 'function' ? chUnread() : 0; return u ? `Chat · ${u} nieuw` : 'Ledenapp · Feed · Chat'; } },
+  { id: 'ecosystem', category: 'core', name: 'Ecosysteem', icon: 'layers', route: '#/ecosystem', entry: 'viewEco', match: /^#\/ecosystem\/?$/, desc: 'Ledenapp, feed, chat & widgets', line: () => { const u = typeof chUnread === 'function' ? chUnread() : 0; return u ? `Chat, ${u} nieuw` : 'Ledenapp, Feed, Chat'; } },
   { id: 'website', category: 'core', name: 'Website', icon: 'globe', route: '#/website', entry: 'viewWebsite', match: /^#\/website(\/|$)/, desc: 'Website manager',
     line: () => typeof WS !== 'undefined' && THP_SB && THP_SB.session ? (WS.newN ? `${WS.newN} nieuw` : 'Apply Now') : 'Apply Now' },
   { id: 'eco-members', category: 'core', parent: 'ecosystem', name: 'Ledenapp', icon: 'users', route: '#/ecosystem/members', entry: 'viewEco', match: /^#\/ecosystem\/members(\/|$)/, desc: 'THP Members' },

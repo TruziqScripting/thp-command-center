@@ -156,7 +156,7 @@ function lmViewCourses() {
   const C = LM.c || [];
   return lmHead('Lesmanager', `<button type="button" class="icon-btn" data-lm="refresh" aria-label="Vernieuwen">${ic('refresh')}</button>`) + (LM.err ? `<p class="au-err" role="alert">${esc(LM.err)}</p>` : '') +
     (!C.length ? lmEmpty(LM.c ? 'Nog geen courses' : 'Laden') : `<section class="set-list lm-list">${C.map(c => { const ls = lmLive(c.id), m = lmMods(c.id).filter(g => !/^archief/i.test(g.k.trim())).length, dn = ls.reduce((s, l) => s + (lmDone(l.id) || 0), 0);
-      return lmRow('#/lessen/' + esc(c.id), c.title, `${lmN(m, 'module', 'modules')} · ${lmN(ls.length, 'les', 'lessen')}${LM.prog && dn ? ' · ' + dn + ' voltooid' : ''}`, lmChip(c.published)); }).join('')}</section>`);
+      return lmRow('#/lessen/' + esc(c.id), c.title, `${lmN(m, 'module', 'modules')}, ${lmN(ls.length, 'les', 'lessen')}${LM.prog && dn ? ', ' + dn + ' voltooid' : ''}`, lmChip(c.published)); }).join('')}</section>`);
 }
 function lmSortBtns(kind, key, i, n) {
   return `<span class="lm-ord"><button type="button" class="icon-btn sm" data-lm="mv" data-k="${kind}" data-id="${esc(key)}" data-d="-1" aria-label="Omhoog"${i ? '' : ' disabled'}>${ic('lmup')}</button><button type="button" class="icon-btn sm" data-lm="mv" data-k="${kind}" data-id="${esc(key)}" data-d="1" aria-label="Omlaag"${i < n - 1 ? '' : ' disabled'}>${ic('lmdown')}</button></span>`;
@@ -167,7 +167,7 @@ function lmViewCourse(c) {
   return lmHead(c.title, tools, `<div class="lm-sub">${lmChip(c.published)}<span>${lmN(lmLive(c.id).length, 'les', 'lessen')}</span>${lmArchN(c.id) ? `<span>${lmArchN(c.id)} in archief</span>` : ''}</div>`) +
     (!mods.length ? lmEmpty('Nog geen modules') : `<section class="set-list lm-list">${mods.map((m, i) => { const pub = m.ls.every(l => l.published), dn = m.ls.reduce((s, l) => s + (lmDone(l.id) || 0), 0);
       return so ? `<div class="set-row lm-row lm-so"><span class="lm-l"><b>${esc(m.k || 'Lessen')}</b><small>${lmN(m.ls.length, 'les', 'lessen')}</small></span>${lmSortBtns('mod', m.k, i, mods.length)}</div>`
-        : lmRow(`#/lessen/${esc(c.id)}/m/${lmEnc(m.k)}`, m.k || 'Lessen', lmN(m.ls.length, 'les', 'lessen') + (LM.prog && dn ? ' · ' + dn + ' voltooid' : ''), lmChip(pub)); }).join('')}</section>`) +
+        : lmRow(`#/lessen/${esc(c.id)}/m/${lmEnc(m.k)}`, m.k || 'Lessen', lmN(m.ls.length, 'les', 'lessen') + (LM.prog && dn ? ', ' + dn + ' voltooid' : ''), lmChip(pub)); }).join('')}</section>`) +
     `<section class="set-list lm-list lm-acts"><button type="button" class="set-row" data-lm="cpub" data-id="${esc(c.id)}"><span class="set-l">${c.published ? 'Course depubliceren' : 'Course publiceren'}</span></button></section>`;
 }
 function lmViewModule(c, k) {
@@ -175,7 +175,7 @@ function lmViewModule(c, k) {
   const so = LM.sort === c.id + '|' + k;
   const tools = `<button type="button" class="icon-btn${so ? ' on' : ''}" data-lm="sort" data-id="${esc(c.id + '|' + k)}" aria-label="Volgorde" aria-pressed="${so}"${m.ls.length > 1 ? '' : ' disabled'}>${ic('lmsort')}</button><a class="icon-btn" href="#/lessen/${esc(c.id)}/new/${lmEnc(k)}" aria-label="Nieuwe les">${ic('plus')}</a>`;
   return lmHead(m.k || 'Lessen', tools, `<div class="lm-sub"><span>${esc(c.title)}</span></div>`) + `<section class="set-list lm-list">${m.ls.map((l, i) => {
-    const dn = lmDone(l.id), sub = [dn != null ? dn + ' voltooid' : ''].filter(Boolean).join(' · ') || lmN(lmParse(l.body).secs.length, 'sectie', 'secties');
+    const dn = lmDone(l.id), sub = [dn != null ? dn + ' voltooid' : ''].filter(Boolean).join(', ') || lmN(lmParse(l.body).secs.length, 'sectie', 'secties');
     return so ? `<div class="set-row lm-row lm-so"><span class="lm-l"><b>${esc(l.title)}</b><small>${esc(sub)}</small></span>${lmSortBtns('les', l.id, i, m.ls.length)}</div>` : lmRow(`#/lessen/${esc(c.id)}/l/${esc(l.id)}`, l.title, esc(sub), lmChip(l.published)); }).join('')}</section>`;
 }
 const lmTa = (f, v, rows = 3, ph = '') => `<textarea class="lm-ta" data-lmf="${f}" rows="${rows}" placeholder="${esc(ph)}">${esc(v || '')}</textarea>`;

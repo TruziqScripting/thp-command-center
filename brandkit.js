@@ -34,7 +34,7 @@ function bkVal(v, k) {
   if (Array.isArray(v)) {
     if (!v.length) return '<span class="bk-none">—</span>';
     if (v.every(x => typeof x !== 'object')) return `<div class="bk-chips">${v.map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div>`;
-    return `<ol class="bk-ol">${v.map(o => `<li><b>${esc(o.name || o.title || o.key || '')}</b>${['line', 'focus', 'domain', 'type', 'duration'].filter(f => o[f]).map(f => ` <span class="hint">· ${esc(o[f])}</span>`).join('')}${Array.isArray(o.modules) ? `<div class="bk-chips">${o.modules.map(m => `<span class="tag">${esc(typeof m === 'object' ? m.name : m)}</span>`).join('')}</div>` : ''}</li>`).join('')}</ol>`;
+    return `<ol class="bk-ol">${v.map(o => `<li><b>${esc(o.name || o.title || o.key || '')}</b>${['line', 'focus', 'domain', 'type', 'duration'].filter(f => o[f]).map(f => ` <span class="hint">${esc(o[f])}</span>`).join('')}${Array.isArray(o.modules) ? `<div class="bk-chips">${o.modules.map(m => `<span class="tag">${esc(typeof m === 'object' ? m.name : m)}</span>`).join('')}</div>` : ''}</li>`).join('')}</ol>`;
   }
   if (typeof v === 'object') return `<dl class="bk-dl">${Object.entries(v).map(([a, b]) => `<dt>${esc(a.replace(/_/g, ' '))}</dt><dd>${typeof b === 'object' && b ? bkVal(b) : esc(b)}</dd>`).join('')}</dl>`;
   return esc(v);
@@ -43,14 +43,14 @@ function bkVisual(d) {
   const cols = Array.isArray(d.colors) && d.colors.length ? d.colors.map(c => typeof c === 'string' ? [c, c] : [c.name || c.hex, c.hex || c.value]) : BK_TOKENS.colors;
   const fonts = Array.isArray(d.fonts) && d.fonts.length ? d.fonts.map(f => typeof f === 'string' ? [f, '', `'${f}'`] : [f.name, f.use || f.role || '', `'${f.name}'`]) : BK_TOKENS.fonts;
   const safe = c => /^#[0-9a-f]{3,8}$/i.test(c || '') ? c : 'transparent';
-  return `<div class="bk-sec"><div class="eyebrow">Kleuren${d.colors ? '' : ' · brand tokens'}</div><div class="bk-sw">${cols.map(([n, h]) => `<div class="bk-swc"><i style="background:${safe(h)}"></i><b>${esc(n)}</b><small>${esc(h)}</small></div>`).join('')}</div></div>
-    <div class="bk-sec"><div class="eyebrow">Fonts${d.fonts ? '' : ' · brand tokens'}</div>${fonts.map(([n, u, ff]) => `<div class="bk-font"><span style="font-family:${String(ff).replace(/[^\w '(),-]/g, '')}">Feel the Pulse</span><small>${esc(n)}${u ? ' · ' + esc(u) : ''}</small></div>`).join('')}</div>
+  return `<div class="bk-sec"><div class="eyebrow">Kleuren${d.colors ? '' : ', brand tokens'}</div><div class="bk-sw">${cols.map(([n, h]) => `<div class="bk-swc"><i style="background:${safe(h)}"></i><b>${esc(n)}</b><small>${esc(h)}</small></div>`).join('')}</div></div>
+    <div class="bk-sec"><div class="eyebrow">Fonts${d.fonts ? '' : ', brand tokens'}</div>${fonts.map(([n, u, ff]) => `<div class="bk-font"><span style="font-family:${String(ff).replace(/[^\w '(),-]/g, '')}">Feel the Pulse</span><small>${esc(n)}${u ? ', ' + esc(u) : ''}</small></div>`).join('')}</div>
     <div class="bk-sec"><div class="eyebrow">Logo's</div>${Array.isArray(d.logos) && d.logos.length ? `<div class="bk-chips">${d.logos.map(l => `<span class="tag">${esc(typeof l === 'object' ? l.name || l.path : l)}</span>`).join('')}</div>` : `<div class="bk-logos"><span class="logo top-mark"></span><span class="logo logo-wordmark top-word"></span></div>`}</div>`;
 }
 function bkQuotesHtml() {
   if (!BK.quotes) { bkQuotes(); return '<div class="empty">Laden…</div>'; }
   if (!BK.quotes.length) return '<div class="empty">Geen quotes</div>';
-  return `<div class="hint bk-src">${BK.quotes[0].src === 'daily_pulse_quotes' ? 'daily_pulse_quotes' : 'Widget-quotes'} · ${BK.quotes.length}</div><ol class="bk-q">${BK.quotes.map(q => `<li><small>${esc(q.theme || '')}</small><b>${esc(q.en)}</b><span>${esc(q.nl || '')}</span></li>`).join('')}</ol>`;
+  return `<div class="hint bk-src">${BK.quotes[0].src === 'daily_pulse_quotes' ? 'daily_pulse_quotes' : 'Widget-quotes'}, ${BK.quotes.length}</div><ol class="bk-q">${BK.quotes.map(q => `<li><small>${esc(q.theme || '')}</small><b>${esc(q.en)}</b><span>${esc(q.nl || '')}</span></li>`).join('')}</ol>`;
 }
 function bkDetail(slug) {
   const r = (BK.rows || []).find(x => x.slug === slug);

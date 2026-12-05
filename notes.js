@@ -91,7 +91,7 @@ function sanitize(html) {
 }
 
 /* ---------- Notes list ---------- */
-const tagOptions = () => [['All', 'All tags'], ...PILLARS.map(p => ['p:' + p.id, p.name]), ...state.projects.map(p => ['j:' + p.id, 'Project · ' + p.title]), ...MODULES.filter(m => m.id !== '00').map(m => ['m:' + m.id, m.id + ' · ' + m.name])];
+const tagOptions = () => [['All', 'All tags'], ...PILLARS.map(p => ['p:' + p.id, p.name]), ...state.projects.map(p => ['j:' + p.id, 'Project, ' + p.title]), ...MODULES.filter(m => m.id !== '00').map(m => ['m:' + m.id, m.id + ', ' + m.name])];
 const noteMatchesTag = (n, t) => t === 'All' || (t[0] === 'p' && n.pillar === t.slice(2)) || (t[0] === 'j' && n.project === t.slice(2)) || (t[0] === 'm' && n.module === t.slice(2));
 const sortNotes = list => list.slice().sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.updated || 0) - (a.updated || 0));
 function noteThumb(n) {
@@ -112,7 +112,7 @@ function viewNotes() {
   const q = ui.nq.trim().toLowerCase();
   const list = sortNotes(NOTES.filter(n => (ui.nStatus === 'All' || (n.status || 'Draft') === ui.nStatus) && noteMatchesTag(n, ui.nTag) && (!q || (n.title + ' ' + textOf(n.html)).toLowerCase().includes(q))));
   const cnt = s => s === 'All' ? NOTES.length : NOTES.filter(n => (n.status || 'Draft') === s).length;
-  return head + toolbar(`${NOTES.length} notes · ${NFILES.length} files · <span id="storageUsed"></span>`, `<button class="btn-primary" data-nact="new">${ic('plus')} New note</button>`) +
+  return head + toolbar(`${NOTES.length} notes, ${NFILES.length} files, <span id="storageUsed"></span>`, `<button class="btn-primary" data-nact="new">${ic('plus')} New note</button>`) +
     `<div class="notes-filters"><label class="field">${ic('search')}<input id="nSearch" type="search" placeholder="Search notes" value="${esc(ui.nq)}" autocomplete="off" aria-label="Search notes"></label>
     <select id="nTag" class="nsel" aria-label="Filter by tag">${tagOptions().map(([v, l]) => `<option value="${esc(v)}" ${ui.nTag === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>${typeof pvToggle === 'function' ? pvToggle('notes') : ''}</div>
     <div class="chips" role="tablist">${['All', ...INFO_STATUSES].map(s => `<button type="button" class="chip" role="tab" aria-selected="${ui.nStatus === s}" data-nact="nstatus" data-v="${esc(s)}">${esc(s)} <small>${cnt(s)}</small></button>`).join('')}</div>
@@ -128,7 +128,7 @@ async function updateStorage() {
   const el = document.getElementById('storageUsed'), el2 = document.getElementById('storageUsed2');
   if (!(el || el2) || !navigator.storage || !navigator.storage.estimate) return;
   try { const e = await navigator.storage.estimate(); const persisted = navigator.storage.persisted ? await navigator.storage.persisted() : false;
-    const txt = `${fmtSize(e.usage || 0)} used${persisted ? ' · persistent' : ''}`; if (el) el.textContent = txt; if (el2) el2.textContent = txt; } catch (e) {}
+    const txt = `${fmtSize(e.usage || 0)} used${persisted ? ', persistent' : ''}`; if (el) el.textContent = txt; if (el2) el2.textContent = txt; } catch (e) {}
 }
 const askPersist = () => { try { navigator.storage && navigator.storage.persist && navigator.storage.persist().then(updateStorage); } catch (e) {} };
 
@@ -180,7 +180,7 @@ function openNoteSheet(id) {
     </div>
     <div class="ns-scroll">
       <input id="nsTitle" class="ns-title" placeholder="Title" value="${esc(n.title)}" autocomplete="off" aria-label="Note title">
-      <div class="ns-stamps hint">Created ${fmtStamp(n.created)} · <span id="nsUpdated">Updated ${fmtStamp(n.updated)}</span></div>
+      <div class="ns-stamps hint">Created ${fmtStamp(n.created)}, <span id="nsUpdated">Updated ${fmtStamp(n.updated)}</span></div>
       <div class="ns-tool" role="toolbar" aria-label="Formatting">
         <button type="button" data-fmt="bold" aria-label="Bold"><b>B</b></button>
         <button type="button" data-fmt="italic" aria-label="Italic"><i>I</i></button>
@@ -198,7 +198,7 @@ function openNoteSheet(id) {
         ${sel('nsStatus', INFO_STATUSES.map(s => [s, s]), n.status || 'Draft', 'Status')}
         ${sel('nsPillar', pillarOpts, n.pillar, 'Pillar')}
         ${sel('nsProject', [['', '— None —'], ...state.projects.map(p => [p.id, p.title])], n.project, 'Project')}
-        ${sel('nsModule', [['', '— None —'], ...MODULES.filter(m => m.id !== '00').map(m => [m.id, m.id + ' · ' + m.name])], n.module, 'Module')}
+        ${sel('nsModule', [['', '— None —'], ...MODULES.filter(m => m.id !== '00').map(m => [m.id, m.id + ', ' + m.name])], n.module, 'Module')}
       </div></section>
     </div>`;
   renderSheetFiles(); renderSheetTasks();
@@ -218,7 +218,7 @@ function renderSheetFiles() {
 }
 function fileChip(f) {
   return `<div class="fchip"><button type="button" class="fc-main" data-nact="fopen" data-id="${f.id}"><span class="fc-ext" data-fext="${f.id}">${esc(extOf(f.name).slice(0, 4).toUpperCase() || 'FILE')}</span>
-    <span class="fc-txt"><span class="fc-n" data-fname="${f.id}">${esc(f.name)}</span><span class="fc-m">${fmtSize(f.size)} · ${esc(f.type.split('/').pop() || 'file')}</span></span></button>
+    <span class="fc-txt"><span class="fc-n" data-fname="${f.id}">${esc(f.name)}</span><span class="fc-m">${fmtSize(f.size)}, ${esc(f.type.split('/').pop() || 'file')}</span></span></button>
     <button type="button" class="icon-btn sm" data-fren="${f.id}" aria-label="Rename ${esc(f.name)}">${ic('pen')}</button>
     <button type="button" class="icon-btn sm" data-nact="fdown" data-id="${f.id}" aria-label="Download ${esc(f.name)}">${ic('down')}</button>
     <button type="button" class="icon-btn sm" data-nact="fdel" data-id="${f.id}" aria-label="Delete ${esc(f.name)}">${ic('trash')}</button></div>`;
@@ -229,7 +229,7 @@ function renderSheetTasks() {
   const linked = n.taskIds.map(id => state.tasks.find(t => t.id === id)), free = state.tasks.filter(t => !n.taskIds.includes(t.id));
   box.innerHTML = (linked.length ? `<div class="ltasks">${linked.map(t => `<div class="ltask"><button type="button" class="lt-main" data-nact="topen" data-id="${t.id}"><span class="lt-t${t.status === 'Completed' ? ' done' : ''}">${esc(t.title)}</span>${statusChip(t.status)}</button>
       <button type="button" class="icon-btn sm" data-nact="tunlink" data-id="${t.id}" aria-label="Unlink ${esc(t.title)}">${ic('x')}</button></div>`).join('')}</div>` : '<div class="empty sm">No linked tasks</div>') +
-    `<div class="lt-add"><select id="nsLinkTask" aria-label="Link a task"><option value="">Link a task…</option>${free.map(t => `<option value="${t.id}">${esc(t.title)} · ${esc(t.status)}</option>`).join('')}</select>
+    `<div class="lt-add"><select id="nsLinkTask" aria-label="Link a task"><option value="">Link a task…</option>${free.map(t => `<option value="${t.id}">${esc(t.title)}, ${esc(t.status)}</option>`).join('')}</select>
      <button type="button" class="btn-outline btn-sm" data-nact="tnew">${ic('plus')} New task</button></div>`;
 }
 function scheduleSave() {
@@ -316,7 +316,7 @@ function noteFilesSection(cat) {
   return `<section class="card card-pad note-files">${cardHead('Files', 'clip', `<label class="btn-outline btn-sm">${ic('plus')} Add files<input type="file" id="libFile" multiple hidden></label>`)}
     ${list.length ? `<div class="nf-list">${list.map(f => { const n = noteById(f.noteId), dd = f.docId && typeof docById === 'function' ? docById(f.docId) : null; return `<div class="nf-row">
       <button type="button" class="nf-prev" data-nact="fopen" data-id="${f.id}" aria-label="Open ${esc(f.name)}">${isImg(f) ? `<img src="${fileUrl(f)}" alt="" loading="lazy">` : `<span class="fc-ext">${esc(extOf(f.name).slice(0, 4).toUpperCase() || 'FILE')}</span>`}</button>
-      <div class="nf-main"><div class="nf-n">${esc(f.name)}</div><div class="hint">${fmtSize(f.size)}${n ? ` · <a class="link" href="#/note/${n.id}">${esc(n.title || 'Untitled note')}</a>` : dd ? ` · <a class="link" href="#/doc/${dd.id}">${esc(dd.title || 'Untitled document')}</a>` : ` · ${esc(f.src || 'Library')}`}</div></div>
+      <div class="nf-main"><div class="nf-n">${esc(f.name)}</div><div class="hint">${fmtSize(f.size)}${n ? `, <a class="link" href="#/note/${n.id}">${esc(n.title || 'Untitled note')}</a>` : dd ? `, <a class="link" href="#/doc/${dd.id}">${esc(dd.title || 'Untitled document')}</a>` : `, ${esc(f.src || 'Library')}`}</div></div>
       <button type="button" class="icon-btn sm" data-nact="fdown" data-id="${f.id}" aria-label="Download ${esc(f.name)}">${ic('down')}</button>
       <select class="nsel sm" data-fcat="${f.id}" aria-label="Category">${FILE_CATS.map(c => `<option ${c === (f.cat || 'Documents') ? 'selected' : ''}>${c}</option>`).join('')}</select></div>`; }).join('')}</div>` : `<div class="empty">No note attachments${cat === 'All' ? '' : ' in ' + esc(cat)}</div>`}</section>`;
 }
