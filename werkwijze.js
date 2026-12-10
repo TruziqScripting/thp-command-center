@@ -94,7 +94,7 @@ const WW_SECTIONS = () => [
     'Les: module (groepeert lessen), titel, tekst (markdown), minuten, volgorde, bestand en <b>Gepubliceerd</b>. THP Academy is tekst, zonder video. Links in de tekst: [tekst](#/route) of [tekst](https://...); in de Lesmanager met de knop <b>Link</b>. Volgorde wijzig je ook met de pijltjes in de lijst.',
     'Bestanden staan privé in <b>course-media</b> en openen via een tijdelijke link. Leden zien een bestand alleen als het bij een gepubliceerde les hoort die ze mogen zien.',
     'Een bestand vervangen of loskoppelen verwijdert het oude bestand pas na Opslaan; Annuleren ruimt een net geüpload bestand op.',
-    'Lessen zijn tekst met links naar onderdelen van de ledenapp, zoals Kader, pijlers, tools en andere lessen. Leden lezen een les in de ledenapp; vorige en volgende les staan onderaan.']) },
+    'Lessen zijn tekst met links naar onderdelen van de ledenapp, zoals Fundament, pijlers, tools en andere lessen. Leden lezen een les in de ledenapp; vorige en volgende les staan onderaan.']) },
   { id: 'ecosystem', icon: 'layers', title: 'Ecosystem: Ledenapp & widgets', body: WW_UL([
     '<b>Ecosystem</b> op Home bundelt de ledenapp en de widgets. De ledenapp blijft op zijn eigen adres (/thp-members/); hier open je hem, zie je de live versie en ga je naar het beheer.',
     '<b>Ledenapp</b>: <b>Open ledenapp</b> opent de app in een nieuw tabblad. Daaronder de cijfers (leden, betaald, actief en nieuw in 7 dagen) en Beheer: Leden, Feed, Moderatie, Verzoeken, Pushbericht en Courses. <b>Content</b> telt THP Daily, Quotes en Insights per status (concept, goedgekeurd, gepubliceerd).',
