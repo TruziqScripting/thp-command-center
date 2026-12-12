@@ -13,10 +13,9 @@ const NT_TOPICS = [
   { k: 'habits', l: 'Habits', ic: 'repeat', time: 'habit_time' },
   { k: 'daily_reflection', l: 'Dagelijkse reflectie', ic: 'sun', time: 'reflection_time' },
   { k: 'daily_pulse', l: 'Daily Pulse', ic: 'cc', time: 'daily_pulse_time', lang: true },
-  { k: 'members', l: 'Leden', ic: 'users', admin: true },
-  { k: 'service_requests', l: 'Website-aanvragen', ic: 'globe', admin: true }
+  { k: 'members', l: 'Leden', ic: 'users', admin: true }
 ];
-const NT_DEF = { enabled: false, topics: { tasks: true, todo_due: true, announcements: true, chat: false, habits: false, daily_reflection: false, daily_pulse: false, members: true, service_requests: true },
+const NT_DEF = { enabled: false, topics: { tasks: true, todo_due: true, announcements: true, chat: false, habits: false, daily_reflection: false, daily_pulse: false, members: true },
   habit_time: '20:00', reflection_time: '21:00', daily_pulse_time: '08:00', todo_due_time: '09:00', pulse_lang: 'nl', quiet_on: false, quiet_start: '22:00', quiet_end: '07:00', _u: 0 };
 const NT = { devices: null, busy: false, err: '' };
 const ntRead = () => { try { const j = JSON.parse(localStorage.getItem(NT_KEY)) || {}; return { ...NT_DEF, ...j, topics: { ...NT_DEF.topics, ...(j.topics || {}) } }; } catch (e) { return { ...NT_DEF }; } };
@@ -77,7 +76,7 @@ async function ntSyncTopics(p) {
   if (!upd || !upd.length) await THP_SB.rest('push_subscriptions', { method: 'POST', prefer: 'return=minimal', body: [{ member_id: THP_SB.uid(), endpoint: sub.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, app: 'cc', topics, device: ntDevName() }] });
   try { localStorage.setItem(NT_TOPICS_SYNCED, [...topics].sort().join(',')); } catch (e) {}
 }
-/* On launch: existing subscriptions get new topics (e.g. service_requests) once, without opening Settings. */
+/* On launch: existing subscriptions get the current topic list once (new topics added, retired ones such as service_requests dropped), without opening Settings. */
 const NT_TOPICS_SYNCED = 'thp-notify-topics';
 async function ntEnsureTopics() {
   const p = ntRead();

@@ -41,7 +41,7 @@ function coCourseForm(c) {
     <label class="au-f"><span>Slug</span><input name="slug" value="${esc(c.slug || '')}" pattern="[a-z0-9-]+" maxlength="60" placeholder="auto"></label>
     <label class="au-f"><span>Beschrijving</span><textarea name="description" rows="4">${esc(c.description || '')}</textarea></label>
     <label class="au-f"><span>Cover-URL</span><input name="cover_url" type="url" value="${esc(c.cover_url || '')}" placeholder="https://"></label>
-    <div class="co-3"><label class="au-f"><span>Pijler</span>${coSel('pillar', CO_PILLARS, c.pillar)}</label><label class="au-f"><span>Rol</span>${coSel('min_role', CO_ROLES, c.min_role || 'lid')}</label><label class="au-f"><span>Lidmaatschap</span>${coSel('min_membership', CO_MEM, c.min_membership || 'free')}</label></div>
+    <div class="co-3"><label class="au-f"><span>Pijler</span>${coSel('pillar', CO_PILLARS, n ? 'Academy' : c.pillar)}</label><label class="au-f"><span>Rol</span>${coSel('min_role', CO_ROLES, c.min_role || 'lid')}</label><label class="au-f"><span>Lidmaatschap</span>${coSel('min_membership', CO_MEM, c.min_membership || 'free')}</label></div>
     <label class="au-f"><span>Volgorde</span><input name="sort" type="number" value="${esc(c.sort ?? ((CO.list || []).length + 1) * 10)}"></label>
     <label class="set-row co-sw"><span class="set-l">Gepubliceerd</span><span class="switch"><input type="checkbox" name="published"${c.published ? ' checked' : ''} aria-label="Gepubliceerd"><i></i></span></label>
     <p class="ld-msg err">${esc(CO.msg)}</p>

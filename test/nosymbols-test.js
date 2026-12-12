@@ -18,7 +18,7 @@ const APP = path.resolve(process.argv[2] || path.join(__dirname, '..')), PORT = 
     if (t === 'rpc/admin_member_progress') return j({ academy: { map: 2 }, academy_last: day(-1), habits: [{ id: 'h', title: 'Lopen', pillar: 'Movement', checks_7d: 3, streak: 2 }], todos_open: 2, todos_done: 1, notes: 1 });
     if (t === 'events') return j([{ id: 'e1', title: 'Cold plunge', starts_at: day(5), location: 'Scheveningen', details: { pillar: 'Movement' }, published: true }]);
     if (t === 'feed_posts') return j([{ id: 'p1', body: 'Titel\n\nTekst', pillar: 'Movement', hidden: false, announcement: true, pinned: true, created_at: day(-1), member_id: UID, author: { display_name: 'Omar' } }]);
-    if (t === 'courses') return j([{ id: 'c1', slug: 'x', title: 'Cursus', pillar: 'Lifestyle', published: true, sort: 1 }]);
+    if (t === 'courses') return j([{ id: 'c1', slug: 'x', title: 'Cursus', pillar: 'Academy', published: true, sort: 1 }]);
     if (t === 'course_lessons') return j([{ id: 'l1', course_id: 'c1', module: 'Week 1', title: 'Les', body: '## A\n\ntekst', duration_min: 12, sort: 1, published: true, file_path: null }]);
     return j([]);
   });

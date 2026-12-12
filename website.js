@@ -2,7 +2,7 @@
    Admin only via RLS (private.is_admin()): SELECT all rows, UPDATE status + reviewed_by/reviewed_at (set together) and admin_notes.
    Status: nieuw | in_behandeling | goedgekeurd | afgewezen. source = 'website' or 'website:<dienst>' (max 40); the dienst is shown as label and filter.
    New-count badge on the Home tile, the menu entry, the Ecosystem tile and the PWA app badge; refreshed on focus/visibility and via Supabase Realtime
-   (postgres_changes, RLS-filtered) with a light poll. No SDK, anon key from THP_SB only. The old service_requests table is not read anymore. */
+   (postgres_changes, RLS-filtered) with a light poll. No SDK, anon key from THP_SB only. The old service_requests table (dropped by THP Database) is not used. */
 'use strict';
 Object.assign(ICON, {
   globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>',
