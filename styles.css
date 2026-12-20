@@ -1243,3 +1243,14 @@ html .ui-toast{border-radius:999px;font-weight:620}
 .ws-svc .chip{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* v60: aanvraag verwijderen, danger massief omgekeerd (tekstkleur als vlak), geen rood */
 .ws-delrow{margin-top:18px}.ws-del{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--text);background:var(--text);color:var(--bg);font-weight:600;cursor:pointer}.ws-del .ic{width:15px;height:15px}.ws-del:active{transform:scale(.98)}.ws-del:disabled{opacity:.5}
+
+/* UI-optimalisatie: strakke uitlijning, rustige ruimte en prettige tikvlakken */
+html .icon-btn{width:40px;height:40px}
+html main{padding-bottom:calc(var(--tab-h) + 36px + var(--safe-b))}
+html .hub-head{align-items:center;gap:12px}
+html .hub-head .h1{font-size:clamp(22px,6.2vw,28px)}
+html .hub-head .btn-sm{min-height:36px;padding:0 13px;flex:none}
+html .hs-stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+html .hs-stats a{padding:9px 10px;min-height:54px;gap:3px;transition:border-color .2s var(--ease),transform .15s var(--ease)}
+html .hs-stats a:active{transform:scale(.97)}
+@media (hover:hover){html .hs-stats a:hover{border-color:var(--line-strong)}}

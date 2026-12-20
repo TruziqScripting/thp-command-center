@@ -114,7 +114,7 @@ function viewHome() {
       </div></section>
     ${typeof dashHomeRows === 'function' ? dashHomeRows() : ''}
     ${OS_CATS.map(cat => { const l = list.filter(a => appCat(a) === cat.id); return l.length ? `<div class="hub-sec"><span>${cat.name}</span></div><div class="thp-grid hub-grid" data-cat="${cat.id}">${l.map(a => `<a class="thp-tile hub-tile${a.wide ? ' thp-tile--wide' : ''}" href="${a.route}" data-app="${a.id}">
-      <span class="thp-tile__icon">${ic(a.icon)}</span><span class="thp-tile__label">${esc(a.name)}</span>${appLine(a) ? `<span class="thp-tile__sub">${esc(appLine(a))}</span>` : ''}${a.wide ? `<span class="ht-go">${ic('chev')}</span>` : ''}</a>`).join('')}</div>` : ''; }).join('')}
+      <span class="thp-tile__icon">${ic(a.icon)}</span><span class="thp-tile__label">${esc(a.name)}</span><span class="thp-tile__sub">${esc(appLine(a))}</span>${a.wide ? `<span class="ht-go">${ic('chev')}</span>` : ''}</a>`).join('')}</div>` : ''; }).join('')}
     ${hidden.length ? `<p class="hint hub-hidden">${hidden.length} verborgen</p>` : ''}`;
 }
 

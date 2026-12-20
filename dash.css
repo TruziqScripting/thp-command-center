@@ -30,7 +30,7 @@
 .dn-list>.dn-row:first-child,.dn-list>:first-child{border-top:0}
 .dn-row:active{background:var(--panel)}
 @media (hover:hover){a.dn-row:hover,button.dn-row:hover{background:var(--panel)}}
-.dn-imp,.dn-file{border:1px solid var(--text);border-radius:12px;margin-bottom:4px}
+.dn-imp,.dn-file{border:1px solid var(--line-strong,var(--line));border-radius:12px;margin-bottom:4px}
 .dn-imp .dn-ic{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 .dn-ic{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--panel);border:1px solid var(--line)}
 .dn-ic .ic{width:16px;height:16px}
@@ -77,3 +77,10 @@
 
 /* "Wacht op Omar" mag over twee regels in de tellers */
 .tc-stats .ts span,.hs-stats a span{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.15}
+
+/* Ecosysteem 9-tegelraster: 3x3 op desktop (geen uitgerekte losse balk), compacte horizontale rij voor de 9e tegel op mobiel */
+@media (min-width:600px){.eco-grid.fill12[data-r3="0"]>*,.eco-grid.fill12[data-r3="0"]>:last-child{grid-column:span 4!important}}
+@media (max-width:599px){.eco-grid.fill12[data-r2="1"]>:last-child{height:auto;min-height:62px;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:12px;align-content:center;align-items:center;padding:12px 14px}
+  .eco-grid.fill12[data-r2="1"]>:last-child .thp-tile__icon{grid-row:1/3}
+  .eco-grid.fill12[data-r2="1"]>:last-child .thp-tile__label{grid-column:2;grid-row:1;margin-top:0;align-self:end}
+  .eco-grid.fill12[data-r2="1"]>:last-child .thp-tile__sub{grid-column:2;grid-row:2;align-self:start}}
