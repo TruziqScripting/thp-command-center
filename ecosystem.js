@@ -4,6 +4,7 @@
 'use strict';
 const ECO = { ver: undefined, content: null, feed: null, busy: false };
 const ECO_URL = new URL('../thp-members/', location.href).href;
+const FIN_URL = new URL('../thp-finance/', location.href).href;
 const ecoAdmin = () => !!(window.THP_SB && THP_SB.session && THP_SB.isAdmin());
 const ecoTile = (href, icon, label, sub, o = {}) => `<a class="thp-tile${o.wide ? ' thp-tile--wide' : ''}" href="${href}"${o.ext ? ' target="_blank" rel="noopener"' : ''}${o.id ? ` data-eco="${o.id}"` : ''}><span class="thp-tile__icon">${ic(icon)}</span><span class="thp-tile__label">${esc(label)}</span>${sub ? `<span class="thp-tile__sub">${esc(sub)}</span>` : ''}${o.wide ? `<span class="ht-go">${ic('chev')}</span>` : ''}</a>`;
 async function ecoVersion() {
@@ -23,7 +24,7 @@ const ecoVerTxt = () => ECO.ver ? 'Live' : ECO.ver === '' ? 'Offline' : '…';
 function ecoHub() {
   ecoVersion();
   const st = typeof LD !== 'undefined' && LD.stats, wg = (() => { try { return JSON.parse(localStorage.getItem('thp-widget-v1') || '{}').on; } catch (e) { return false; } })();
-  return `<div class="page-head app-head"><h1 class="h1">Ecosysteem</h1></div><div class="thp-grid eco-grid fill12" data-r2="0" data-r3="2" data-r4="0">
+  return `<div class="page-head app-head"><h1 class="h1">Ecosysteem</h1></div><div class="thp-grid eco-grid fill12" data-r2="1" data-r3="0" data-r4="1">
     ${ecoTile('#/ecosystem/members', 'users', 'Ledenapp', [ecoVerTxt(), st && st.members != null ? st.members + ' leden' : ''].filter(Boolean).join(', '))}
     ${ecoTile('#/ecosystem/widgets', 'phone', 'Widgets', '3 widgets' + (wg ? ', sync aan' : ''))}
     ${ecoTile('#/leden', 'users', 'Leden', 'Admin')}
@@ -31,6 +32,7 @@ function ecoHub() {
     ${ecoTile('#/chat', 'chat', 'Chat', typeof chUnread === 'function' && chUnread() ? chUnread() + ' nieuw' : 'Leden en leader')}
     ${ecoTile('#/website', 'layers', 'Website manager', typeof WS !== 'undefined' && WS.newN ? WS.newN + ' nieuw' : 'Apply Now', { id: 'website' })}
     ${ecoTile(typeof SITE_URL !== 'undefined' ? SITE_URL : 'https://truziqscripting.github.io/thp-website/', 'globe', 'Website', 'Live', { ext: true })}
+    ${ecoTile(FIN_URL, 'db', 'THP Finance', 'Live', { ext: true })}
     ${ecoTile(typeof dashNotion === 'function' ? dashNotion() : 'https://app.notion.com/', 'doc', 'Notion', 'Roadmap', { ext: true })}</div>`;
 }
 function ecoMembers() {
