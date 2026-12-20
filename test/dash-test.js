@@ -125,7 +125,7 @@ function db() { return {
         await go(p, '#/home', '.dn-home'); await shot(p, 'dash-home-light.png', false);
         ok(await p.evaluate(() => !!document.querySelector('.dn-home a[href="#/chat"]') && !/Due today|Overdue|Notes<|Edit\b/.test(document.querySelector('#app').innerText)), 'Home: Nu/Chat-regels, Nederlands');
         await go(p, '#/ecosystem', '.eco-grid'); await p.mouse.move(1, 1); await p.waitForTimeout(400); await shot(p, 'dash-eco-light.png', false);
-        ok(await p.evaluate(() => ['#/chat', '#/leden/feed', '#/website', 'https://truziqscripting.github.io/thp-website/'].every(h => document.querySelector(`.eco-grid a[href="${h}"]`))), 'Ecosysteem-hub linkt naar chat, feed, website manager en site');
+        ok(await p.evaluate(() => ['#/chat', '#/leden/feed', '#/website', 'https://truziqscripting.github.io/thp-website/', new URL('../thp-finance/', location.href).href].every(h => document.querySelector(`.eco-grid a[href="${h}"]`))), 'Ecosysteem-hub linkt naar chat, feed, website manager, site en THP Finance');
         ok(await p.evaluate(() => { const g = document.querySelector('.eco-grid'), r = [...g.children].map(t => t.getBoundingClientRect()), gw = g.getBoundingClientRect(); return [...new Set(r.map(x => Math.round(x.top)))].every(top => { const rr = r.filter(x => Math.round(x.top) === top); return Math.abs(rr[0].left - gw.left) < 2 && Math.abs(rr[rr.length - 1].right - gw.right) < 2; }); }), 'Ecosysteem-hub: raster zonder gaten');
         console.log('· chat');
         await go(p, '#/chats/dm-sara', '.ch-msg');
